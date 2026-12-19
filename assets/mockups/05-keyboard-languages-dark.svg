@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+<defs>
+<clipPath id="scr1"><rect x="0" y="0" width="390" height="844" rx="44"/></clipPath>
+<linearGradient id="kbgrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161120"/><stop offset="0.55" stop-color="#1A1426"/><stop offset="1" stop-color="#1A1426"/></linearGradient>
+<radialGradient id="orbglow3" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FF4D8D" stop-opacity="0.22"/><stop offset="0.55" stop-color="#FF8A5B" stop-opacity="0.08"/><stop offset="1" stop-color="#FF8A5B" stop-opacity="0.0"/></radialGradient>
+<radialGradient id="sph4" gradientUnits="userSpaceOnUse" cx="180.72" cy="669.2" r="79.8"><stop offset="0" stop-color="#FFC08A"/><stop offset="0.33" stop-color="#FF8A5B"/><stop offset="0.66" stop-color="#FF4D8D"/><stop offset="1" stop-color="#7C5CFF"/></radialGradient>
+<linearGradient id="rim5" gradientUnits="userSpaceOnUse" x1="153" y1="644" x2="237" y2="728"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.2"/></linearGradient>
+</defs>
+<g clip-path="url(#scr1)">
+<rect x="0" y="0" width="390" height="844" fill="#120E1B"/>
+<text x="28" y="24" font-family="Outfit" font-size="13" font-weight="600" fill="#F4EEF7" text-anchor="start" xml:space="preserve">9:41</text>
+<rect x="310" y="23" width="2.8" height="3" rx="0.8" fill="#F4EEF7" opacity="0.9"/>
+<rect x="314.3" y="20.9" width="2.8" height="5.1" rx="0.8" fill="#F4EEF7" opacity="0.9"/>
+<rect x="318.6" y="18.8" width="2.8" height="7.2" rx="0.8" fill="#F4EEF7" opacity="0.9"/>
+<rect x="322.9" y="16.7" width="2.8" height="9.3" rx="0.8" fill="#F4EEF7" opacity="0.9"/>
+<path d="M 326.5,20.5 A 8.5,8.5 0 0 1 343.5,20.5" fill="none" stroke="#F4EEF7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M 329.5,20.5 A 5.5,5.5 0 0 1 340.5,20.5" fill="none" stroke="#F4EEF7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<circle cx="335" cy="25.5" r="1.3" fill="#F4EEF7" opacity="0.9"/>
+<rect x="346" y="15.5" width="22" height="11" rx="3" fill="none" stroke="#F4EEF7" stroke-width="1.2" opacity="0.75"/>
+<rect x="348.2" y="17.7" width="15" height="6.6" rx="1.5" fill="#F4EEF7" opacity="0.9"/>
+<rect x="369" y="19" width="1.8" height="4" rx="0.9" fill="#F4EEF7" opacity="0.7"/>
+<text x="20" y="62" font-family="Outfit" font-size="20" font-weight="700" fill="#F4EEF7" text-anchor="start" xml:space="preserve">Notes</text>
+<rect x="326" y="44" width="44" height="26" rx="13" fill="#292135"/>
+<path d="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4zM10,17l-4,-4 1.41,-1.41L10,14.17l6.59,-6.59L18,9l-8,8z" fill="#CCBFDA" transform="translate(340,51) scale(0.5)"/>
+<text x="355" y="61" font-family="Outfit" font-size="10.5" font-weight="500" fill="#CCBFDA" text-anchor="start" xml:space="preserve">On</text>
+<line x1="0" y1="78" x2="390" y2="78" stroke="#322942" stroke-width="1" stroke-linecap="butt" opacity="0.6"/>
+<text x="20" y="100" font-family="Outfit" font-size="10.5" font-weight="600" fill="#CCBFDA" text-anchor="start" letter-spacing="0.8" xml:space="preserve">TODAY · 9:41</text>
+<text x="20" y="130" font-family="Outfit" font-size="23" font-weight="700" fill="#F4EEF7" text-anchor="start" xml:space="preserve">Quick note</text>
+<text x="20" y="162" font-family="Outfit" font-size="15.5" font-weight="400" fill="#F4EEF7" text-anchor="start" opacity="0.9" xml:space="preserve">Remember to call the plumber.</text>
+<text x="20" y="186" font-family="Outfit" font-size="15.5" font-weight="400" fill="#F4EEF7" text-anchor="start" opacity="0.9" xml:space="preserve">Then pick up the dry cleaning.</text>
+<text x="20" y="222" font-family="Outfit" font-size="15.5" font-weight="400" fill="#CCBFDA" text-anchor="start" opacity="0.65" xml:space="preserve">Tap the orb below and start dictating…</text>
+<line x1="20" y1="208" x2="20" y2="226" stroke="#FF8FB4" stroke-width="2" stroke-linecap="round"/>
+<rect x="0" y="514" width="390" height="330" fill="url(#kbgrad2)"/>
+<line x1="0" y1="514" x2="390" y2="514" stroke="#322942" stroke-width="1" stroke-linecap="butt" opacity="0.7"/>
+<circle cx="195" cy="686" r="156" fill="url(#orbglow3)"/>
+<circle cx="82.19" cy="633.4" r="23" fill="#7E1B4B" stroke="#FF8FB4" stroke-width="2"/>
+<text x="82.19" y="638" font-family="Outfit" font-size="13" font-weight="700" fill="#FFD9E5" text-anchor="middle" xml:space="preserve">EN</text>
+<circle cx="116.67" cy="589.27" r="23" fill="#241C33" stroke="#322942" stroke-width="1"/>
+<text x="116.67" y="593.87" font-family="Outfit" font-size="13" font-weight="700" fill="#F4EEF7" text-anchor="middle" xml:space="preserve">RU</text>
+<circle cx="167" cy="564.72" r="23" fill="#241C33" stroke="#322942" stroke-width="1"/>
+<text x="167" y="569.32" font-family="Outfit" font-size="13" font-weight="700" fill="#F4EEF7" text-anchor="middle" xml:space="preserve">UK</text>
+<circle cx="223" cy="564.72" r="23" fill="#241C33" stroke="#322942" stroke-width="1"/>
+<text x="223" y="569.32" font-family="Outfit" font-size="13" font-weight="700" fill="#F4EEF7" text-anchor="middle" xml:space="preserve">ES</text>
+<circle cx="273.33" cy="589.27" r="23" fill="#241C33" stroke="#322942" stroke-width="1"/>
+<text x="273.33" y="593.87" font-family="Outfit" font-size="13" font-weight="700" fill="#F4EEF7" text-anchor="middle" xml:space="preserve">FR</text>
+<circle cx="307.81" cy="633.4" r="23" fill="#F4EEF7"/>
+<path d="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94c0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z" fill="#1A1426" transform="translate(297.31,622.9) scale(0.88)"/>
+<circle cx="195" cy="689.36" r="42" fill="#000000" opacity="0.45"/>
+<circle cx="195" cy="686" r="42" fill="url(#sph4)"/>
+<circle cx="180.72" cy="669.2" r="12.6" fill="#FFFFFF" opacity="0.24"/>
+<circle cx="195" cy="686" r="42" fill="none" stroke="url(#rim5)" stroke-width="1.89"/>
+<path d="M12,14c1.66,0 2.99,-1.34 2.99,-3L15,5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17.3,11c0,3 -2.54,5.1 -5.3,5.1S6.7,14 6.7,11H5c0,3.41 2.72,6.23 6,6.72V21h2v-3.28c3.28,-0.48 6,-3.3 6,-6.72h-1.7z" fill="#FFFFFF" transform="translate(186.18,677.18) scale(0.73)" opacity="0.96"/>
+<circle cx="236" cy="649" r="19" fill="#FF8FB4" stroke="#FF8FB4" stroke-width="1"/>
+<text x="236" y="653.5" font-family="Outfit" font-size="12.5" font-weight="700" fill="#610A32" text-anchor="middle" xml:space="preserve">EN</text>
+<text x="195" y="770" font-family="Outfit" font-size="13" font-weight="500" fill="#CCBFDA" text-anchor="middle" xml:space="preserve">Tap to speak · English</text>
+</g>
+<rect x="0.75" y="0.75" width="388.5" height="842.5" rx="43.25" fill="none" stroke="#4D4360" stroke-width="1.5" opacity="0.55"/>
+<rect x="139" y="831" width="112" height="4" rx="2" fill="#F4EEF7" opacity="0.35"/>
+</svg>

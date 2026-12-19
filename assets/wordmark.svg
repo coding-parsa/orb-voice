@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+<defs>
+<linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#221436"/><stop offset="0.55" stop-color="#151022"/><stop offset="1" stop-color="#0E0A16"/></linearGradient>
+<radialGradient id="wmglow2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FF4D8D" stop-opacity="0.26"/><stop offset="0.6" stop-color="#7C5CFF" stop-opacity="0.1"/><stop offset="1" stop-color="#7C5CFF" stop-opacity="0.0"/></radialGradient>
+<radialGradient id="gg3" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FF4D8D" stop-opacity="0.35"/><stop offset="1" stop-color="#FF4D8D" stop-opacity="0"/></radialGradient>
+<radialGradient id="sg4" gradientUnits="userSpaceOnUse" cx="142.72" cy="143.2" r="170.2"><stop offset="0" stop-color="#FFC08A"/><stop offset="0.33" stop-color="#FF8A5B"/><stop offset="0.66" stop-color="#FF4D8D"/><stop offset="1" stop-color="#7C5CFF"/></radialGradient>
+<linearGradient id="lg5" gradientUnits="userSpaceOnUse" x1="82" y1="88" x2="266" y2="272"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.18"/></linearGradient>
+<linearGradient id="vg7" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF8A5B"/><stop offset="0.5" stop-color="#FF4D8D"/><stop offset="1" stop-color="#B06BFF"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="1200" height="360" rx="40" fill="url(#bg1)"/>
+<circle cx="1010" cy="60" r="300" fill="url(#wmglow2)"/>
+<circle cx="174" cy="180" r="117.76" fill="url(#gg3)"/>
+<circle cx="174" cy="180" r="92" fill="url(#sg4)"/>
+<circle cx="144.56" cy="143.2" r="27.6" fill="#FFFFFF" opacity="0.22"/>
+<circle cx="174" cy="180" r="92" fill="none" stroke="url(#lg5)" stroke-width="4.6"/>
+<rect x="157.44" y="137.68" width="33.12" height="51.52" rx="16.56" fill="#FFFFFF" opacity="0.96"/>
+<path d="M 142.72,187.36 A 31.28,31.28 0 0 0 205.28,187.36" fill="none" stroke="#FFFFFF" stroke-width="8.28" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/>
+<line x1="174" y1="218.64" x2="174" y2="235.2" stroke="#FFFFFF" stroke-width="8.28" stroke-linecap="round" opacity="0.96"/>
+<text x="322" y="190" font-family="Outfit" font-size="118" font-weight="700" fill="#FFF8F4" text-anchor="start" xml:space="preserve">Orb</text>
+<text x="558.41" y="190" font-family="Outfit" font-size="118" font-weight="700" fill="url(#vg7)" text-anchor="start" xml:space="preserve">Voice</text>
+<text x="326" y="246" font-family="Outfit" font-size="27" font-weight="500" fill="#FFF8F4" text-anchor="start" opacity="0.74" xml:space="preserve">Private, on-device voice keyboard · powered by TinyASR</text>
+<text x="1158" y="322" font-family="Outfit" font-size="18" font-weight="500" fill="#FFF8F4" text-anchor="end" opacity="0.45" xml:space="preserve">v0.1.0 · GPL-3.0-or-later</text>
+</svg>

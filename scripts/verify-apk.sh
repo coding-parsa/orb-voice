@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Static verification of the Orb v0.1.0 debug APK against docs/specs/orb-v0.1.md.
+# Checks badging, permissions, ABI/lib contents, absence of bundled models,
+# bundled license texts, and basic size/security flags.
+#
+# Usage: scripts/verify-apk.sh [path/to/app-debug.apk]
+# Env: ANDROID_HOME / ANDROID_SDK_ROOT (default ~/Android/Sdk), ORB_AAPT2 override
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+APK="${1:-$ROOT/app/build/outputs/apk/debug/app-debug.apk}"
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+AAPT2="${ORB_AAPT2:-$SDK/build-tools/36.0.0/aapt2}"
+PKG="io.github.codingparsa.orb.debug"
+
+if [ ! -f "$APK" ]; then
+    echo "FAIL: APK not found: $APK" >&2
+    exit 1
+fi
+if [ ! -x "$AAPT2" ]; then
+    echo "FAIL: aapt2 not found/executable: $AAPT2 (set ANDROID_HOME or ORB_AAPT2)" >&2
+    exit 1
+fi
+
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/orb-verify-apk.XXXXXX")"
+trap 'rm -rf "$TMP"' EXIT
+
+"$AAPT2" dump badging "$APK" > "$TMP/badging.txt"
+"$AAPT2" dump permissions "$APK" > "$TMP/permissions.txt"
+"$AAPT2" dump xmltree "$APK" --file AndroidManifest.xml > "$TMP/manifest.txt"
+
+grep -q "^package: name='$PKG' versionCode='1' versionName='0.1.0-debug'" "$TMP/badging.txt" \
+    || { echo "FAIL: unexpected package/version" >&2; cat "$TMP/badging.txt" | head -1 >&2; exit 1; }
+echo "ok: package $PKG, version 0.1.0-debug, versionCode 1"
+
+grep -q "^minSdkVersion:'26'$" "$TMP/badging.txt" || { echo "FAIL: minSdkVersion is not 26" >&2; exit 1; }
+grep -q "^targetSdkVersion:'36'$" "$TMP/badging.txt" || { echo "FAIL: targetSdkVersion is not 36" >&2; exit 1; }
+grep -q "^native-code: 'arm64-v8a'$" "$TMP/badging.txt" || { echo "FAIL: native-code is not arm64-v8a" >&2; exit 1; }
+grep -q "^launchable-activity: name='io.github.codingparsa.orb.MainActivity'" "$TMP/badging.txt" \
+    || { echo "FAIL: MainActivity is not the launcher activity" >&2; exit 1; }
+echo "ok: minSdk 26, targetSdk 36, arm64-v8a only, launcher MainActivity"
+
+grep -q "android.permission.BIND_INPUT_METHOD" "$TMP/manifest.txt" \
+    || { echo "FAIL: OrbImeService lacks BIND_INPUT_METHOD permission" >&2; exit 1; }
+grep -q "io.github.codingparsa.orb.ime.OrbImeService" "$TMP/manifest.txt" \
+    || { echo "FAIL: OrbImeService missing from manifest" >&2; exit 1; }
+if grep -Eq "BIND_ACCESSIBILITY_SERVICE|ACCESSIBILITY_SERVICE|SYSTEM_ALERT_WINDOW|BIND_OVERLAY|BIND_NOTIFICATION_LISTENER_SERVICE|QUERY_ALL_PACKAGES" "$TMP/manifest.txt"; then
+    echo "FAIL: manifest requests an accessibility, overlay or broad-visibility capability" >&2
+    exit 1
+fi
+grep -q "allowBackup(0x01010280)=false" "$TMP/manifest.txt" || { echo "FAIL: allowBackup should be false" >&2; exit 1; }
+grep -q "usesCleartextTraffic(0x010104ec)=false" "$TMP/manifest.txt" || { echo "FAIL: usesCleartextTraffic should be false" >&2; exit 1; }
+echo "ok: IME service bound with BIND_INPUT_METHOD; no accessibility/overlay/broad-visibility; cleartext off; backup off"
+
+python3 - "$TMP/permissions.txt" "$PKG" <<'PY'
+import re, sys
+from pathlib import Path
+
+text, pkg = Path(sys.argv[1]).read_text(encoding="utf-8"), sys.argv[2]
+got = re.findall(r"^uses-permission: name='([^']+)'", text, flags=re.M)
+required = {
+    "android.permission.RECORD_AUDIO",
+    "android.permission.INTERNET",
+    "android.permission.ACCESS_NETWORK_STATE",
+}
+allowed = required | {f"{pkg}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}  # injected by AndroidX core
+unexpected = sorted(set(got) - allowed)
+if unexpected:
+    sys.exit(f"FAIL: unexpected permissions: {unexpected}")
+missing = sorted(required - set(got))
+if missing:
+    sys.exit(f"FAIL: missing expected permissions: {missing}")
+print("ok: permissions limited to RECORD_AUDIO, INTERNET, ACCESS_NETWORK_STATE (+ AndroidX internal receiver permission)")
+PY
+
+# Source manifest must declare exactly the three user-facing permissions.
+SRC_PERMS="$(grep -c '<uses-permission' "$ROOT/app/src/main/AndroidManifest.xml")"
+if [ "$SRC_PERMS" != "3" ]; then
+    echo "FAIL: source AndroidManifest.xml declares $SRC_PERMS uses-permission entries (expected 3)" >&2
+    exit 1
+fi
+
+python3 - "$APK" <<'PY'
+import sys, zipfile
+from pathlib import Path
+
+apk = Path(sys.argv[1])
+size = apk.stat().st_size
+if size > 20 * 1024 * 1024:
+    sys.exit(f"FAIL: APK is {size} bytes; expected under 20 MiB with no bundled models")
+
+with zipfile.ZipFile(apk) as z:
+    names = z.namelist()
+
+libs = [n for n in names if n.startswith("lib/")]
+if "lib/arm64-v8a/liborb_tinyasr_jni.so" not in libs:
+    sys.exit("FAIL: lib/arm64-v8a/liborb_tinyasr_jni.so is missing")
+other_abis = [n for n in libs if not n.startswith("lib/arm64-v8a/")]
+if other_abis:
+    sys.exit(f"FAIL: native libraries outside arm64-v8a: {other_abis}")
+
+if "assets/catalog.json" not in names:
+    sys.exit("FAIL: assets/catalog.json is missing")
+
+assets = sorted(n for n in names if n.startswith("assets/"))
+if assets != ["assets/catalog.json"]:
+    sys.exit(f"FAIL: unexpected bundled assets (no models or license packs expected under assets/): {assets}")
+
+model_like = [
+    n for n in names
+    if n.lower().endswith((".tzf", ".onnx", ".gz", ".part", ".tmp"))
+]
+if model_like:
+    sys.exit(f"FAIL: model/archive-like entries bundled in APK: {model_like}")
+
+for required in ("res/raw/gpl_3_0.txt", "res/raw/notices.txt", "res/raw/ofl_outfit.txt"):
+    if required not in names:
+        sys.exit(f"FAIL: missing bundled license/notice resource {required}")
+
+print(f"ok: APK {size} bytes; lib/arm64-v8a only ({len(libs)} libs incl. liborb_tinyasr_jni.so); catalog.json present; no models/archives; license texts bundled")
+PY
+
+echo "APK static checks passed: $APK"

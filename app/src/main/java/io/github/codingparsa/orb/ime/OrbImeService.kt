@@ -1,0 +1,149 @@
+package io.github.codingparsa.orb.ime
+
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
+import android.view.View
+import android.inputmethodservice.InputMethodService
+import android.view.inputmethod.EditorInfo
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import io.github.codingparsa.orb.OrbApp
+import io.github.codingparsa.orb.ui.ime.OrbKeyboardScreen
+import io.github.codingparsa.orb.ui.theme.OrbTheme
+
+/**
+ * Orb Voice input method: renders the Compose keyboard and forwards input lifecycle events to
+ * [ImeController]. No text is committed unless the user explicitly dictates with the orb.
+ */
+class OrbImeService : InputMethodService() {
+    private val viewOwner = OrbImeViewOwner()
+    private lateinit var controller: ImeController
+    private var keyboardView: View? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        val graph = (application as OrbApp).graph
+        controller = ImeController(this, graph)
+        controller.hapticFeedback = {
+            keyboardView?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        }
+        viewOwner.create()
+        window?.window?.let { w ->
+            w.setDimAmount(0f)
+            w.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        }
+    }
+
+    override fun onCreateInputView(): View {
+        val view = ComposeView(this).apply {
+            setViewTreeLifecycleOwner(viewOwner)
+            setViewTreeViewModelStoreOwner(viewOwner)
+            setViewTreeSavedStateRegistryOwner(viewOwner)
+            setContent {
+                val graph = (application as OrbApp).graph
+                val state by controller.state.collectAsState()
+                val settings by graph.settings.settings.collectAsState()
+                OrbTheme(settings.theme) {
+                    OrbKeyboardScreen(controller = controller, state = state)
+                }
+            }
+        }
+        keyboardView = view
+        return view
+    }
+
+    override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        super.onStartInput(attribute, restarting)
+        controller.onStartInput(currentInputConnection, restarting)
+    }
+
+    override fun onFinishInput() {
+        controller.onFinishInput()
+        super.onFinishInput()
+    }
+
+    override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        viewOwner.resume()
+        controller.onWindowShown()
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        viewOwner.pause()
+        controller.onFinishInput()
+        super.onFinishInputView(finishingInput)
+    }
+
+    override fun onWindowShown() {
+        super.onWindowShown()
+        controller.onWindowShown()
+    }
+
+    override fun onWindowHidden() {
+        controller.onWindowHidden()
+        super.onWindowHidden()
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK && controller.collapseArc()) return true
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onEvaluateFullscreenMode(): Boolean = false
+
+    override fun onDestroy() {
+        controller.onDestroy()
+        keyboardView = null
+        viewOwner.destroy()
+        super.onDestroy()
+    }
+}
+
+/** Minimal owners Compose needs outside an Activity, scoped to the IME service. */
+private class OrbImeViewOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
+    private val lifecycleRegistry = LifecycleRegistry.createUnsafe(this)
+    private val store = ViewModelStore()
+    private val savedStateController = SavedStateRegistryController.create(this)
+
+    override val lifecycle: Lifecycle get() = lifecycleRegistry
+    override val viewModelStore: ViewModelStore get() = store
+    override val savedStateRegistry: SavedStateRegistry get() = savedStateController.savedStateRegistry
+
+    fun create() {
+        savedStateController.performRestore(null)
+        lifecycleRegistry.currentState = Lifecycle.State.CREATED
+    }
+
+    fun resume() {
+        if (lifecycleRegistry.currentState != Lifecycle.State.DESTROYED) {
+            lifecycleRegistry.currentState = Lifecycle.State.RESUMED
+        }
+    }
+
+    fun pause() {
+        if (lifecycleRegistry.currentState == Lifecycle.State.RESUMED) {
+            lifecycleRegistry.currentState = Lifecycle.State.STARTED
+        }
+    }
+
+    fun destroy() {
+        if (lifecycleRegistry.currentState != Lifecycle.State.DESTROYED) {
+            lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+        }
+        store.clear()
+    }
+}

@@ -1,0 +1,51 @@
+Orb Voice
+Copyright (C) 2026 coding-parsa
+
+Orb Voice is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. Orb Voice is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+more details: see the LICENSE file or <https://www.gnu.org/licenses/>.
+
+Source code for Orb Voice: https://github.com/coding-parsa/orb-voice
+
+The v0.1.0 pre-release APK includes the following third-party components.
+
+TinyASR — speech recognition engine
+  Copyright the TinyASR authors (dkaraush/tinyasr)
+  Source: https://github.com/dkaraush/tinyasr
+  Pinned revision: fcb04d3b46fde69a6f73461a75567f94d613f0f9 (C API version 9)
+  License: GNU General Public License, version 3 or later.
+  Orb compiles TinyASR from the pinned revision into libtinyasr_jni.so and
+  links it with scripts/build-native.sh. The official model files that Orb
+  downloads inside the app are part of TinyASR and are likewise licensed
+  under GPL-3.0-or-later. Models were trained primarily on YODAS v3
+  (ESPnet, CC BY 3.0); see the upstream TinyASR README for dataset
+  attribution and the full list of model contributions.
+
+Silero VAD — voice activity detection model (downloaded on demand)
+  Copyright (c) 2020-present Silero Team
+  Source: https://github.com/snakers4/silero-vad
+  License: MIT. Full text: assets/licenses/SILERO-VAD-MIT.txt
+
+Outfit — app typeface (bundled as app/src/main/res/font/outfit_*.ttf)
+  Copyright 2021 The Outfit Project Authors
+  (https://github.com/Outfitio/Outfit-Fonts)
+  License: SIL Open Font License, Version 1.1.
+  Full text: assets/licenses/OUTFIT-OFL-1.1.txt
+
+AndroidX / Jetpack Compose and Kotlin — runtime libraries
+  Copyright The Android Open Source Project and Jetpack authors;
+  Copyright JetBrains s.r.o. and Kotlin Programming Language contributors.
+  Licensed under the Apache License, Version 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0).
+
+Full license texts:
+  LICENSE (GNU GPL v3.0, also assets/licenses/GPL-3.0.txt)
+  assets/licenses/SILERO-VAD-MIT.txt
+  assets/licenses/OUTFIT-OFL-1.1.txt
+
+The in-app "Licenses & notices" dialog (Settings → About Orb) reproduces
+these notices and the GPL-3.0 and OFL-1.1 texts.
