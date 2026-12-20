@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Static verification of the Orb v0.1.0 debug APK against docs/specs/orb-v0.1.md.
-# Checks badging, permissions, ABI/lib contents, absence of bundled models,
-# bundled license texts, and basic size/security flags.
+# Static verification of the Orb v0.1.1 debug APK against docs/specs/orb-v0.1.md.
+# Checks badging, permissions, dual-ABI 16 KB-aligned native libraries, absence of
+# bundled models, bundled license texts, ZIP alignment and v1+v2+v3 signatures.
 #
 # Usage: scripts/verify-apk.sh [path/to/app-debug.apk]
 # Env: ANDROID_HOME / ANDROID_SDK_ROOT (default ~/Android/Sdk), ORB_AAPT2 override
@@ -136,7 +136,10 @@ if [ -x "$ZIPALIGN" ]; then
     echo "ok: zipalign -c -P 16 4 verified"
 fi
 if [ -x "$APKSIGNER" ]; then
-    "$APKSIGNER" verify --verbose "$APK" > "$TMP/apksigner.txt" 2>&1 \
+    # apksigner skips v1 verification when the manifest minSdk >= 24 (v2/v3 suffice
+    # on those platforms), so lower the verification floor to 23 to force the JAR
+    # (v1) signature to be checked as well.
+    "$APKSIGNER" verify --verbose --min-sdk-version 23 "$APK" > "$TMP/apksigner.txt" 2>&1 \
         || { echo "FAIL: apksigner verify failed" >&2; cat "$TMP/apksigner.txt" >&2; exit 1; }
     grep -q "Verified using v1 scheme (JAR signing): true" "$TMP/apksigner.txt" \
         || { echo "FAIL: APK lacks a v1 (JAR) signature" >&2; cat "$TMP/apksigner.txt" >&2; exit 1; }
