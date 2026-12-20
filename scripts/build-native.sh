@@ -52,6 +52,11 @@ build_android() {
     require_rust_target "$rust_target"
     export "CARGO_TARGET_${env_suffix}_LINKER=$TOOLCHAIN/$linker"
     export "CARGO_TARGET_${env_suffix}_AR=$TOOLCHAIN/llvm-ar"
+    if [ "$rust_target" = "armv7-linux-androideabi" ]; then
+        # Rust's baseline armv7 Android target omits NEON, but TinyASR's ARM kernels use
+        # NEON unconditionally. NDK r27 also defaults armeabi-v7a to NEON.
+        export "CARGO_TARGET_${env_suffix}_RUSTFLAGS=${RUSTFLAGS:-} -C target-feature=+neon"
+    fi
     echo "Building tinyasr (c-api) for $rust_target…"
     (cd "$UPSTREAM" && cargo build --release --features c-api --target "$rust_target")
     mkdir -p "$ROOT/app/src/main/cpp/prebuilt/$abi"
