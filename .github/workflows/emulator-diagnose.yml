@@ -68,13 +68,18 @@ jobs:
           export ANDROID_SDK_ROOT="$SDK_ROOT"
           EMULATOR="$SDK_ROOT/emulator/emulator"
           ADB="$SDK_ROOT/platform-tools/adb"
+          ls -l /dev/kvm || true
           "$ADB" start-server
-          nohup "$EMULATOR" -avd orb_test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on > /tmp/orb/emulator.log 2>&1 &
+          nohup "$EMULATOR" -avd orb_test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -cores 4 -memory 4096 > /tmp/orb/emulator.log 2>&1 &
           EMU_PID=$!
           echo "emulator pid=$EMU_PID"
-          "$ADB" wait-for-device
+          if ! timeout 150 "$ADB" wait-for-device; then
+            echo "ADB WAIT-FOR-DEVICE FAILED/TIMED OUT"
+            tail -80 /tmp/orb/emulator.log
+            exit 1
+          fi
           booted=0
-          for i in $(seq 1 160); do
+          for i in $(seq 1 80); do
             boot="$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
             if [ "$boot" = "1" ]; then booted=1; echo "booted after $((i*3))s"; break; fi
             if ! kill -0 "$EMU_PID" 2>/dev/null; then echo "emulator exited"; break; fi
