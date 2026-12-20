@@ -10,14 +10,18 @@ permissions:
 
 jobs:
   emulator:
-    name: Install release APK on ${{ matrix.image }}
+    name: Old APK on ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: api35-googleapis
+          - name: api30
+            image: system-images;android-30;google_apis;x86_64
+          - name: api33
+            image: system-images;android-33;google_apis;x86_64
+          - name: api35
             image: system-images;android-35;google_apis;x86_64
           - name: api36-ps16k
             image: system-images;android-36;google_apis_ps16k;x86_64
@@ -28,16 +32,14 @@ jobs:
       - name: Download published release APK
         run: |
           mkdir -p /tmp/orb
-          curl -fL --retry 3 -o /tmp/orb/orb.apk \
+          curl -fL --retry 5 -o /tmp/orb/orb.apk \
             https://github.com/coding-parsa/orb-voice/releases/download/v0.1.0/orb-voice-v0.1.0-debug.apk
           sha256sum /tmp/orb/orb.apk
-          ls -l /tmp/orb/orb.apk
 
       - name: Enable KVM
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq qemu-kvm || true
-          ls -l /dev/kvm || true
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm || true
@@ -52,49 +54,36 @@ jobs:
           if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
           AVDMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/avdmanager"
           if [ ! -x "$AVDMANAGER" ]; then AVDMANAGER="$(command -v avdmanager)"; fi
-          echo "SDK_ROOT=$SDK_ROOT"
-          echo "SDKMANAGER=$SDKMANAGER"
-          echo "AVDMANAGER=$AVDMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" "emulator" "$IMAGE"
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           mkdir -p "$ANDROID_AVD_HOME"
           echo "SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "AVDMANAGER=$AVDMANAGER" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           echo "no" | "$AVDMANAGER" create avd -n orb_test -k "$IMAGE" --device "pixel_5" --force
           ls -la "$ANDROID_AVD_HOME"
-          echo "ANDROID_AVD_HOME=${ANDROID_AVD_HOME:-} ANDROID_USER_HOME=${ANDROID_USER_HOME:-}"
 
-      - name: Boot emulator and attempt install
+      - name: Boot emulator, install old APK, launch
         run: |
           set -u
-          export ANDROID_HOME="$SDK_ROOT"
-          export ANDROID_SDK_ROOT="$SDK_ROOT"
           EMULATOR="$SDK_ROOT/emulator/emulator"
           ADB="$SDK_ROOT/platform-tools/adb"
-          ls -l /dev/kvm || true
           "$ADB" start-server
           nohup "$EMULATOR" -avd orb_test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -cores 4 -memory 4096 > /tmp/orb/emulator.log 2>&1 &
           EMU_PID=$!
-          echo "emulator pid=$EMU_PID"
-          if ! timeout 150 "$ADB" wait-for-device; then
-            echo "ADB WAIT-FOR-DEVICE FAILED/TIMED OUT"
-            tail -80 /tmp/orb/emulator.log
-            exit 1
+          if ! timeout 180 "$ADB" wait-for-device; then
+            echo "ADB WAIT-FOR-DEVICE FAILED"; tail -80 /tmp/orb/emulator.log; exit 1
           fi
           booted=0
-          for i in $(seq 1 80); do
+          for i in $(seq 1 100); do
             boot="$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
             if [ "$boot" = "1" ]; then booted=1; echo "booted after $((i*3))s"; break; fi
             if ! kill -0 "$EMU_PID" 2>/dev/null; then echo "emulator exited"; break; fi
             sleep 3
           done
-          if [ "$booted" != "1" ]; then
-            echo "BOOT FAILED"
-            cat /tmp/orb/emulator.log | tail -80
-            exit 1
-          fi
+          if [ "$booted" != "1" ]; then echo "BOOT FAILED"; tail -80 /tmp/orb/emulator.log; exit 1; fi
           set +e
           {
             echo "=== props ==="
@@ -102,19 +91,28 @@ jobs:
             "$ADB" shell getprop ro.build.version.sdk
             "$ADB" shell getprop ro.product.cpu.abilist
             "$ADB" shell getconf PAGE_SIZE
-            "$ADB" shell getprop ro.product.cpu.page_size 2>/dev/null
-            echo "=== install ==="
-            "$ADB" install -r /tmp/orb/orb.apk 2>&1
+            echo "=== install old APK ==="
+            timeout 120 "$ADB" install -r /tmp/orb/orb.apk 2>&1
             echo "INSTALL_EXIT=$?"
-            echo "=== packages ==="
-            "$ADB" shell pm list packages | grep -i orb
-            echo "=== logcat package/install errors ==="
-            "$ADB" logcat -d -v threadtime 2>/dev/null | grep -iE 'PackageManager|PackageInstaller|PackageParser|ApkSignature|NativeLibrary|orb|invalid|INSTALL_' | tail -120
+            echo "=== launch ==="
+            "$ADB" logcat -c
+            "$ADB" shell am start -W -n io.github.codingparsa.orb.debug/io.github.codingparsa.orb.MainActivity 2>&1
+            sleep 10
+            echo "=== pidof ==="
+            "$ADB" shell pidof io.github.codingparsa.orb.debug
+            echo "=== resumed activity ==="
+            "$ADB" shell dumpsys activity activities 2>/dev/null | grep -E 'mResumedActivity|topResumedActivity' | head -5
+            echo "=== crashes ==="
+            "$ADB" logcat -d -v threadtime 2>/dev/null | grep -E 'FATAL EXCEPTION|AndroidRuntime|Process: io.github.codingparsa|UnsatisfiedLinkError|dlopen|orb-tinyasr|OrbIme' | head -60
+            echo "=== screenshot + ui dump ==="
+            "$ADB" exec-out screencap -p > /tmp/orb/screen.png
+            "$ADB" shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+            "$ADB" exec-out cat /sdcard/ui.xml > /tmp/orb/ui.xml
+            wc -c /tmp/orb/ui.xml
+            grep -o 'text="[^"]*"' /tmp/orb/ui.xml | head -40
           } > /tmp/orb/diagnose.log 2>&1
           set -e
           cat /tmp/orb/diagnose.log
-          echo "=== emulator log tail ==="
-          tail -30 /tmp/orb/emulator.log
 
       - name: Upload diagnose logs
         if: always()
@@ -124,6 +122,8 @@ jobs:
           path: |
             /tmp/orb/diagnose.log
             /tmp/orb/emulator.log
+            /tmp/orb/screen.png
+            /tmp/orb/ui.xml
           if-no-files-found: warn
           retention-days: 14
 
