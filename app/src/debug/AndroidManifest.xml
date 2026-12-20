@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Debug-only host editor used by androidTest to exercise the Orb IME on a real field. -->
+    <application>
+        <activity
+            android:name=".debug.HostInputActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" />
+    </application>
+</manifest>

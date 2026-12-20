@@ -9,6 +9,9 @@ endif()
 add_library(orb_tinyasr_jni SHARED tinyasr_jni.c)
 target_include_directories(orb_tinyasr_jni PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_options(orb_tinyasr_jni PRIVATE -O2 -Wall -Wextra)
+# NDK r27 only adds max-page-size=16384 to 64-bit ABIs. Apply it to every ABI so all
+# native libraries (arm64-v8a and armeabi-v7a) are uniformly 16 KB page aligned.
+target_link_options(orb_tinyasr_jni PRIVATE "-Wl,-z,max-page-size=16384")
 target_link_libraries(orb_tinyasr_jni
     "${TINYASR_PREBUILT}"
     log

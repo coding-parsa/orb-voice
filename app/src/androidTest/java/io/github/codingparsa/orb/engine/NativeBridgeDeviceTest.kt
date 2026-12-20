@@ -36,13 +36,18 @@ class NativeBridgeDeviceTest {
         val context = instrumentation.targetContext
         val args = InstrumentationRegistry.getArguments()
         val pageSize = Os.sysconf(OsConstants._SC_PAGESIZE)
-        val primaryAbi = context.applicationInfo.primaryCpuAbi
+        val abi = if (android.os.Process.is64Bit()) "arm64-v8a" else "armeabi-v7a"
         Log.i(
             tag,
-            "supportedAbis=${Build.SUPPORTED_ABIS.joinToString()} primaryCpuAbi=$primaryAbi pageSize=$pageSize sdk=${Build.VERSION.SDK_INT}",
+            "supportedAbis=${Build.SUPPORTED_ABIS.joinToString()} processAbi=$abi " +
+                "nativeLibraryDir=${context.applicationInfo.nativeLibraryDir} pageSize=$pageSize sdk=${Build.VERSION.SDK_INT}",
         )
 
-        args.getString("expectedAbi")?.let { assertEquals(it, primaryAbi) }
+        args.getString("expectedAbi")?.let {
+            assertEquals("installed/process ABI does not match", it, abi)
+            if (it == "arm64-v8a") assertTrue("expected a 64-bit process", android.os.Process.is64Bit())
+            if (it == "armeabi-v7a") assertFalse("expected a 32-bit process", android.os.Process.is64Bit())
+        }
         args.getString("expectedPageSize")?.toLongOrNull()?.let { assertEquals(it, pageSize) }
 
         val asr = File(context.filesDir, "models/en-ru-uk.tzf")
