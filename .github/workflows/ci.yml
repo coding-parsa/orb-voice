@@ -169,6 +169,7 @@ jobs:
           set -euo pipefail
           scripts/fetch-test-models.sh
           mkdir -p /tmp/orb/seed
+          cp app/src/test/resources/hello_en.wav /tmp/orb/seed/hello_en.wav
           python3 - <<'PY'
           import gzip, os, shutil
           from pathlib import Path
@@ -238,6 +239,7 @@ jobs:
           "$ADB" shell "run-as $PKG mkdir -p files/models files/vad shared_prefs"
           "$ADB" shell "run-as $PKG sh -c 'cat > files/models/en-ru-uk.tzf'" < /tmp/orb/seed/en-ru-uk.tzf
           "$ADB" shell "run-as $PKG sh -c 'cat > files/vad/silero_vad.onnx'" < /tmp/orb/seed/silero_vad.onnx
+          "$ADB" shell "run-as $PKG sh -c 'cat > files/hello_en.wav'" < /tmp/orb/seed/hello_en.wav
           cat > /tmp/orb/logs/orb_models.xml <<'XML'
           <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
           <map>
