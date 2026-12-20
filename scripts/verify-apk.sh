@@ -29,16 +29,18 @@ trap 'rm -rf "$TMP"' EXIT
 "$AAPT2" dump permissions "$APK" > "$TMP/permissions.txt"
 "$AAPT2" dump xmltree "$APK" --file AndroidManifest.xml > "$TMP/manifest.txt"
 
-grep -q "^package: name='$PKG' versionCode='1' versionName='0.1.0-debug'" "$TMP/badging.txt" \
+grep -q "^package: name='$PKG' versionCode='2' versionName='0.1.1-debug'" "$TMP/badging.txt" \
     || { echo "FAIL: unexpected package/version" >&2; cat "$TMP/badging.txt" | head -1 >&2; exit 1; }
-echo "ok: package $PKG, version 0.1.0-debug, versionCode 1"
+echo "ok: package $PKG, version 0.1.1-debug, versionCode 2"
 
 grep -q "^minSdkVersion:'26'$" "$TMP/badging.txt" || { echo "FAIL: minSdkVersion is not 26" >&2; exit 1; }
 grep -q "^targetSdkVersion:'36'$" "$TMP/badging.txt" || { echo "FAIL: targetSdkVersion is not 36" >&2; exit 1; }
-grep -q "^native-code: 'arm64-v8a'$" "$TMP/badging.txt" || { echo "FAIL: native-code is not arm64-v8a" >&2; exit 1; }
+NATIVE_LINE="$(grep '^native-code:' "$TMP/badging.txt" || true)"
+grep -q "'arm64-v8a'" <<<"$NATIVE_LINE" && grep -q "'armeabi-v7a'" <<<"$NATIVE_LINE" \
+    || { echo "FAIL: native-code must include arm64-v8a and armeabi-v7a (got: $NATIVE_LINE)" >&2; exit 1; }
 grep -q "^launchable-activity: name='io.github.codingparsa.orb.MainActivity'" "$TMP/badging.txt" \
     || { echo "FAIL: MainActivity is not the launcher activity" >&2; exit 1; }
-echo "ok: minSdk 26, targetSdk 36, arm64-v8a only, launcher MainActivity"
+echo "ok: minSdk 26, targetSdk 36, arm64-v8a + armeabi-v7a, launcher MainActivity"
 
 grep -q "android.permission.BIND_INPUT_METHOD" "$TMP/manifest.txt" \
     || { echo "FAIL: OrbImeService lacks BIND_INPUT_METHOD permission" >&2; exit 1; }
@@ -86,18 +88,21 @@ from pathlib import Path
 
 apk = Path(sys.argv[1])
 size = apk.stat().st_size
-if size > 20 * 1024 * 1024:
-    sys.exit(f"FAIL: APK is {size} bytes; expected under 20 MiB with no bundled models")
+if size > 25 * 1024 * 1024:
+    sys.exit(f"FAIL: APK is {size} bytes; expected under 25 MiB with no bundled models")
 
 with zipfile.ZipFile(apk) as z:
     names = z.namelist()
 
 libs = [n for n in names if n.startswith("lib/")]
-if "lib/arm64-v8a/liborb_tinyasr_jni.so" not in libs:
-    sys.exit("FAIL: lib/arm64-v8a/liborb_tinyasr_jni.so is missing")
-other_abis = [n for n in libs if not n.startswith("lib/arm64-v8a/")]
+expected_abis = ("arm64-v8a", "armeabi-v7a")
+for abi in expected_abis:
+    jar = f"lib/{abi}/liborb_tinyasr_jni.so"
+    if jar not in libs:
+        sys.exit(f"FAIL: {jar} is missing")
+other_abis = [n for n in libs if not any(n.startswith(f"lib/{abi}/") for abi in expected_abis)]
 if other_abis:
-    sys.exit(f"FAIL: native libraries outside arm64-v8a: {other_abis}")
+    sys.exit(f"FAIL: native libraries outside {expected_abis}: {other_abis}")
 
 if "assets/catalog.json" not in names:
     sys.exit("FAIL: assets/catalog.json is missing")
@@ -117,7 +122,29 @@ for required in ("res/raw/gpl_3_0.txt", "res/raw/notices.txt", "res/raw/ofl_outf
     if required not in names:
         sys.exit(f"FAIL: missing bundled license/notice resource {required}")
 
-print(f"ok: APK {size} bytes; lib/arm64-v8a only ({len(libs)} libs incl. liborb_tinyasr_jni.so); catalog.json present; no models/archives; license texts bundled")
+print(f"ok: APK {size} bytes; arm64-v8a + armeabi-v7a liborb_tinyasr_jni.so; catalog.json present; no models/archives; license texts bundled")
 PY
+
+python3 "$ROOT/scripts/check_apk_16k.py" "$APK"
+
+TOOLS_DIR="$(cd "$(dirname "$AAPT2")" && pwd)"
+ZIPALIGN="${ORB_ZIPALIGN:-$TOOLS_DIR/zipalign}"
+APKSIGNER="${ORB_APKSIGNER:-$TOOLS_DIR/apksigner}"
+if [ -x "$ZIPALIGN" ]; then
+    "$ZIPALIGN" -c -P 16 4 "$APK" > "$TMP/zipalign.txt" \
+        || { echo "FAIL: zipalign -c -P 16 4 failed" >&2; cat "$TMP/zipalign.txt" >&2; exit 1; }
+    echo "ok: zipalign -c -P 16 4 verified"
+fi
+if [ -x "$APKSIGNER" ]; then
+    "$APKSIGNER" verify --verbose "$APK" > "$TMP/apksigner.txt" 2>&1 \
+        || { echo "FAIL: apksigner verify failed" >&2; cat "$TMP/apksigner.txt" >&2; exit 1; }
+    grep -q "Verified using v1 scheme (JAR signing): true" "$TMP/apksigner.txt" \
+        || { echo "FAIL: APK lacks a v1 (JAR) signature" >&2; cat "$TMP/apksigner.txt" >&2; exit 1; }
+    grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" "$TMP/apksigner.txt" \
+        || { echo "FAIL: APK lacks a v2 signature" >&2; cat "$TMP/apksigner.txt" >&2; exit 1; }
+    grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" "$TMP/apksigner.txt" \
+        || { echo "FAIL: APK lacks a v3 signature" >&2; cat "$TMP/apksigner.txt" >&2; exit 1; }
+    echo "ok: apksigner verify: v1 + v2 + v3 verified"
+fi
 
 echo "APK static checks passed: $APK"

@@ -16,16 +16,24 @@ android {
         applicationId = "io.github.codingparsa.orb"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
-            abiFilters += listOf("arm64-v8a")
+            // Include both 64-bit and 32-bit ARM so the APK installs on phones whose
+            // Android userspace is 32-bit only (arm64-v8a devices pick arm64 first).
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
 
         externalNativeBuild {
             cmake {
-                arguments += listOf("-DANDROID_STL=none")
+                arguments += listOf(
+                    "-DANDROID_STL=none",
+                    // Link every native library with 16 KB ELF segment alignment so the APK
+                    // installs and runs on Android 15+ devices using 16 KB memory pages.
+                    "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
+                )
             }
         }
     }
@@ -63,6 +71,16 @@ android {
         }
     }
 
+    signingConfigs {
+        getByName("debug") {
+            // Emit JAR (v1) as well as v2/v3 signatures. v1 keeps older third-party
+            // package analyzers/installers happy; v2/v3 cover the whole APK on Android 8+.
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -70,7 +88,7 @@ android {
         }
         release {
             isMinifyEnabled = false
-            // v0.1.0 is distributed as a debug-signed pre-release. Configure a
+            // v0.1.x is distributed as a debug-signed pre-release. Configure a
             // private release keystore before publishing a production build.
         }
     }
@@ -106,4 +124,7 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250107")
+
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
 }

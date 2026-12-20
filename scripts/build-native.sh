@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds TinyASR's C static library from the pinned upstream commit and places
-# it where CMake expects it. Usage:
-#   scripts/build-native.sh                 # arm64-v8a Android library
-#   scripts/build-native.sh --host          # host x86_64 test library too
+# Builds TinyASR's C static libraries from the pinned upstream commit and places
+# them where CMake expects them. Usage:
+#   scripts/build-native.sh                 # arm64-v8a + armeabi-v7a Android libraries
+#   scripts/build-native.sh --host          # ...and the host x86_64 test library too
 # Environment: ANDROID_NDK_HOME (default ~/Android/Sdk/ndk/27.0.12077973)
 set -euo pipefail
 
@@ -30,29 +30,40 @@ if [ "$ACTUAL" != "$COMMIT" ]; then
     exit 1
 fi
 
-if [ ! -x "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang" ]; then
+TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+if [ ! -x "$TOOLCHAIN/aarch64-linux-android26-clang" ] || [ ! -x "$TOOLCHAIN/armv7a-linux-androideabi26-clang" ]; then
     echo "Android NDK r27 not found at $NDK (set ANDROID_NDK_HOME)" >&2
     exit 1
 fi
 
-if ! ls "$(rustc --print target-libdir --target aarch64-linux-android)"/libstd-*.rlib >/dev/null 2>&1; then
-    echo "Rust target aarch64-linux-android is not installed." >&2
-    echo "Install it with: rustup target add aarch64-linux-android" >&2
-    exit 1
-fi
+require_rust_target() {
+    local target="$1"
+    if ! ls "$(rustc --print target-libdir --target "$target")"/libstd-*.rlib >/dev/null 2>&1; then
+        echo "Rust target $target is not installed." >&2
+        echo "Install it with: rustup target add $target" >&2
+        exit 1
+    fi
+}
 
-export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
-export CARGO_TARGET_AARCH64_LINUX_ANDROID_AR="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
 export CARGO_TARGET_DIR="${ORB_CARGO_TARGET_DIR:-$ROOT/third_party/tinyasr-target}"
 
-echo "Building tinyasr (c-api) for aarch64-linux-android…"
-(cd "$UPSTREAM" && cargo build --release --features c-api --target aarch64-linux-android)
+build_android() {
+    local rust_target="$1" abi="$2" linker="$3" env_suffix="$4"
+    require_rust_target "$rust_target"
+    export "CARGO_TARGET_${env_suffix}_LINKER=$TOOLCHAIN/$linker"
+    export "CARGO_TARGET_${env_suffix}_AR=$TOOLCHAIN/llvm-ar"
+    echo "Building tinyasr (c-api) for $rust_target…"
+    (cd "$UPSTREAM" && cargo build --release --features c-api --target "$rust_target")
+    mkdir -p "$ROOT/app/src/main/cpp/prebuilt/$abi"
+    cp "$CARGO_TARGET_DIR/$rust_target/release/libtinyasr.a" \
+       "$ROOT/app/src/main/cpp/prebuilt/$abi/libtinyasr.a"
+    ls -lh "$ROOT/app/src/main/cpp/prebuilt/$abi/libtinyasr.a"
+}
 
-mkdir -p "$ROOT/app/src/main/cpp/prebuilt/arm64-v8a"
-cp "$CARGO_TARGET_DIR/aarch64-linux-android/release/libtinyasr.a" \
-   "$ROOT/app/src/main/cpp/prebuilt/arm64-v8a/libtinyasr.a"
+build_android aarch64-linux-android arm64-v8a aarch64-linux-android26-clang AARCH64_LINUX_ANDROID
+build_android armv7-linux-androideabi armeabi-v7a armv7a-linux-androideabi26-clang ARMV7_LINUX_ANDROIDEABI
+
 cp "$UPSTREAM/include/tinyasr.h" "$ROOT/app/src/main/cpp/tinyasr.h"
-ls -lh "$ROOT/app/src/main/cpp/prebuilt/arm64-v8a/libtinyasr.a"
 
 if [ "$HOST" = "1" ]; then
     echo "Building tinyasr (c-api) for the host…"

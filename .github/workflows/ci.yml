@@ -47,6 +47,9 @@ jobs:
         with:
           targets: aarch64-linux-android
 
+      - name: Add 32-bit ARM Rust target (armeabi-v7a)
+        run: rustup target add armv7-linux-androideabi
+
       - name: Cache pinned test models (verified by size and SHA-256)
         uses: actions/cache@v6
         with:
@@ -56,7 +59,7 @@ jobs:
       - name: Fetch and verify the en-ru-uk model and Silero VAD
         run: scripts/fetch-test-models.sh
 
-      - name: Build pinned TinyASR static libraries (arm64-v8a + host)
+      - name: Build pinned TinyASR static libraries (arm64-v8a + armeabi-v7a + host)
         run: scripts/build-native.sh --host
 
       - name: Run JVM unit tests and real TinyASR engine host test
@@ -65,13 +68,23 @@ jobs:
       - name: Run Android lint and assemble debug APK
         run: ./gradlew :app:lintDebug :app:assembleDebug --console=plain --stacktrace
 
-      - name: Static APK verification
-        run: scripts/verify-apk.sh
+      - name: Static APK verification (including 16 KB ELF/ZIP alignment)
+        run: |
+          python3 scripts/test_check_apk_16k.py
+          scripts/verify-apk.sh
 
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: orb-voice-v0.1.0-debug-apk
+          name: orb-voice-v0.1.1-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload armeabi-v7a TinyASR prebuilt library
+        uses: actions/upload-artifact@v7
+        with:
+          name: libtinyasr-armeabi-v7a
+          path: app/src/main/cpp/prebuilt/armeabi-v7a/libtinyasr.a
           if-no-files-found: error
           retention-days: 14
