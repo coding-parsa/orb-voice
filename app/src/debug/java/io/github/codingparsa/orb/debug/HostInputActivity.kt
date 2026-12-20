@@ -20,10 +20,7 @@ class HostInputActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.setSoftInputMode(
-            WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE or
-                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
-        )
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val pad = (16 * resources.displayMetrics.density).toInt()
         editText = EditText(this).apply {
             id = android.R.id.edit
@@ -33,6 +30,16 @@ class HostInputActivity : Activity() {
             gravity = Gravity.TOP or Gravity.START
             setPadding(pad, pad, pad, pad)
             setSingleLine(false)
+            setOnFocusChangeListener { view, hasFocus ->
+                if (hasFocus) {
+                    // Let the window finish becoming the IME target before requesting the
+                    // keyboard, matching what happens after a normal user tap in an app.
+                    view.postDelayed({
+                        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+                        imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT)
+                    }, 100)
+                }
+            }
         }
         val root = FrameLayout(this).apply {
             setPadding(pad, pad, pad, pad)
@@ -45,15 +52,5 @@ class HostInputActivity : Activity() {
             )
         }
         setContentView(root)
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus) return
-        editText.requestFocus()
-        editText.post {
-            val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-            imm.showSoftInput(editText, InputMethodManager.SHOW_IMPLICIT)
-        }
     }
 }

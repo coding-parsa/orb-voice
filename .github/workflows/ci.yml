@@ -193,6 +193,11 @@ jobs:
           RUNNER="$PKG.test/androidx.test.runner.AndroidJUnitRunner"
           mkdir -p /tmp/orb/logs
           cleanup() {
+            "$ADB" shell uiautomator dump /sdcard/orb_ui.xml >/dev/null 2>&1 || true
+            "$ADB" exec-out cat /sdcard/orb_ui.xml > /tmp/orb/logs/ui-dump.xml 2>/dev/null || true
+            "$ADB" exec-out screencap -p > /tmp/orb/logs/screen.png 2>/dev/null || true
+            "$ADB" shell dumpsys input_method > /tmp/orb/logs/input_method.txt 2>/dev/null || true
+            "$ADB" shell dumpsys window > /tmp/orb/logs/window.txt 2>/dev/null || true
             "$ADB" logcat -d -v threadtime > /tmp/orb/logs/logcat.txt 2>/dev/null || true
             "$ADB" emu kill >/dev/null 2>&1 || true
           }
@@ -231,7 +236,8 @@ jobs:
             "$ADB" install -r /tmp/orb/apks/app-debug.apk
           fi
           "$ADB" install -r /tmp/orb/apks/app-debug-androidTest.apk
-          installed_abi="$("$ADB" shell dumpsys package "$PKG" | tr -d '\r' | grep -m1 'primaryCpuAbi=' | sed 's/.*primaryCpuAbi=//' | awk '{print $1}')"
+          "$ADB" shell dumpsys package "$PKG" > /tmp/orb/logs/package.txt
+          installed_abi="$(awk -F'primaryCpuAbi=' '/primaryCpuAbi=/{split($2,a," "); print a[1]; exit}' /tmp/orb/logs/package.txt | tr -d '\r')"
           echo "installed primaryCpuAbi=$installed_abi (expected $ABI)" | tee -a /tmp/orb/logs/device.txt
           [ "$installed_abi" = "$ABI" ]
           "$ADB" shell pm grant "$PKG" android.permission.RECORD_AUDIO

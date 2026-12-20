@@ -65,12 +65,15 @@ class ImeFlowDeviceTest {
         val intent = Intent(context, HostInputActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val host = instrumentation.startActivitySync(intent)
         try {
-            if (!device.wait(Until.hasObject(By.desc("Start dictation")), 4_000)) {
-                val field = waitFor(device, By.clazz("android.widget.EditText"), 10_000, "host EditText")
+            val field = waitFor(device, By.clazz("android.widget.EditText"), 10_000, "host EditText")
+            field.click()
+            device.waitForIdle()
+
+            if (!device.wait(Until.hasObject(By.desc("Start dictation")), 8_000)) {
+                // Focus can land before the IME service is bound; tap the field again.
                 field.click()
                 device.waitForIdle()
             }
-
             assertNotNull(
                 "Orb keyboard did not appear; defaultIme=${shell(device, "settings get secure default_input_method")} " +
                     "logcat=${shell(device, "logcat -d -t 300 | grep -E 'Orb|orb|FATAL EXCEPTION|AndroidRuntime' | tail -30")}",

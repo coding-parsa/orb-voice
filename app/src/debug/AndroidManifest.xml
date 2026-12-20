@@ -5,6 +5,6 @@
         <activity
             android:name=".debug.HostInputActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" />
+            android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

@@ -45,6 +45,12 @@ class OrbImeService : InputMethodService() {
         window?.window?.let { w ->
             w.setDimAmount(0f)
             w.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            // Compose resolves its window recomposer from the window's content root and
+            // requires the ViewTree owners there, not only on the ComposeView itself.
+            // On older releases InputMethodService's decor is not owned by an Activity.
+            w.decorView.setViewTreeLifecycleOwner(viewOwner)
+            w.decorView.setViewTreeViewModelStoreOwner(viewOwner)
+            w.decorView.setViewTreeSavedStateRegistryOwner(viewOwner)
         }
     }
 
