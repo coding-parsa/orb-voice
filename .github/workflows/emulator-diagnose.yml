@@ -57,9 +57,14 @@ jobs:
           echo "AVDMANAGER=$AVDMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" "emulator" "$IMAGE"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo "SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "AVDMANAGER=$AVDMANAGER" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           echo "no" | "$AVDMANAGER" create avd -n orb_test -k "$IMAGE" --device "pixel_5" --force
+          ls -la "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=${ANDROID_AVD_HOME:-} ANDROID_USER_HOME=${ANDROID_USER_HOME:-}"
 
       - name: Boot emulator and attempt install
         run: |
