@@ -73,13 +73,19 @@ jobs:
           python3 scripts/test_check_apk_16k.py
           scripts/verify-apk.sh
 
+      - name: Stage debug APK + instrumentation test APK artifacts
+        run: |
+          rm -rf /tmp/orb-artifact
+          mkdir -p /tmp/orb-artifact
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/orb-artifact/
+          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk /tmp/orb-artifact/
+          ls -l /tmp/orb-artifact
+
       - name: Upload debug APK + instrumentation test APK artifacts
         uses: actions/upload-artifact@v7
         with:
           name: orb-voice-v0.1.1-debug-apk
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          path: /tmp/orb-artifact/
           if-no-files-found: error
           retention-days: 14
 
