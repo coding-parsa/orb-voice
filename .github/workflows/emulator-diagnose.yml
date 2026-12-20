@@ -1,0 +1,123 @@
+name: Emulator diagnose
+
+on:
+  push:
+    branches: [diagnose/emulator]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    name: Install release APK on ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api35-googleapis
+            image: system-images;android-35;google_apis;x86_64
+          - name: api36-ps16k
+            image: system-images;android-36;google_apis_ps16k;x86_64
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Download published release APK
+        run: |
+          mkdir -p /tmp/orb
+          curl -fL --retry 3 -o /tmp/orb/orb.apk \
+            https://github.com/coding-parsa/orb-voice/releases/download/v0.1.0/orb-voice-v0.1.0-debug.apk
+          sha256sum /tmp/orb/orb.apk
+          ls -l /tmp/orb/orb.apk
+
+      - name: Enable KVM
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-kvm || true
+          ls -l /dev/kvm || true
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm || true
+          ls -l /dev/kvm || true
+
+      - name: Install emulator and system image
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
+          AVDMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/avdmanager"
+          if [ ! -x "$AVDMANAGER" ]; then AVDMANAGER="$(command -v avdmanager)"; fi
+          echo "SDK_ROOT=$SDK_ROOT"
+          echo "SDKMANAGER=$SDKMANAGER"
+          echo "AVDMANAGER=$AVDMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "emulator" "$IMAGE"
+          echo "SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "AVDMANAGER=$AVDMANAGER" >> "$GITHUB_ENV"
+          echo "no" | "$AVDMANAGER" create avd -n orb_test -k "$IMAGE" --device "pixel_5" --force
+
+      - name: Boot emulator and attempt install
+        run: |
+          set -u
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          EMULATOR="$SDK_ROOT/emulator/emulator"
+          ADB="$SDK_ROOT/platform-tools/adb"
+          "$ADB" start-server
+          nohup "$EMULATOR" -avd orb_test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on > /tmp/orb/emulator.log 2>&1 &
+          EMU_PID=$!
+          echo "emulator pid=$EMU_PID"
+          "$ADB" wait-for-device
+          booted=0
+          for i in $(seq 1 160); do
+            boot="$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+            if [ "$boot" = "1" ]; then booted=1; echo "booted after $((i*3))s"; break; fi
+            if ! kill -0 "$EMU_PID" 2>/dev/null; then echo "emulator exited"; break; fi
+            sleep 3
+          done
+          if [ "$booted" != "1" ]; then
+            echo "BOOT FAILED"
+            cat /tmp/orb/emulator.log | tail -80
+            exit 1
+          fi
+          set +e
+          {
+            echo "=== props ==="
+            "$ADB" shell getprop ro.build.version.release
+            "$ADB" shell getprop ro.build.version.sdk
+            "$ADB" shell getprop ro.product.cpu.abilist
+            "$ADB" shell getconf PAGE_SIZE
+            "$ADB" shell getprop ro.product.cpu.page_size 2>/dev/null
+            echo "=== install ==="
+            "$ADB" install -r /tmp/orb/orb.apk 2>&1
+            echo "INSTALL_EXIT=$?"
+            echo "=== packages ==="
+            "$ADB" shell pm list packages | grep -i orb
+            echo "=== logcat package/install errors ==="
+            "$ADB" logcat -d -v threadtime 2>/dev/null | grep -iE 'PackageManager|PackageInstaller|PackageParser|ApkSignature|NativeLibrary|orb|invalid|INSTALL_' | tail -120
+          } > /tmp/orb/diagnose.log 2>&1
+          set -e
+          cat /tmp/orb/diagnose.log
+          echo "=== emulator log tail ==="
+          tail -30 /tmp/orb/emulator.log
+
+      - name: Upload diagnose logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: diagnose-${{ matrix.name }}
+          path: |
+            /tmp/orb/diagnose.log
+            /tmp/orb/emulator.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Stop emulator
+        if: always()
+        run: |
+          "$SDK_ROOT/platform-tools/adb" emu kill || true
