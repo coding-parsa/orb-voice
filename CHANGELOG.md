@@ -59,11 +59,28 @@ Release artifact: `orb-voice-v0.2.2.apk`, **7,144,480 bytes**, SHA-256
 - New unit coverage: non-destructive spell hint/apply/cursor safety, voice-word
   learning + password exclusion, Sync/Separate voice-language routing, Backspace
   drag acceleration, and all locale maps still complete.
-- **Physical v0.2.2 pass pending:** the phone disconnected before the final
-  v0.2.2 install/smoke pass; v0.2.1 physical checks (Persian typing fix,
-  auto-pinned model, RTL Persian UI, right-side voice bubble recording) were
-  completed before the disconnect. The v0.2.2 changes are unit/build-verified
-  and listed as an owner check in `docs/REAL_DEVICE_CHECKLIST.md`.
+- **Physical v0.2.2 pass completed** on 2026-12-21 after the phone reconnected
+  (release APK v0.2.2 on Redmi Note 10 Pro, Android 13):
+  - No `Inserted` pill and no bubble jump: accent bubble pixel bounds stayed
+    `1530–1627` (idle) / `1529–1628` (recording) / `1530–1627` (after stop);
+    real microphone dictation inserted `The Lord World this is a voice typing
+    test.` with no banner.
+  - Globe key cycled only pinned EN/FA (RU/UK displayed in Settings but not in
+    the cycle); **Follow keyboard** changed layout and voice together; **Separate
+    bubbles** showed FA/EN quick bubbles, tapping EN changed dictation only, and
+    the globe changed typing layout only.
+  - Fast typing: 20 rapid taps in 690 ms inserted all 20 characters. A new
+    instrumentation test
+    (`app/src/androidTest/.../TouchRolloverDeviceTest.kt`) injected overlapping
+    two-finger taps and passed on-device (both `A` and `S` registered, `OK (1
+    test)`).
+  - Backspace hold (1.5 s, from 80 chars): stationary hold deleted 13 chars;
+    dragging left deleted 35 chars, confirming acceleration.
+  - Autocorrect off by default: `teh ` stayed untouched with an underlined
+    `Maybe: the` chip; tapping fixed it to `the `; continuing to type `q` left
+    `teh q` untouched. Typed word `zxqv` was learned locally and suggested after
+    typing `zxq` (voice-transcript learning and password exclusion are covered
+    by JVM tests, not separately spoken physically).
 
 ## [0.2.1] - 2026-12-21
 

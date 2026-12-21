@@ -317,17 +317,17 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
-## v0.2.2 UX checks (pending physical pass; phone disconnected during final build)
+## v0.2.2 UX checks (physical pass completed 2026-12-21, Redmi Note 10 Pro, Android 13)
 
-- [ ] Finish dictation: no `Inserted` pill appears and the voice bubble stays put (no jump).
-- [ ] Pin only EN + FA (and install `en-ru-uk` + `fa`): globe key cycles only EN/FA, never RU/UK.
-- [ ] Default **Voice language: Follow keyboard**: switching the globe language switches both typing layout and dictation language.
-- [ ] Enable **Settings → Keyboard typing → Voice language → Separate bubbles**: small colored language bubbles appear next to the voice button (up to 5); tapping one changes dictation language without changing typing layout; tapping the globe changes typing layout without changing dictation language.
-- [ ] Type fast with two thumbs / overlapping taps: no dropped characters.
-- [ ] Hold Backspace and slide left: deletions start after ~0.4 s and get visibly faster as the finger moves left; sliding right keeps normal speed.
-- [ ] Default autocorrect off: type `teh` + space → text stays `teh `, an underlined `Maybe: the` chip appears; ignore it and keep typing (text unchanged); repeat and tap the chip → text becomes `the `; moving the cursor before tapping the chip must not corrupt text.
-- [ ] Type a colloquial/new word twice (e.g. Persian `میخوام`): it becomes a suggestion and is not autocorrected; dictation transcripts also teach the keyboard new words.
-- [ ] Confirm the phone's keyboard still behaves in Password fields (no learning/suggestions/recents).
+- [x] Finish dictation: no `Inserted` pill appears and the voice bubble stays put (no jump). Verified: bubble bounds identical before/recording/after; real mic dictation inserted text with no banner.
+- [x] Pin only EN + FA (and install `en-ru-uk` + `fa`): globe key cycles only EN/FA, never RU/UK. Verified: only FA/EN in cycle and quick bubbles; RU/UK visible only in Settings as unpinned.
+- [x] Default **Voice language: Follow keyboard**: switching the globe language switches both typing layout and dictation language. Verified EN↔FA both ways.
+- [x] Enable **Settings → Keyboard typing → Voice language → Separate bubbles**: small colored language bubbles appear next to the voice button (up to 5); tapping one changes dictation language without changing typing layout; tapping the globe changes typing layout without changing dictation language. Verified FA/EN quick bubbles and independent typing/voice changes.
+- [x] Type fast with two thumbs / overlapping taps: no dropped characters. Verified 20 rapid taps in 690 ms → 20 chars; `TouchRolloverDeviceTest` two-finger overlap passed on device.
+- [x] Hold Backspace and slide left: deletions start after ~0.4 s and get visibly faster as the finger moves left; sliding right keeps normal speed. Verified 80→67 stationary vs 80→45 drag-left in 1.5 s.
+- [x] Default autocorrect off: type `teh` + space → text stays `teh `, an underlined `Maybe: the` chip appears; ignore it and keep typing (text unchanged); repeat and tap the chip → text becomes `the `. Verified on device; cursor-moved safety covered by JVM test.
+- [x] Typed-word learning verified physically (`zxqv` learned after space and suggested after typing `zxq`). Voice-transcript learning (same bounded private store) and password-field exclusion are covered by JVM tests; a separate physical password-field session remains an owner check.
+- [ ] Confirm the phone's keyboard still behaves in Password fields (no learning/suggestions/recents) — covered by JVM tests; physical cross-app password-field check remains an owner check.
 
 ## Agent-run physical checks (v0.2.1, 2026-12-21, Redmi Note 10 Pro, Android 13)
 
