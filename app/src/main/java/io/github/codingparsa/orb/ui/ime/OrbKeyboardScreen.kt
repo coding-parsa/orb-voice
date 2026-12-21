@@ -96,6 +96,7 @@ import io.github.codingparsa.orb.ime.ImeCard
 import io.github.codingparsa.orb.ime.ImeController
 import io.github.codingparsa.orb.ime.ImeUiState
 import io.github.codingparsa.orb.keyboard.BackspaceRepeat
+import io.github.codingparsa.orb.keyboard.HitBox
 import io.github.codingparsa.orb.keyboard.ClipboardAction
 import io.github.codingparsa.orb.keyboard.Emoji
 import io.github.codingparsa.orb.keyboard.EmojiCategory
@@ -108,6 +109,8 @@ import io.github.codingparsa.orb.keyboard.KeyboardPanel
 import io.github.codingparsa.orb.keyboard.KeyboardUiState
 import io.github.codingparsa.orb.keyboard.ShiftMode
 import io.github.codingparsa.orb.keyboard.SwipePoint
+import io.github.codingparsa.orb.keyboard.TouchGestureRules
+import io.github.codingparsa.orb.keyboard.nearestHitBoxIndex
 import io.github.codingparsa.orb.ime.SatelliteLayout
 import io.github.codingparsa.orb.ime.SatellitePosition
 import io.github.codingparsa.orb.ui.KeyboardColors
@@ -252,6 +255,33 @@ fun OrbKeyboardScreen(
         } else null
     }
 
+    val touchRows = remember(keyboardState.panel, keyboardState.layout, keyboardState.secondaryPage) {
+        val rows = if (keyboardState.panel == KeyboardPanel.SYMBOLS) {
+            KeyboardLayouts.symbolsRows + listOf(KeyboardLayouts.symbolsBottomRow)
+        } else {
+            val letterRows = if (keyboardState.secondaryPage && keyboardState.layout.secondaryRows != null) {
+                keyboardState.layout.secondaryRows!!
+            } else {
+                keyboardState.layout.primaryRows
+            }
+            letterRows + listOf(keyboardState.layout.bottomRow)
+        }
+        KeyGridRows(rows)
+    }
+    val touchCallbacks = remember(controller) {
+        KeyCallbacks(
+            onKey = { key -> controller.onTypingFeedback(); controller.onKey(key) },
+            onPopupChar = { ch -> controller.onTypingFeedback(); controller.onCharInput(ch) },
+            onSwipe = { points, centers ->
+                val decoded = controller.decodeSwipe(points, centers)
+                val word = decoded.firstOrNull()
+                if (word != null) {
+                    controller.onTypingFeedback()
+                    controller.onSwipeDecoded(word)
+                }
+            },
+        )
+    }
     val themeBrush = Brush.verticalGradient(listOf(palette.sheetTop, palette.sheetBottom))
     val backgroundBrush = when {
         settings.keyboardBackgroundMode == KeyboardBackgroundMode.IMAGE && background != null -> null
@@ -308,18 +338,8 @@ fun OrbKeyboardScreen(
                         settings = settings,
                         palette = palette,
                     )
-                    val rows: List<List<KeySpec>> = if (keyboardState.panel == KeyboardPanel.SYMBOLS) {
-                        KeyboardLayouts.symbolsRows + listOf(KeyboardLayouts.symbolsBottomRow)
-                    } else {
-                        val letterRows = if (keyboardState.secondaryPage && keyboardState.layout.secondaryRows != null) {
-                            keyboardState.layout.secondaryRows!!
-                        } else {
-                            keyboardState.layout.primaryRows
-                        }
-                        letterRows + listOf(keyboardState.layout.bottomRow)
-                    }
                     TouchKeys(
-                        rows = rows,
+                        rows = touchRows,
                         layout = keyboardState.layout,
                         uppercase = keyboardState.uppercase,
                         shift = keyboardState.shift,
@@ -330,16 +350,7 @@ fun OrbKeyboardScreen(
                         rowHeightDp = rowHeightDp,
                         translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME,
                         swipeEnabled = settings.swipeEnabled && keyboardState.panel == KeyboardPanel.KEYS && keyboardState.layout.composition == io.github.codingparsa.orb.keyboard.CompositionMode.NONE,
-                        onKey = { controller.onTypingFeedback(); controller.onKey(it) },
-                        onPopupChar = { controller.onTypingFeedback(); controller.onCharInput(it) },
-                        onSwipe = { points, centers ->
-                            val decoded = controller.decodeSwipe(points, centers)
-                            val word = decoded.firstOrNull()
-                            if (word != null) {
-                                controller.onTypingFeedback()
-                                controller.onSwipeDecoded(word)
-                            }
-                        },
+                        callbacks = touchCallbacks,
                     )
                 }
             }
@@ -915,6 +926,16 @@ private data class KeyRect(
 
 private data class KeyPopupState(val chars: List<String>)
 
+@Immutable
+private data class KeyGridRows(val rows: List<List<KeySpec>>)
+
+@Immutable
+private class KeyCallbacks(
+    val onKey: (KeySpec) -> Unit,
+    val onPopupChar: (String) -> Unit,
+    val onSwipe: (List<SwipePoint>, Map<Char, SwipePoint>) -> Unit,
+)
+
 private fun computeKeyRects(rows: List<List<KeySpec>>, widthDp: Float, rowHeightDp: Float): Pair<List<KeyRect>, Float> {
     val gap = 4f
     val hPad = 4f
@@ -941,13 +962,16 @@ private class TouchPointer(val id: PointerId, val rect: KeyRect, val downPos: Of
     var swiping: Boolean = false
     var longPressFired: Boolean = false
     var repeating: Boolean = false
+    var handledOnDown: Boolean = false
     var dragLeftDp: Float = 0f
+    var travelDp: Float = 0f
+    var lastPos: Offset = downPos
     val path: ArrayList<Offset> = ArrayList()
 }
 
 @Composable
 private fun TouchKeys(
-    rows: List<List<KeySpec>>,
+    rows: KeyGridRows,
     layout: KeyboardLayout,
     uppercase: Boolean,
     shift: ShiftMode,
@@ -958,14 +982,12 @@ private fun TouchKeys(
     rowHeightDp: Float,
     translucentKeys: Boolean = false,
     swipeEnabled: Boolean,
-    onKey: (KeySpec) -> Unit,
-    onPopupChar: (String) -> Unit,
-    onSwipe: (List<SwipePoint>, Map<Char, SwipePoint>) -> Unit,
+    callbacks: KeyCallbacks,
 ) {
     val strings = LocalOrbStrings.current
-    val flowOnKey by rememberUpdatedState(onKey)
-    val flowOnPopup by rememberUpdatedState(onPopupChar)
-    val flowOnSwipe by rememberUpdatedState(onSwipe)
+    val flowOnKey by rememberUpdatedState(callbacks.onKey)
+    val flowOnPopup by rememberUpdatedState(callbacks.onPopupChar)
+    val flowOnSwipe by rememberUpdatedState(callbacks.onSwipe)
     val scope = rememberCoroutineScope()
     val pressedRects = remember { mutableStateOf<Set<Int>>(emptySet()) }
     val swipeTrail = remember { mutableStateOf<List<Offset>>(emptyList()) }
@@ -974,9 +996,23 @@ private fun TouchKeys(
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val widthDp = maxWidth.value
         val (rects, totalHeightDp) = remember(rows, widthDp, rowHeightDp) {
-            computeKeyRects(rows, widthDp, rowHeightDp)
+            computeKeyRects(rows.rows, widthDp, rowHeightDp)
         }
-        val maxKeysInRow = remember(rows) { rows.maxOfOrNull { it.size } ?: 10 }
+        val maxKeysInRow = remember(rows) { rows.rows.maxOfOrNull { it.size } ?: 10 }
+        val hitBoxes = remember(rects) { rects.map { HitBox(it.x, it.y, it.x + it.w, it.y + it.h) } }
+        val swipeCenters = remember(rects, widthDp, totalHeightDp) {
+            val centers = HashMap<Char, SwipePoint>()
+            for (rect in rects) {
+                val action = rect.key.action as? KeyAction.Char ?: continue
+                if (action.text.isEmpty()) continue
+                val ch = action.text.lowercase().first()
+                centers[ch] = SwipePoint(
+                    ((rect.x + rect.w / 2f) / widthDp).coerceIn(0f, 1f),
+                    ((rect.y + rect.h / 2f) / totalHeightDp).coerceIn(0f, 1f),
+                )
+            }
+            centers
+        }
         val charFontSize = when {
             maxKeysInRow >= 13 -> 14.sp
             maxKeysInRow >= 11 -> 16.sp
@@ -989,13 +1025,13 @@ private fun TouchKeys(
                 .height(heightDp.dp)
                 .pointerInput(rects, swipeEnabled, layout.composition) {
                     val densityValue = density
-                    val slopPx = 12.dp.toPx()
                     val gridWidthPx = size.width.toFloat().coerceAtLeast(1f)
                     val gridHeightPx = size.height.toFloat().coerceAtLeast(1f)
                     fun hit(position: Offset): KeyRect? {
                         val x = position.x / densityValue
                         val y = position.y / densityValue
-                        return rects.firstOrNull { x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h }
+                        val index = nearestHitBoxIndex(x, y, hitBoxes)
+                        return if (index in rects.indices) rects[index] else null
                     }
                     awaitPointerEventScope {
                         // Track every pointer independently: two thumbs may overlap while typing fast.
@@ -1012,15 +1048,14 @@ private fun TouchKeys(
                                     active[id] = pointer
                                     pressedRects.value = active.values.map { it.rect.index }.toSet()
                                     val key = rect.key
-                                    if (key.popups.isNotEmpty()) {
-                                        pointer.job = scope.launch {
-                                            delay(420)
-                                            if (active[id] === pointer && !pointer.swiping) {
-                                                pointer.longPressFired = true
-                                                popup = KeyPopupState(key.popups)
-                                            }
-                                        }
-                                    } else if (key.action == KeyAction.Backspace) {
+                                    val swipeCandidate = swipeEnabled && key.isCharacter &&
+                                        layout.composition == io.github.codingparsa.orb.keyboard.CompositionMode.NONE
+                                    val canEmitOnDown = key.action != KeyAction.Backspace &&
+                                        key.popups.isEmpty() && !swipeCandidate
+                                    if (key.action == KeyAction.Backspace) {
+                                        // Immediate first deletion, then hold-to-repeat with drag acceleration.
+                                        pointer.handledOnDown = true
+                                        flowOnKey(key)
                                         pointer.job = scope.launch {
                                             delay(BackspaceRepeat.LONG_PRESS_DELAY_MS)
                                             if (active[id] === pointer && !pointer.swiping) {
@@ -1033,25 +1068,50 @@ private fun TouchKeys(
                                                 }
                                             }
                                         }
+                                    } else {
+                                        if (canEmitOnDown) {
+                                            pointer.handledOnDown = true
+                                            flowOnKey(key)
+                                        }
+                                        if (key.popups.isNotEmpty()) {
+                                            pointer.job = scope.launch {
+                                                delay(420)
+                                                if (active[id] === pointer && !pointer.swiping && !pointer.handledOnDown) {
+                                                    pointer.longPressFired = true
+                                                    popup = KeyPopupState(key.popups)
+                                                }
+                                            }
+                                        }
                                     }
                                 } else if (change.pressed) {
                                     val key = state.rect.key
                                     val dx = change.position.x - state.downPos.x
+                                    val dy = change.position.y - state.downPos.y
                                     if (key.action == KeyAction.Backspace) {
                                         // Slide left while holding backspace to delete faster.
                                         state.dragLeftDp = (-dx / densityValue).coerceAtLeast(0f)
                                     } else if (!state.swiping && swipeEnabled && key.isCharacter &&
                                         layout.composition == io.github.codingparsa.orb.keyboard.CompositionMode.NONE &&
-                                        hypot(dx.toDouble(), (change.position.y - state.downPos.y).toDouble()) > slopPx
+                                        TouchGestureRules.shouldStartSwipe(
+                                            hypot(dx.toDouble(), dy.toDouble()).toFloat() / densityValue,
+                                        )
                                     ) {
                                         state.swiping = true
                                         state.longPressFired = false
                                         state.job?.cancel()
                                         state.path.add(state.downPos)
                                         state.path.add(change.position)
+                                        state.travelDp = hypot(dx.toDouble(), dy.toDouble()).toFloat() / densityValue
+                                        state.lastPos = change.position
                                         swipeTrail.value = state.path.toList()
                                         change.consume()
                                     } else if (state.swiping) {
+                                        val segment = hypot(
+                                            (change.position.x - state.lastPos.x).toDouble(),
+                                            (change.position.y - state.lastPos.y).toDouble(),
+                                        ).toFloat() / densityValue
+                                        state.travelDp += segment
+                                        state.lastPos = change.position
                                         state.path.add(change.position)
                                         swipeTrail.value = state.path.toList()
                                         change.consume()
@@ -1062,25 +1122,25 @@ private fun TouchKeys(
                                     pressedRects.value = active.values.map { it.rect.index }.toSet()
                                     val key = state.rect.key
                                     if (state.swiping) {
-                                        val path = state.path
-                                        val points = path.map {
-                                            SwipePoint((it.x / gridWidthPx).coerceIn(0f, 1f), (it.y / gridHeightPx).coerceIn(0f, 1f))
+                                        if (TouchGestureRules.isCompleteSwipe(state.travelDp, state.path.size)) {
+                                            val path = state.path
+                                            val points = path.map {
+                                                SwipePoint((it.x / gridWidthPx).coerceIn(0f, 1f), (it.y / gridHeightPx).coerceIn(0f, 1f))
+                                            }
+                                            if (active.values.none { it.swiping }) swipeTrail.value = emptyList()
+                                            flowOnSwipe(points, swipeCenters)
+                                        } else {
+                                            // Jitter crossed the start slop but was not a deliberate swipe: treat as tap.
+                                            if (active.values.none { it.swiping }) swipeTrail.value = emptyList()
+                                            if (!state.handledOnDown && popup == null && !state.longPressFired && !state.repeating) {
+                                                flowOnKey(key)
+                                            }
                                         }
-                                        val centers = HashMap<Char, SwipePoint>()
-                                        for (rect in rects) {
-                                            val action = rect.key.action as? KeyAction.Char ?: continue
-                                            if (action.text.isEmpty()) continue
-                                            val ch = action.text.lowercase().first()
-                                            centers[ch] = SwipePoint(
-                                                ((rect.x + rect.w / 2f) / widthDp).coerceIn(0f, 1f),
-                                                ((rect.y + rect.h / 2f) / totalHeightDp).coerceIn(0f, 1f),
-                                            )
-                                        }
-                                        swipeTrail.value = emptyList()
-                                        flowOnSwipe(points, centers)
                                     } else {
                                         if (active.values.none { it.swiping }) swipeTrail.value = emptyList()
-                                        if (popup == null && !state.longPressFired && !state.repeating) flowOnKey(key)
+                                        if (!state.handledOnDown && popup == null && !state.longPressFired && !state.repeating) {
+                                            flowOnKey(key)
+                                        }
                                     }
                                 }
                             }
@@ -1418,7 +1478,9 @@ private fun EmojiPanel(
             } else {
                 Spacer(Modifier.height(70.dp))
             }
-            val searchRows = keyboard.layout.primaryRows + listOf(keyboard.layout.bottomRow)
+            val searchRows = remember(keyboard.layout) {
+                KeyGridRows(keyboard.layout.primaryRows + listOf(keyboard.layout.bottomRow))
+            }
             TouchKeys(
                 rows = searchRows,
                 layout = keyboard.layout,
@@ -1431,27 +1493,29 @@ private fun EmojiPanel(
                 rowHeightDp = rowHeightDp,
                 translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME,
                 swipeEnabled = false,
-                onKey = { key ->
-                    controller.onTypingFeedback()
-                    val current = controller.keyboard.state.value.emojiQuery
-                    when (val action = key.action) {
-                        is KeyAction.Char -> controller.onEmojiQueryChanged(current + action.text)
-                        KeyAction.Backspace -> controller.onEmojiQueryChanged(KeyboardController.dropLastGrapheme(current))
-                        KeyAction.Space -> controller.onEmojiQueryChanged(current + " ")
-                        KeyAction.LanguageSwitch -> controller.onKeyboardLanguageCycle()
-                        KeyAction.Letters -> {
-                            searchMode = false
-                            controller.keyboard.onKey(key)
+                callbacks = KeyCallbacks(
+                    onKey = { key ->
+                        controller.onTypingFeedback()
+                        val current = controller.keyboard.state.value.emojiQuery
+                        when (val action = key.action) {
+                            is KeyAction.Char -> controller.onEmojiQueryChanged(current + action.text)
+                            KeyAction.Backspace -> controller.onEmojiQueryChanged(KeyboardController.dropLastGrapheme(current))
+                            KeyAction.Space -> controller.onEmojiQueryChanged(current + " ")
+                            KeyAction.LanguageSwitch -> controller.onKeyboardLanguageCycle()
+                            KeyAction.Letters -> {
+                                searchMode = false
+                                controller.keyboard.onKey(key)
+                            }
+                            KeyAction.Enter, KeyAction.Emoji -> searchMode = false
+                            KeyAction.Symbols, KeyAction.Shift -> Unit
                         }
-                        KeyAction.Enter, KeyAction.Emoji -> searchMode = false
-                        KeyAction.Symbols, KeyAction.Shift -> Unit
-                    }
-                },
-                onPopupChar = { ch ->
-                    val current = controller.keyboard.state.value.emojiQuery
-                    controller.onEmojiQueryChanged(current + ch)
-                },
-                onSwipe = { _, _ -> },
+                    },
+                    onPopupChar = { ch ->
+                        val current = controller.keyboard.state.value.emojiQuery
+                        controller.onEmojiQueryChanged(current + ch)
+                    },
+                    onSwipe = { _, _ -> },
+                ),
             )
         }
         val tones = tonePopup
@@ -1505,7 +1569,7 @@ private fun EmojiBottomBar(
     val globe = KeySpec("🌐", KeyAction.LanguageSwitch, weight = 1f, modifier = true)
     val back = KeySpec("⌫", KeyAction.Backspace, weight = 1.4f, modifier = true)
     TouchKeys(
-        rows = listOf(listOf(abc, globe, back)),
+        rows = KeyGridRows(listOf(listOf(abc, globe, back))),
         layout = keyboard.layout,
         uppercase = false,
         shift = ShiftMode.OFF,
@@ -1516,15 +1580,17 @@ private fun EmojiBottomBar(
         rowHeightDp = rowHeightDp,
         translucentKeys = translucentKeys,
         swipeEnabled = false,
-        onKey = { key ->
-            controller.onTypingFeedback()
-            when (key.action) {
-                KeyAction.Backspace -> controller.onKey(key)
-                else -> controller.keyboard.onKey(key)
-            }
-        },
-        onPopupChar = { },
-        onSwipe = { _, _ -> },
+        callbacks = KeyCallbacks(
+            onKey = { key ->
+                controller.onTypingFeedback()
+                when (key.action) {
+                    KeyAction.Backspace -> controller.onKey(key)
+                    else -> controller.keyboard.onKey(key)
+                }
+            },
+            onPopupChar = { },
+            onSwipe = { _, _ -> },
+        ),
     )
 }
 

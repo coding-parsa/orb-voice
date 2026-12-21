@@ -279,6 +279,44 @@ class OrbEditorTest {
     }
 
     @Test
+    fun nullCursorQueriesOnCurrentConnectionStillCommitInsteadOfCopying() {
+        val conn = FakeEditorConnection("", 0).apply { hideTextBeforeCursor = true }
+        val editor = OrbEditor(conn)
+        editor.update("hello")
+        assertTrue(conn.hasComposing)
+        assertEquals(FinishOutcome.INSERTED, editor.finish("hello", true))
+        assertEquals("hello", conn.text())
+        assertEquals(1, conn.commitCalls)
+        assertFalse(conn.hasComposing)
+    }
+
+    @Test
+    fun nullCursorQueryAtFinishDoesNotForceCopyAfterVisibleComposing() {
+        val conn = FakeEditorConnection("", 0)
+        val editor = OrbEditor(conn)
+        editor.update("world")
+        conn.hideTextBeforeCursor = true
+        assertEquals(FinishOutcome.INSERTED, editor.finish("world", true))
+        assertEquals("world", conn.text())
+        assertEquals(1, conn.commitCalls)
+    }
+
+    @Test
+    fun caseOnlyTransformationOfComposingTextStillCommits() {
+        // Some editors auto-capitalize the composing span; don't treat that as a moved cursor.
+        val conn = FakeEditorConnection("", 0)
+        val editor = OrbEditor(conn)
+        editor.update("hello")
+        conn.buffer.replace(0, conn.buffer.length, "Hello")
+        conn.cursor = conn.buffer.length
+        // Keep the composing span covering the transformed word, like a real editor would.
+        conn.composingStart = 0
+        conn.composingEnd = 5
+        assertEquals(FinishOutcome.INSERTED, editor.finish("hello", true))
+        assertEquals("hello", conn.text())
+    }
+
+    @Test
     fun abandonClearsComposingWithoutCommitting() {
         val (editor, conn) = editorOn("hello ", 6)
         editor.update("wor")

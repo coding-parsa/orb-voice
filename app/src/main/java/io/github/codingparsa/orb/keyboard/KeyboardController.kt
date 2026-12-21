@@ -385,11 +385,10 @@ class KeyboardController(
             CompositionMode.NONE -> {
                 if (currentWord.isNotEmpty()) {
                     val word = currentWord
-                    val settings = readSettings()
                     val dictId = layoutLanguage().dictionaryId
                     val committed = finishCurrentWord(ed, append = " ")
                     lastSpaceAt = timeMs()
-                    val hint = if (!settings.autocorrectEnabled && !ed.isPasswordField()) {
+                    val hint = if (ed.isPasswordField().not()) {
                         computeSpellHint(word, dictId)
                     } else null
                     val priorContext = previousWord
@@ -732,16 +731,9 @@ class KeyboardController(
     }
 
     private fun finishCurrentWord(ed: KeyboardEditor, append: String): String {
-        val settings = readSettings()
-        val dictId = layoutLanguage().dictionaryId
-        var out = currentWord
-        if (settings.autocorrectEnabled && editor?.isPasswordField() != true && dictId != null && out.isNotEmpty()) {
-            val known = personalModel(dictId).isKnownWord(out)
-            if (!known) {
-                val corrected = suggestionEngine.autocorrect(out, dictId)
-                if (corrected.isNotEmpty()) out = corrected
-            }
-        }
+        // Never auto-replace what the user typed. Suspicious words only get a non-destructive
+        // "Maybe:" hint that the user must tap explicitly.
+        val out = currentWord
         if (out.isNotEmpty()) {
             ed.commitText(out + append)
         } else if (append.isNotEmpty()) {

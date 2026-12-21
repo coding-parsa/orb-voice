@@ -792,7 +792,7 @@ private fun KeyboardTypingCard(
     OrbCard {
         OrbCardHeader(
             title = strings["Keyboard typing"],
-            subtitle = strings["Suggestions, autocorrect, swipe and layout language."],
+            subtitle = strings["Suggestions, swipe and layout language."],
             icon = OrbIcons.Search,
         )
         Spacer(Modifier.height(6.dp))
@@ -802,13 +802,6 @@ private fun KeyboardTypingCard(
             subtitle = strings["Show up to three suggestions above the keys."],
             checked = settings.suggestionsEnabled,
             onCheckedChange = { graph.settings.setSuggestions(it) },
-        )
-        ToggleRow(
-            icon = OrbIcons.Check,
-            title = strings["Autocorrect"],
-            subtitle = strings["Can rewrite good or colloquial words; off by default. Suggestions and underlines stay non-destructive."],
-            checked = settings.autocorrectEnabled,
-            onCheckedChange = { graph.settings.setAutocorrect(it) },
         )
         ToggleRow(
             icon = OrbIcons.ArrowForward,

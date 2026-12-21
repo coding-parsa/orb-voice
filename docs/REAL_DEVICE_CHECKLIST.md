@@ -1,4 +1,4 @@
-# Orb v0.2.3 — real-device test checklist
+# Orb v0.2.4 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
@@ -317,6 +317,16 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
+## v0.2.4 typing-fluency checks (agent pass completed 2026-12-22, Redmi Note 10 Pro, Android 13)
+
+- [x] No automatic word replacement: `teh ` stays `teh ` (Settings no longer has an Autocorrect toggle) and shows `Maybe: the`.
+- [x] Swipe typing is off by default; toggle exists only as explicit opt-in.
+- [x] Gap/edge touch: tapping between `q` and `w` inserts the nearest key (`q`) instead of dropping.
+- [x] Fast typing: 40 rapid taps in 1.47 s inserted all 40 characters; practice-field typing feels responsive with stable key grid.
+- [x] Backspace drag acceleration still works (hold + drag left cleared 41 characters).
+- [x] Voice dictation in Google Messages inserted `Hello world, this is a voice typing test.` with no `Copied` fallback.
+- [ ] Owner spot-check: replicate the previous wrong-word-completion spots in Persian and English, and dictate into your usual chat apps to confirm no Copied case remains.
+
 ## v0.2.3 personal-learning checks (agent pass completed 2026-12-21, Redmi Note 10 Pro, Android 13)
 
 - [x] Upgrade from v0.2.2 preserves personal words: legacy `user_words_en` migrated; prefix `zxq` still suggests `zxqv`.
@@ -356,7 +366,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.2.3: 3aec6e4a…) |
+| APK SHA-256 verified | yes / no (v0.2.4: e170c489…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 

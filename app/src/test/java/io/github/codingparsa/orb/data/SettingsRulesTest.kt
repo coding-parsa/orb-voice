@@ -162,7 +162,7 @@ class SettingsRulesTest {
         assertFalse(d.keyClickSound)
         assertTrue(d.suggestionsEnabled)
         assertFalse(d.autocorrectEnabled)
-        assertTrue(d.swipeEnabled)
+        assertFalse(d.swipeEnabled)
         assertTrue(d.doubleSpacePeriod)
         assertNull(d.keyboardLanguage)
 
@@ -211,7 +211,7 @@ class SettingsRulesTest {
         s = SettingsRules.setKeyClickSound(s, true)
         s = SettingsRules.setSuggestions(s, false)
         s = SettingsRules.setAutocorrect(s, true)
-        s = SettingsRules.setSwipe(s, false)
+        s = SettingsRules.setSwipe(s, true)
         s = SettingsRules.setDoubleSpacePeriod(s, false)
         s = SettingsRules.setKeyboardLanguage(s, "fa")
 
@@ -226,7 +226,7 @@ class SettingsRulesTest {
         assertTrue(s.keyClickSound)
         assertFalse(s.suggestionsEnabled)
         assertTrue(s.autocorrectEnabled)
-        assertFalse(s.swipeEnabled)
+        assertTrue(s.swipeEnabled)
         assertFalse(s.doubleSpacePeriod)
         assertEquals("fa", s.keyboardLanguage)
 
@@ -247,7 +247,7 @@ class SettingsRulesTest {
         assertFalse(reset.keyClickSound)
         assertTrue(reset.suggestionsEnabled)
         assertFalse(reset.autocorrectEnabled)
-        assertTrue(reset.swipeEnabled)
+        assertFalse(reset.swipeEnabled)
         assertTrue(reset.doubleSpacePeriod)
         // Reset appearance leaves language pins and manual language untouched.
         assertEquals("fa", reset.keyboardLanguage)

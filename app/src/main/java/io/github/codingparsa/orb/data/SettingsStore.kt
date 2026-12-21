@@ -112,7 +112,7 @@ class SettingsStore(context: Context) {
                 suggestionsEnabled = prefs.getBoolean(KEY_KB_SUGGESTIONS, true),
                 // v2 key: existing installs default to the safer non-destructive behaviour (off).
                 autocorrectEnabled = prefs.getBoolean(KEY_KB_AUTOCORRECT, false),
-                swipeEnabled = prefs.getBoolean(KEY_KB_SWIPE, true),
+                swipeEnabled = prefs.getBoolean(KEY_KB_SWIPE, false),
                 doubleSpacePeriod = prefs.getBoolean(KEY_KB_DOUBLE_SPACE, true),
                 keyboardLanguage = prefs.getString(KEY_KB_LANGUAGE, null)?.takeIf { it.isNotBlank() },
                 appLanguage = prefs.getString(KEY_APP_LANGUAGE, null) ?: "system",
@@ -139,7 +139,7 @@ class SettingsStore(context: Context) {
         const val KEY_KB_SOUND = "keyboard_sound"
         const val KEY_KB_SUGGESTIONS = "keyboard_suggestions"
         const val KEY_KB_AUTOCORRECT = "keyboard_autocorrect_v2"
-        const val KEY_KB_SWIPE = "keyboard_swipe"
+        const val KEY_KB_SWIPE = "keyboard_swipe_v2"
         const val KEY_KB_DOUBLE_SPACE = "keyboard_double_space"
         const val KEY_KB_LANGUAGE = "keyboard_language"
         const val KEY_APP_LANGUAGE = "app_language"

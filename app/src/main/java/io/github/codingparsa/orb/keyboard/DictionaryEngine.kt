@@ -143,6 +143,50 @@ class KeyboardData(private val readAsset: (String) -> String?) {
 
 /** Offline suggestions, autocorrect and swipe decoding shared by all languages. */
 class SuggestionEngine(private val data: KeyboardData) {
+    private class SortedIndex(val normalized: Array<String>, val originalIndices: IntArray)
+
+    private val sortedIndexes = HashMap<String, SortedIndex>()
+    private var dpPrev2 = IntArray(0)
+    private var dpPrev = IntArray(0)
+    private var dpCur = IntArray(0)
+
+    private fun sortedIndex(dictId: String, dict: WordDictionary): SortedIndex =
+        sortedIndexes.getOrPut(dictId) {
+            val order = dict.normalized.indices.sortedWith(compareBy { dict.normalized[it] })
+            SortedIndex(Array(order.size) { dict.normalized[order[it]] }, IntArray(order.size) { order[it] })
+        }
+
+    private fun prefixWordIndices(q: String, dict: WordDictionary, dictId: String, limit: Int): List<Int> {
+        val index = sortedIndex(dictId, dict)
+        var lo = 0
+        var hi = index.normalized.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (index.normalized[mid] < q) lo = mid + 1 else hi = mid
+        }
+        val picked = ArrayList<Int>(limit)
+        var pos = lo
+        while (pos < index.normalized.size) {
+            val n = index.normalized[pos]
+            if (!n.startsWith(q)) break
+            if (n != q) {
+                val original = index.originalIndices[pos]
+                var insertAt = picked.size
+                for (k in picked.indices) {
+                    if (original < picked[k]) {
+                        insertAt = k
+                        break
+                    }
+                }
+                if (insertAt < limit) {
+                    picked.add(insertAt, original)
+                    if (picked.size > limit) picked.removeAt(picked.size - 1)
+                }
+            }
+            pos++
+        }
+        return picked
+    }
 
     fun suggestions(prefix: String, dictId: String?, limit: Int = 3): List<String> {
         if (prefix.isBlank() || limit <= 0) return emptyList()
@@ -150,21 +194,19 @@ class SuggestionEngine(private val data: KeyboardData) {
         val q = KeyboardData.normalizeWord(prefix)
         if (q.isEmpty()) return emptyList()
         val out = LinkedHashSet<String>()
-        // Prefix matches are ranked by dictionary frequency order.
-        for (i in dict.normalized.indices) {
-            val n = dict.normalized[i]
-            if (n.startsWith(q) && n != q) {
-                out.add(dict.words[i])
-                if (out.size >= limit) return out.toList()
-            }
+        // Prefix matches are ranked by dictionary frequency order via binary-search prefix range.
+        for (i in prefixWordIndices(q, dict, dictId ?: "", limit)) {
+            out.add(dict.words[i])
+            if (out.size >= limit) return out.toList()
         }
-        // Typo corrections (edit distance 1) for the remaining slots.
+        // Typo corrections (edit distance 1) only for 3+ letters and remaining slots.
+        if (q.length < 3) return out.toList()
         val maxDist = if (q.length >= 7) 2 else 1
         for (i in dict.normalized.indices) {
             val n = dict.normalized[i]
             if (n == q || n in out) continue
             if (abs(n.length - q.length) > maxDist) continue
-            if (editDistanceAtMost(q, n, maxDist)) {
+            if (distanceAtMostBuffered(q, n, maxDist)) {
                 out.add(dict.words[i])
                 if (out.size >= limit) break
             }
@@ -190,7 +232,7 @@ class SuggestionEngine(private val data: KeyboardData) {
             if (n == q) return word
             if (abs(n.length - q.length) > maxDist) continue
             val rank = dict.ranks[n] ?: i
-            if (!editDistanceAtMost(q, n, maxDist)) continue
+            if (!distanceAtMostBuffered(q, n, maxDist)) continue
             // Prefer candidates that keep the typed beginning; a close common word with a different
             // first letter (e.g. الان vs سلام for سلان) is usually a worse correction.
             var score = rank
@@ -206,6 +248,39 @@ class SuggestionEngine(private val data: KeyboardData) {
     }
 
     fun editDistanceAtMost(a: String, b: String, max: Int): Boolean = distanceAtMost(a, b, max)
+
+    /** Bounded Damerau-Levenshtein using reused row buffers to avoid allocations while typing. */
+    private fun distanceAtMostBuffered(a: String, b: String, max: Int): Boolean {
+        if (abs(a.length - b.length) > max) return false
+        if (a == b) return true
+        if (max <= 0) return false
+        val m = b.length
+        if (dpPrev.size < m + 1) {
+            dpPrev = IntArray(m + 1)
+            dpPrev2 = IntArray(m + 1)
+            dpCur = IntArray(m + 1)
+        }
+        for (j in 0..m) dpPrev[j] = j
+        for (i in 1..a.length) {
+            dpCur[0] = i
+            var rowMin = dpCur[0]
+            for (j in 1..m) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                var v = minOf(dpPrev[j] + 1, dpCur[j - 1] + 1, dpPrev[j - 1] + cost)
+                if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) {
+                    v = minOf(v, dpPrev2[j - 2] + 1)
+                }
+                dpCur[j] = v
+                if (v < rowMin) rowMin = v
+            }
+            if (rowMin > max) return false
+            val oldPrev2 = dpPrev2
+            dpPrev2 = dpPrev
+            dpPrev = dpCur
+            dpCur = oldPrev2
+        }
+        return dpPrev[m] <= max
+    }
 
     /**
      * Decodes a swipe gesture against the active dictionary.

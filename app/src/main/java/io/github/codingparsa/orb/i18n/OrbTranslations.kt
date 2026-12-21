@@ -282,6 +282,7 @@ private val faStrings: Map<String, String> = mapOf(
     "Separate bubbles" to "حباب‌های جدا",
     "Maybe: %s" to "شاید: %s",
     "Voice language: %s" to "زبان ویس: %s",
+    "Suggestions, swipe and layout language." to "پیشنهادها، سوایپ و زبان چیدمان.",
 )
 
 private val arStrings: Map<String, String> = mapOf(
@@ -555,6 +556,7 @@ private val arStrings: Map<String, String> = mapOf(
     "Separate bubbles" to "فقاعات منفصلة",
     "Maybe: %s" to "ربما: %s",
     "Voice language: %s" to "لغة الصوت: %s",
+    "Suggestions, swipe and layout language." to "الاقتراحات والكتابة بالسحب ولغة التخطيط.",
 )
 
 private val trStrings: Map<String, String> = mapOf(
@@ -828,6 +830,7 @@ private val trStrings: Map<String, String> = mapOf(
     "Separate bubbles" to "Ayrı balonlar",
     "Maybe: %s" to "Belki: %s",
     "Voice language: %s" to "Ses dili: %s",
+    "Suggestions, swipe and layout language." to "Öneriler, kaydırarak yazma ve düzen dili.",
 )
 
 private val esStrings: Map<String, String> = mapOf(
@@ -1101,6 +1104,7 @@ private val esStrings: Map<String, String> = mapOf(
     "Separate bubbles" to "Burbujas separadas",
     "Maybe: %s" to "Quizá: %s",
     "Voice language: %s" to "Idioma de voz: %s",
+    "Suggestions, swipe and layout language." to "Sugerencias, escritura deslizando y idioma de diseño.",
 )
 
 private val frStrings: Map<String, String> = mapOf(
@@ -1374,6 +1378,7 @@ private val frStrings: Map<String, String> = mapOf(
     "Separate bubbles" to "Bulles séparées",
     "Maybe: %s" to "Peut-être : %s",
     "Voice language: %s" to "Langue vocale : %s",
+    "Suggestions, swipe and layout language." to "Suggestions, saisie par glissement et langue de disposition.",
 )
 
 private val deStrings: Map<String, String> = mapOf(
@@ -1647,5 +1652,6 @@ private val deStrings: Map<String, String> = mapOf(
     "Separate bubbles" to "Getrennte Blasen",
     "Maybe: %s" to "Vielleicht: %s",
     "Voice language: %s" to "Sprachsprache: %s",
+    "Suggestions, swipe and layout language." to "Vorschläge, Wischen und Layoutsprache.",
 )
 

@@ -3,6 +3,64 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.4] - 2026-12-22
+
+Typing-fluency and voice-insertion bug-fix release. Pre-release, ARM Android
+8.0+, non-debuggable R8-minified build signed with the committed pre-release
+key. Installs as `io.github.codingparsa.orb`, version `0.2.4`, versionCode 7.
+
+Release artifact: `orb-voice-v0.2.4.apk`, **7,160,880 bytes**, SHA-256
+`e170c489627f2343777eebf2a741b1ca7d78b6d97add113af32535e842136bff`.
+
+### Fixed
+
+- **No more automatic word replacement.** `finishCurrentWord` now always
+  commits exactly what was typed; the Settings "Autocorrect" toggle was
+  removed and legacy `autocorrectEnabled=true` prefs are ignored. Suspicious
+  words only get the non-destructive `Maybe: …` hint (explicit tap required).
+- **No accidental swipe completions.** Swipe typing is off by default
+  (`keyboard_swipe_v2` pref, existing installs default off). When enabled it
+  requires >18 dp movement to start and >=72 dp accumulated travel; shorter
+  finger jitter falls back to the originally pressed key instead of decoding a
+  wrong word.
+- **Dropped touches in key gaps/edges.** `nearestHitBoxIndex` maps any touch
+  inside the keyboard area to the nearest key, eliminating dead zones between
+  keys and padding. Keys without alternate popups plus Space/Enter/Shift/
+  Backspace fire on pointer-down for immediate feedback; Backspace deletes
+  immediately and then repeats with drag acceleration; popup keys still wait
+  for release so long-press works.
+- **Typing lag / key grid recomposition.** Key rows and callbacks are stable
+  remembered Compose state (`KeyGridRows`, `KeyCallbacks`), swipe centers are
+  precomputed, and the pointer loop no longer recomputes rect centers per
+  gesture.
+- **Suggestion speed.** `SuggestionEngine` now uses a sorted prefix index
+  (binary search prefix range) and reusable DP row buffers for bounded
+  Damerau-Levenshtein scans, and skips typo scans for 1-2 character prefixes.
+- **Voice dictation copying instead of inserting.** `ImeController` now adopts
+  a non-null `InputConnection` delivered in `onStartInputView`/`onWindowShown`
+  (and lazily in `ensureCaptureEditor`), keeping wrapper identity stable so a
+  live field is recognized at finish. `OrbEditor.finish` treats null cursor
+  queries as unknown and tolerates case-only composing-span changes; only a
+  stale connection or visibly moved/replaced span falls back to clipboard.
+
+### Verification
+
+- Local: **209 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **209 tests, 0 failures, 0 errors, 0 skipped** through
+  `scripts/test-host-engine.sh` (`NativeBridgeHostTest: tests=9 skipped=0
+  failures=0 errors=0`); lint **0 errors, 32 warnings**; script tests (13 + 3 +
+  15) pass; `verify-apk.sh` passes for debug (17,311,484 bytes, SHA-256
+  `1696650be58f080c451336819c55488ee4a18d33edc1e7fa40f5e03d882b4fff`) and
+  release APKs.
+- New coverage: gap/edge hit mapping, swipe jitter thresholds, legacy
+  autocorrect pref no-rewrite, `OrbEditor` null cursor queries and
+  case-transformed composing spans, plus all prior personal-model/typing tests.
+- **Physical Redmi Note 10 Pro (Android 13) pass:** tap in gap between `q`/`w`
+  inserted `q`; 40 rapid taps (`q`×20, `e`×20) in 1.47 s inserted all 40 chars;
+  Backspace drag hold deleted 41 chars; `teh ` stayed unchanged with
+  `Maybe: the`; dictation in Google Messages inserted `Hello world, this is a
+  voice typing test.` with no `Copied` banner.
+
 ## [0.2.3] - 2026-12-21
 
 Personal-learning release (Phase 1) for the touch keyboard. Pre-release, ARM

@@ -182,10 +182,20 @@ class ImeController(context: Context, private val graph: AppGraph) {
 
     /** Some apps deliver the connection/EditorInfo only in onStartInputView; attach/refresh then. */
     fun onStartInputView(connection: InputConnection?, info: EditorInfo?) {
-        if (connection != null) rawConnection = connection
+        adoptInputConnection(connection)
         if (info != null) editorInfo = info
         attachKeyboardEditor()
         keyboard.sync(active?.code)
+    }
+
+    private fun adoptInputConnection(connection: InputConnection?) {
+        if (connection == null) return
+        if (connection !== rawConnection) {
+            rawConnection = connection
+            currentConnection = AndroidEditorConnection(connection)
+        } else if (currentConnection == null) {
+            currentConnection = AndroidEditorConnection(connection)
+        }
     }
 
     private fun attachKeyboardEditor() {
@@ -215,7 +225,7 @@ class ImeController(context: Context, private val graph: AppGraph) {
     }
 
     fun onWindowShown(connection: InputConnection? = null) {
-        if (connection != null) rawConnection = connection
+        adoptInputConnection(connection)
         attachKeyboardEditor()
         if (permissionCard && hasMicPermission()) permissionCard = false
         refreshAvailability()
@@ -680,9 +690,7 @@ class ImeController(context: Context, private val graph: AppGraph) {
         arcExpanded = false
         // Any half-typed touch-keyboard word is committed before voice takes over composing.
         keyboard.commitPendingForDictation()
-        val conn = currentConnection
-        capturedConnection = conn
-        editor = conn?.let { OrbEditor(it) }
+        ensureCaptureEditor()
         publish()
         engine.startCapture(
             token = token,
@@ -738,6 +746,14 @@ class ImeController(context: Context, private val graph: AppGraph) {
         publish()
     }
 
+    private fun ensureCaptureEditor() {
+        if (editor != null || capturedConnection != null) return
+        if (currentConnection == null) rawConnection?.let { currentConnection = AndroidEditorConnection(it) }
+        val conn = currentConnection ?: return
+        capturedConnection = conn
+        editor = OrbEditor(conn)
+    }
+
     private fun cleanupSession() {
         autoStopJob?.cancel()
         editor = null
@@ -752,6 +768,7 @@ class ImeController(context: Context, private val graph: AppGraph) {
         machine.isCurrent(token) && machine.phase !is DictationPhase.Error
 
     private fun updateEditor() {
+        ensureCaptureEditor()
         val ed = editor ?: return
         if (capturedConnection == null || capturedConnection !== currentConnection) return
         ed.update(assembler.displayText)

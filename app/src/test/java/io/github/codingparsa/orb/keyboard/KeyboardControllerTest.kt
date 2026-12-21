@@ -59,16 +59,18 @@ class KeyboardControllerTest {
     }
 
     @Test
-    fun englishTypingUsesComposingAndAutocorrectsOnSpace() {
+    fun englishTypingUsesComposingAndNeverAutoReplacesEvenIfLegacySettingIsTrue() {
         val h = Harness(settings = AppSettings(autocorrectEnabled = true))
         val c = controller(h)
         type(c, "teh")
         assertEquals("teh", h.editor.composingValue())
         assertTrue("expected suggestions, got ${c.state.value.suggestions}", c.state.value.suggestions.isNotEmpty())
         c.onSpace()
-        assertEquals("the ", h.editor.text.toString())
+        // Even with a legacy autocorrect=true pref, words are never rewritten automatically.
+        assertEquals("teh ", h.editor.text.toString())
         assertFalse(h.editor.composingActive)
         assertEquals(emptyList<String>(), c.state.value.suggestions)
+        assertEquals("the", c.state.value.spellHint?.suggestion)
     }
 
     @Test

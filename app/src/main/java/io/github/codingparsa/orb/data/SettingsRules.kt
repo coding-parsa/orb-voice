@@ -113,7 +113,7 @@ data class AppSettings(
     val suggestionsEnabled: Boolean = true,
     /** Off by default: silently rewriting correct/colloquial words is too intrusive. */
     val autocorrectEnabled: Boolean = false,
-    val swipeEnabled: Boolean = true,
+    val swipeEnabled: Boolean = false,
     val doubleSpacePeriod: Boolean = true,
     val keyboardLanguage: String? = null,
     /** App UI language: "system" follows the phone language; otherwise an [AppLocale] key. */
@@ -247,7 +247,7 @@ object SettingsRules {
         keyClickSound = false,
         suggestionsEnabled = true,
         autocorrectEnabled = false,
-        swipeEnabled = true,
+        swipeEnabled = false,
         doubleSpacePeriod = true,
     )
 }

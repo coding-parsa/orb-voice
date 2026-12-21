@@ -41,11 +41,14 @@ class OrbEditor(private val connection: EditorConnection) {
     private val beforeChar: Char?
     private val afterChar: Char?
     private val initialBefore: String
+    private val initialBeforeKnown: Boolean
     private var composing: String = ""
     private var closed = false
 
     init {
-        initialBefore = connection.textBeforeCursor(2).orEmpty()
+        val beforeRaw = connection.textBeforeCursor(2)
+        initialBeforeKnown = beforeRaw != null
+        initialBefore = beforeRaw.orEmpty()
         beforeChar = initialBefore.lastOrNull()
         afterChar = connection.textAfterCursor(2)?.firstOrNull()
     }
@@ -97,13 +100,18 @@ class OrbEditor(private val connection: EditorConnection) {
         if (!connectionIsCurrent) return FinishOutcome.COPIED
 
         if (composing.isNotEmpty()) {
-            if (connection.textBeforeCursor(composing.length) != composing) {
-                // The user moved the cursor (or the app edited the composing span). Never write at the new position.
+            val before = connection.textBeforeCursor(composing.length)
+            // Some apps/fields return null for cursor queries while accepting composing text.
+            // Only a visible, different span indicates the user moved/edited the field.
+            if (before != null && before != composing && !before.equals(composing, ignoreCase = true)) {
+                // The user moved the cursor (or the app replaced the composing span).
                 return FinishOutcome.COPIED
             }
-        } else {
-            // No composing text was ever shown; make sure the cursor is still where dictation started.
-            if (connection.textBeforeCursor(1).orEmpty() != initialBefore.takeLast(1)) {
+        } else if (initialBeforeKnown) {
+            // No composing text was ever shown; make sure the cursor is still where dictation started
+            // when the field lets us query it.
+            val now = connection.textBeforeCursor(1)
+            if (now != null && now != initialBefore.takeLast(1)) {
                 return FinishOutcome.COPIED
             }
         }

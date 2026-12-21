@@ -12,6 +12,7 @@ class FakeEditorConnection(initial: String = "", cursor: Int = initial.length) :
     var finishComposingCalls = 0
     var failSetComposing = false
     var failCommit = false
+    var hideTextBeforeCursor = false
 
     val hasComposing: Boolean get() = composingStart >= 0 && composingStart != composingEnd
 
@@ -21,6 +22,7 @@ class FakeEditorConnection(initial: String = "", cursor: Int = initial.length) :
     }
 
     override fun textBeforeCursor(maxChars: Int): String? {
+        if (hideTextBeforeCursor) return null
         if (maxChars <= 0) return ""
         val from = (cursor - maxChars).coerceAtLeast(0)
         return buffer.substring(from, cursor)
