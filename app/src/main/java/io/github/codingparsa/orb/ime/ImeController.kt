@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.SystemClock
-import android.util.Log
 import android.view.inputmethod.InputConnection
 import androidx.core.content.ContextCompat
 import io.github.codingparsa.orb.AppGraph
@@ -117,7 +116,6 @@ class ImeController(context: Context, private val graph: AppGraph) {
     // ---- Input lifecycle (called by OrbImeService) ----
 
     fun onStartInput(connection: InputConnection?, restarting: Boolean) {
-        diag("onStartInput restarting=$restarting conn=${connection != null}")
         currentConnection = connection?.let { AndroidEditorConnection(it) }
         if (permissionCard && hasMicPermission()) permissionCard = false
         when (machine.phase) {
@@ -170,7 +168,6 @@ class ImeController(context: Context, private val graph: AppGraph) {
     // ---- User actions (called by the keyboard UI) ----
 
     fun onOrbTap() {
-        diag("onOrbTap phase=${machine.phase} arc=$arcExpanded active=${active?.code} pack=$activePackId mic=${hasMicPermission()}")
         when (machine.phase) {
             is DictationPhase.Loading, is DictationPhase.Finishing -> return
             is DictationPhase.Recording -> {
@@ -284,7 +281,6 @@ class ImeController(context: Context, private val graph: AppGraph) {
     }
 
     fun onChipTap() {
-        diag("onChipTap phase=${machine.phase} pinned=${pinned.size} arcBefore=$arcExpanded")
         when (machine.phase) {
             is DictationPhase.Loading, is DictationPhase.Recording, is DictationPhase.Finishing -> return
             else -> Unit
@@ -318,7 +314,6 @@ class ImeController(context: Context, private val graph: AppGraph) {
 
     /** Collapses the language arc. Returns true if it was open (so Back can be consumed). */
     fun collapseArc(): Boolean {
-        diag("collapseArc arcBefore=$arcExpanded")
         if (!arcExpanded) return false
         arcExpanded = false
         publish()
@@ -434,7 +429,6 @@ class ImeController(context: Context, private val graph: AppGraph) {
             else -> ImeCard.None
         }
         val canOpenArc = (phase is DictationPhase.Idle || phase is DictationPhase.Error) && pinned.isNotEmpty()
-        diag("publish phase=$phase arc=${arcExpanded && canOpenArc} active=${active?.code} card=${card::class.simpleName} transcript=${liveTranscript.length}")
         _state.value = ImeUiState(
             phase = phase,
             active = active,
@@ -591,10 +585,6 @@ class ImeController(context: Context, private val graph: AppGraph) {
 
     private fun haptic() {
         if (settings.settings.value.hapticsEnabled) hapticFeedback?.invoke()
-    }
-
-    private fun diag(message: String) {
-        Log.i("OrbImeDiag", message)
     }
 
     private companion object {
