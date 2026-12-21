@@ -3,7 +3,7 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.1] - 2026-12-20
+## [0.1.1] - 2026-12-21
 
 Installability and runtime-verification fix release. **Debug-signed, Android 8.0+
 (API 26+), now for both `arm64-v8a` and `armeabi-v7a` phones.** Physical-phone
@@ -11,6 +11,25 @@ microphone, haptics and cross-app keyboard checks remain owner checks (see
 [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md)); automated
 emulator runtime tests now exercise real package install, the packaged JNI
 engine, the Orb IME UI in an edit field and a full dictation start/stop cycle.
+
+Release asset: `orb-voice-v0.1.1-debug.apk`, **13,976,293 bytes**, SHA-256
+`ce216d84e9c181f4f1589bc7d0ff7835adddc03254a84db1e0c3c150a3249475` (built and
+runtime-tested in CI run
+[`50782504093`](https://github.com/coding-parsa/orb-voice/actions/runs/50782504093)).
+
+### Verification
+
+- Local host: `120 tests, 0 failures, 0 errors, 9 skipped` without the native
+  library; `scripts/test-host-engine.sh` gives `120 tests, 0 failures,
+  0 errors, 0 skipped` with the real TinyASR engine; lint `0 errors,
+  28 warnings`; 15 tests for `scripts/check_apk_16k.py`; `scripts/verify-apk.sh`
+  passes (versionCode 2, `0.1.1-debug`, dual ABI, 16 KB alignment, v1+v2+v3).
+- CI run 50782504093 (all jobs green): verify job + `NativeBridgeDeviceTest`
+  and `ImeFlowDeviceTest` on **API 35** (`arm64-v8a`, 4 KB pages, 15.9 s /
+  38.5 s), **API 36** (`arm64-v8a`, 16 KB pages, 17.6 s / 52.0 s) and **API 30**
+  (`armeabi-v7a`, 4 KB pages, 23.5 s / 33.8 s). Emulators ran headless with
+  `-no-audio`; dictation start/stop and idle recovery were verified, not
+  physical-microphone speech capture.
 
 ### Fixed
 

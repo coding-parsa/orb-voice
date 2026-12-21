@@ -7,25 +7,27 @@
 <p align="center"><strong>Speak. It types.</strong> A deliberately simple, open-source Android voice-to-text keyboard (IME) powered by <a href="https://github.com/dkaraush/tinyasr">TinyASR</a> — fully on-device, with no account, no cloud, no analytics and no overlay.</p>
 
 > [!IMPORTANT]
-> **`v0.1.0` is a debug-signed pre-release for `arm64-v8a` phones running Android 8.0+ (API 26+).**
-> Automated checks (unit tests, a real TinyASR run through the host JNI bridge, lint, APK build and static APK checks) pass, but **no physical Android phone was attached to the build environment**. Microphone capture, IME insertion, haptics and keyboard lifecycle on a real phone are **owner checks that have not been executed yet** — see [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md).
+> **`v0.1.1` is a debug-signed pre-release for ARM phones (`arm64-v8a` and `armeabi-v7a`) running Android 8.0+ (API 26+).**
+> Automated CI checks pass: JVM unit tests, a real TinyASR run through the host JNI bridge, lint, dual-ABI APK build and static checks (16 KB pages, v1+v2+v3 signatures), plus **real emulator runtime tests** on API 35 (`arm64-v8a`, 4 KB pages), API 36 (`arm64-v8a`, 16 KB pages) and API 30 (`armeabi-v7a`): package install, packaged JNI engine transcription, the Orb IME UI, language fan open/collapse, language switching and a real dictation start/stop cycle. **No physical Android phone was attached to the build environment**, so microphone capture with real speech, haptics and cross-app keyboard insertion on a physical phone remain **owner checks** — see [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md).
 
-## Download v0.1.0 (pre-release)
+## Download v0.1.1 (pre-release)
 
-- **Release:** <https://github.com/coding-parsa/orb-voice/releases/tag/v0.1.0>
-- **Asset:** `orb-voice-v0.1.0-debug.apk` — **13,017,134 bytes** (about 13.0 MB)
-- **SHA-256:** `9c71cd6a88d093ef2f14e663bdc84834fefc52d056f7a37a6bed3aa3df6a127e`
+- **Release:** <https://github.com/coding-parsa/orb-voice/releases/tag/v0.1.1>
+- **Asset:** `orb-voice-v0.1.1-debug.apk` — **13,976,293 bytes** (about 14.0 MB)
+- **SHA-256:** `ce216d84e9c181f4f1589bc7d0ff7835adddc03254a84db1e0c3c150a3249475`
 
 ```bash
-sha256sum orb-voice-v0.1.0-debug.apk
-# 9c71cd6a88d093ef2f14e663bdc84834fefc52d056f7a37a6bed3aa3df6a127e  orb-voice-v0.1.0-debug.apk
+sha256sum orb-voice-v0.1.1-debug.apk
+# ce216d84e9c181f4f1589bc7d0ff7835adddc03254a84db1e0c3c150a3249475  orb-voice-v0.1.1-debug.apk
 ```
 
-The pre-release is a debug build: it installs as `io.github.codingparsa.orb.debug` (label **Orb**, IME label **Orb Voice**, version `0.1.0-debug`) and is Android-debug-signed, not production-signed. The release notes carry the same checksum and link to the real-device checklist.
+This release adds 32-bit ARM (`armeabi-v7a`) support alongside `arm64-v8a` — fixing “App not installed as package appears to be invalid” on 32-bit phones — aligns both ABIs for 16 KB page-size devices, signs with v1+v2+v3 and fixes the API 30 Compose IME host crash; see [`CHANGELOG.md`](CHANGELOG.md). The pre-release is a debug build: it installs as `io.github.codingparsa.orb.debug` (label **Orb**, IME label **Orb Voice**, version `0.1.1-debug`, versionCode 2) and is Android-debug-signed, not production-signed. The release notes carry the same checksum and link to the real-device checklist.
+
+The previous `v0.1.0` pre-release (`orb-voice-v0.1.0-debug.apk`, `arm64-v8a` only, 13,017,134 bytes, SHA-256 `9c71cd6a88d093ef2f14e663bdc84834fefc52d056f7a37a6bed3aa3df6a127e`) remains available in its [original release](https://github.com/coding-parsa/orb-voice/releases/tag/v0.1.0).
 
 ## UI tour — hand-authored mockups
 
-> **These are UI mockups, not screenshots from a phone.** Every image below is rendered from vector source by [`scripts/gen-assets.py`](scripts/gen-assets.py) to mirror the Compose screens, palette and dimensions. No Android device or emulator was attached when `v0.1.0` was built. The keyboard screen shows a neutral host notes app for context; the Orb keyboard itself is the bottom panel with the glowing orb.
+> **These are UI mockups, not screenshots from a phone.** Every image below is rendered from vector source by [`scripts/gen-assets.py`](scripts/gen-assets.py) to mirror the Compose screens, palette and dimensions. (Emulator screenshots and UI dumps from the runtime tests are attached to CI runs instead.) The keyboard screen shows a neutral host notes app for context; the Orb keyboard itself is the bottom panel with the glowing orb.
 
 | Home (dark) | Models (dark) |
 | --- | --- |
@@ -77,9 +79,9 @@ Three tabs in the bespoke Orb theme (warm coral / magenta / violet over deep ink
 
 ## Install and first run (sideload)
 
-**Requirements:** an `arm64-v8a` Android phone on **Android 8.0 (API 26) or newer**, a microphone, and internet access for the initial model download. The APK contains only `arm64-v8a` native libraries. Budget about 13 MB for the app, plus ~33.4 MB compressed / ~38.3 MB unpacked for the English pack and ~2.2 MB unpacked for the VAD helper.
+**Requirements:** an Android phone with `arm64-v8a` or `armeabi-v7a` on **Android 8.0 (API 26) or newer**, a microphone, and internet access for the initial model download. The APK contains both `arm64-v8a` and `armeabi-v7a` native libraries. Budget about 14 MB for the app, plus ~33.4 MB compressed / ~38.3 MB unpacked for the English pack and ~2.2 MB unpacked for the VAD helper.
 
-1. Download `orb-voice-v0.1.0-debug.apk` from the [v0.1.0 release](https://github.com/coding-parsa/orb-voice/releases/tag/v0.1.0) and check its SHA-256 (above).
+1. Download `orb-voice-v0.1.1-debug.apk` from the [v0.1.1 release](https://github.com/coding-parsa/orb-voice/releases/tag/v0.1.1) and check its SHA-256 (above).
 2. On the phone, allow installing unknown apps for the browser/file manager you use, open the APK, and install **Orb**. Android may warn that the build is debug-signed — that is expected for this pre-release.
 3. Open **Orb**. On **Home**, tap **Start with English** (or pick packs in **Models**). This downloads `en-ru-uk` and the Silero VAD helper, verifies them and pins English.
 4. Follow the **Set up Orb** checklist:
@@ -138,7 +140,7 @@ app/src/main/
 - **Transcript assembly.** `TranscriptAssembler` consumes TinyASR's event arrays (`commit`, `partial` with `open`/`tail`, `replace`, `language`, `eou`) and produces `committed`, `partial`, `displayText` and `finalText`. `join: true` suppresses the separating space; empty/whitespace words are skipped; malformed JSON surfaces an error rather than crashing. Its spacing rules mirror the upstream engine.
 - **Engine thread.** A dedicated `HandlerThread` (`EngineController`) serializes load/start/push/finish/free and owns the single `AudioRecord` session. Audio is read in 100 ms chunks, converted to floats, and pushed to the JNI session. Only one model pack is loaded at a time; the previous pack is freed before loading the next.
 - **JNI bridge.** `tinyasr_jni.c` exposes `nativeVersion`, `nativeLoad(asrPath, vadPath)`, `nativeFree`, `nativeLangs`, `nativeSessionNew`, `nativeSessionPush`, `nativeSessionFinish`, `nativeSessionFree` and `nativeLastError`. JSON crosses JNI as UTF-8 `byte[]` (never modified UTF-8) so every script and non-BMP character survives. Model loading enforces regular-file and size-limit checks (256 MB model / 64 MB VAD), rejects empty paths and unknown language codes, and tolerates null/zero/double-freed handles.
-- **Native build.** `scripts/build-native.sh` fetches the pinned TinyASR commit sparse (no upstream models), checks the checked-out commit hash, cross-compiles `libtinyasr.a` with `cargo build --release --features c-api --target aarch64-linux-android` using NDK r27 clang, and copies it to the git-ignored `app/src/main/cpp/prebuilt/arm64-v8a/`. CMake then links `tinyasr_jni.c` + `libtinyasr.a` into `liborb_tinyasr_jni.so`. The optional `--host` mode builds the same static library for x86_64 to test the exact bridge against the real engine.
+- **Native build.** `scripts/build-native.sh` fetches the pinned TinyASR commit sparse (no upstream models), checks the checked-out commit hash, cross-compiles `libtinyasr.a` for `aarch64-linux-android` (`arm64-v8a`) and `armv7-linux-androideabi` (`armeabi-v7a`, with NEON explicitly enabled because TinyASR's ARM kernels require it) using NDK r27 clang, and copies the archives to the git-ignored `app/src/main/cpp/prebuilt/<abi>/`. CMake sets `ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES` and `-Wl,-z,max-page-size=16384` on the JNI library for both ABIs, and links `tinyasr_jni.c` + `libtinyasr.a` into `liborb_tinyasr_jni.so`. The optional `--host` mode builds the same static library for x86_64 to test the exact bridge against the real engine.
 - **Downloads and installs.** `ModelManager` drives `DownloadManager` through `DownloadBackend`, persists download IDs and installed state in `SharedPreferences`, reconciles on launch/resume, and runs `ModelInstaller` (size + SHA-256 check → bounded gzip unpack → TZF magic check → temp file → atomic rename → cleanup on any failure). `ModelInstaller` is pure JVM code and is unit-tested on the host.
 - **Catalog generation.** `scripts/gen_catalog.py` generates `catalog.json` from the pinned upstream revision and Hugging Face LFS metadata (sizes/SHA-256); `--check` verifies the committed catalog is current. The catalog has 38 packs, 94 distinct language codes (99 pack-language entries) and the VAD helper.
 
@@ -152,11 +154,11 @@ app/src/main/
 
 ## Build from source
 
-Prerequisites: JDK 17, Android SDK with platform 36 / build-tools 36.0.0 / NDK 27.0.12077973 / CMake 3.22.1, Rust (stable) with the `aarch64-linux-android` target, Python 3, and a C compiler for host tests.
+Prerequisites: JDK 17, Android SDK with platform 36 / build-tools 36.0.0 / NDK 27.0.12077973 / CMake 3.22.1, Rust (stable) with the `aarch64-linux-android` and `armv7-linux-androideabi` targets, Python 3, and a C compiler for host tests.
 
 ```bash
-# 1. Fetch pinned TinyASR, build libtinyasr.a for arm64-v8a (+ host library for tests)
-rustup target add aarch64-linux-android
+# 1. Fetch pinned TinyASR, build libtinyasr.a for arm64-v8a + armeabi-v7a (+ host library for tests)
+rustup target add aarch64-linux-android armv7-linux-androideabi
 scripts/build-native.sh --host
 
 # 2. Build the debug APK and run lint/unit tests
@@ -194,11 +196,11 @@ python3 scripts/gen_catalog.py           # regenerate catalog.json (needs networ
 python3 scripts/gen-assets.py
 ```
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pushes, pull requests and manual dispatch: JDK 17, Android SDK packages (platform 36, build-tools 36.0.0, NDK r27, CMake 3.22.1), Rust with `aarch64-linux-android`, cached + verified test models, native libraries, `scripts/test-host-engine.sh`, `lintDebug`, `assembleDebug`, `scripts/verify-apk.sh`, and uploads the debug APK as a workflow artifact. No secrets are required.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pushes to `main`, pull requests and manual dispatch: JDK 17, Android SDK packages (platform 36, build-tools 36.0.0, NDK r27, CMake 3.22.1), Rust with the `aarch64-linux-android` and `armv7-linux-androideabi` targets, cached + verified test models, native libraries for both ABIs + host, `scripts/test-host-engine.sh`, `lintDebug`, `assembleDebug`, `assembleDebugAndroidTest`, `scripts/verify-apk.sh`, and uploads the debug APK as a workflow artifact. A second job matrix boots Android emulators (API 35 `arm64-v8a` 4 KB, API 36 `arm64-v8a` 16 KB, API 30 `armeabi-v7a` 4 KB), installs that exact APK, seeds the verified model + VAD, checks the Home UI, runs `NativeBridgeDeviceTest` and `ImeFlowDeviceTest`, and uploads device/logcat/UI dumps. No secrets are required.
 
 ## Verification
 
-Recorded locally on **2026-12-19** (Linux x86_64, JDK 17, NDK 27.0.12077973, CMake 3.22.1). These results cover host tests and static/build checks only; they do not substitute for the real-device checklist.
+Recorded on **2026-12-21** (local Linux x86_64 JDK 17 / NDK 27.0.12077973 / CMake 3.22.1, plus GitHub Actions CI run [`50782504093`](https://github.com/coding-parsa/orb-voice/actions/runs/50782504093) with KVM emulators). These results cover host tests, static/build checks and emulator runtime checks; they do not substitute for physical-phone checks in the checklist.
 
 | Check | Command | Result |
 | --- | --- | --- |
@@ -206,14 +208,18 @@ Recorded locally on **2026-12-19** (Linux x86_64, JDK 17, NDK 27.0.12077973, CMa
 | JVM unit tests + host test (no native lib) | `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` | **120 tests, 0 failures, 0 errors, 9 skipped** (the 9 `NativeBridgeHostTest` cases, which require the host library) |
 | Real TinyASR engine host test | `scripts/test-host-engine.sh` | **120 tests, 0 failures, 0 errors, 0 skipped**; `NativeBridgeHostTest: tests=9 skipped=0 failures=0 errors=0` |
 | Reference transcription through host JNI + `TranscriptAssembler` | part of `NativeBridgeHostTest` | `"Hello, this is a test of the voice keyboard. How are you doing today? I would like to order to large pizzas..."` |
+| 16 KB ELF/ZIP checks | `python3 -m unittest scripts/test_check_apk_16k.py` | **15 tests, 0 failures** (ELF64 + ELF32 `PT_LOAD` alignment, ZIP alignment, uncompressed `.so`) |
 | Android lint | `./gradlew :app:lintDebug` | Passes: **0 errors**, 28 warnings (e.g. intentional synchronous `SharedPreferences.commit()` for download/install reconciliation, version-update notices) |
-| Debug APK | `./gradlew :app:assembleDebug` | `app/build/outputs/apk/debug/app-debug.apk`, **13,017,134 bytes**, SHA-256 `9c71cd6a88d093ef2f14e663bdc84834fefc52d056f7a37a6bed3aa3df6a127e` |
-| APK badging | `aapt2 dump badging` | package `io.github.codingparsa.orb.debug`, versionCode 1, versionName `0.1.0-debug`, minSdk 26, targetSdk 36, native-code `arm64-v8a` |
-| Static APK checks | `scripts/verify-apk.sh` | Passes: only `RECORD_AUDIO`, `INTERNET`, `ACCESS_NETWORK_STATE` (+ AndroidX internal receiver permission); no accessibility/overlay/backup/cleartext; `lib/arm64-v8a/liborb_tinyasr_jni.so` present, no other ABIs; `assets/catalog.json` only, no model/archive assets; GPL/NOTICE/OFL raw texts bundled |
+| Debug APK | CI `assembleDebug` (run 50782504093) | `app-debug.apk`, **13,976,293 bytes**, SHA-256 `ce216d84e9c181f4f1589bc7d0ff7835adddc03254a84db1e0c3c150a3249475` |
+| APK badging | `aapt2 dump badging` | package `io.github.codingparsa.orb.debug`, versionCode 2, versionName `0.1.1-debug`, minSdk 26, targetSdk 36, native-code `arm64-v8a` + `armeabi-v7a` |
+| Static APK checks | `scripts/verify-apk.sh` | Passes: only `RECORD_AUDIO`, `INTERNET`, `ACCESS_NETWORK_STATE` (+ AndroidX internal receiver permission); no accessibility/overlay/backup/cleartext; `lib/arm64-v8a/liborb_tinyasr_jni.so` and `lib/armeabi-v7a/liborb_tinyasr_jni.so` present, no other ABIs; 16 KB aligned for both ELF classes; v1+v2+v3 signatures verified; `assets/catalog.json` only, no model/archive assets; GPL/NOTICE/OFL raw texts bundled |
+| Emulator runtime — API 35, `arm64-v8a`, 4 KB pages | CI job `Emulator runtime tests (api35-4k-arm64)` | **Passed**: APK installed (`primaryCpuAbi=arm64-v8a`), Home UI verified, `NativeBridgeDeviceTest` transcribed the reference WAV via the packaged JNI, `ImeFlowDeviceTest` passed the fan open/collapse, language switch and real dictation start/stop cycle (15.9 s / 38.5 s) |
+| Emulator runtime — API 36, `arm64-v8a`, 16 KB pages | CI job `Emulator runtime tests (api36-16k-arm64)` | **Passed** with `pageSize=16384`: APK installed, Home UI verified, `NativeBridgeDeviceTest` transcription, `ImeFlowDeviceTest` full IME flow (17.6 s / 52.0 s) |
+| Emulator runtime — API 30, `armeabi-v7a`, 4 KB pages | CI job `Emulator runtime tests (api30-4k-armeabi-v7a)` | **Passed**: APK installed with `primaryCpuAbi=armeabi-v7a` (on an x86_64 emulator's `lib/arm` translation), Home UI verified (Compose host fix), `NativeBridgeDeviceTest` transcription, `ImeFlowDeviceTest` full IME flow (23.5 s / 33.8 s) |
 
-> **Not verified here:** installing or running the APK on a physical phone, microphone capture, IME lifecycle/insertion in other apps, haptics, rotation/split-screen, airplane-mode dictation after reboot. Those are listed as owner checks in [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md). The unit tests for the IME state machine, editor/separators, transcript assembler, installer, settings, catalog and satellite layout run on the host JVM, not on Android.
+> **Not verified here:** installing or running the APK on a physical phone, real microphone capture with speech into other apps, IME lifecycle/insertion in other apps, haptics, rotation/split-screen, airplane-mode dictation after reboot. Emulator runs used `-no-audio` (dictation start/stop and error-free idle transition were verified, not spoken transcription through the phone microphone). Those are listed as owner checks in [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md). The unit tests for the IME state machine, editor/separators, transcript assembler, installer, settings, catalog and satellite layout run on the host JVM, not on Android.
 
-The `v0.1.0` release APK attached to GitHub Releases is the exact file with the size and SHA-256 above.
+The `v0.1.1` release APK attached to GitHub Releases is the exact file with the size and SHA-256 above (built and runtime-tested in CI run 50782504093).
 
 ## Real-device testing
 
@@ -231,7 +237,7 @@ Orb Voice is free software licensed under the **GNU General Public License, vers
 
 ## Documentation
 
-- [`docs/specs/orb-v0.1.md`](docs/specs/orb-v0.1.md) — authoritative v0.1.0 spec, contracts and acceptance checks
-- [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md) — physical-device test checklist (not yet run)
+- [`docs/specs/orb-v0.1.md`](docs/specs/orb-v0.1.md) — baseline v0.1.0 spec, contracts and acceptance checks, plus the v0.1.1 addendum
+- [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md) — physical-device owner test checklist (not yet executed on a physical phone)
 - [`CHANGELOG.md`](CHANGELOG.md) — release history
 - [`NOTICE`](NOTICE) — copyright and third-party attributions

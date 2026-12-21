@@ -263,3 +263,44 @@ verification covers host compilation/unit tests, real TinyASR engine inference
 on the host JNI bridge, APK build/lint/manifest checks. Actual on-device
 microphone capture, IME lifecycle and text insertion must be confirmed on a
 physical phone by the owner before treating this as production-ready.
+
+## v0.1.1 addendum (2026-12-21)
+
+v0.1.1 keeps the v0.1.0 product contract above and is an installability and
+runtime-verification fix release, still debug-signed and Android 8.0+.
+
+### Changes
+- **Dual ABI.** Builds `liborb_tinyasr_jni.so` for both `arm64-v8a` and
+  `armeabi-v7a`; TinyASR's `armv7-linux-androideabi` static library is built
+  with NEON explicitly enabled (`target-feature=+neon`). Fixes “App not
+  installed as package appears to be invalid” on 32-bit-only ARM phones.
+- **16 KB pages for both ELF classes.** `-Wl,-z,max-page-size=16384` is linked
+  explicitly for every ABI (NDK r27 only applies it to 64-bit ABIs), and
+  `scripts/check_apk_16k.py` verifies ELF64 AArch64 and ELF32 ARM `PT_LOAD`
+  alignment, ZIP alignment and uncompressed `.so` storage.
+- **Compose host on IME window.** `OrbImeService` installs
+  `ViewTreeLifecycleOwner`, `ViewModelStoreOwner` and `SavedStateRegistryOwner`
+  on the IME window decor, fixing a Compose crash when opening the keyboard on
+  API 30.
+- **Signing.** Debug APK carries v1 + v2 + v3 signatures; `scripts/verify-apk.sh`
+  passes `--min-sdk-version 23` so v1 is verified too. Version is `0.1.1-debug`
+  with versionCode 2.
+- **Satellite collapse.** `SatelliteCircle` snaps its animated progress to the
+  exact target after collapse so removed language/settings nodes leave the
+  composition deterministically.
+
+### Added verification (not a contract change)
+- Debug-only `HostInputActivity` and UiAutomator `ImeFlowDeviceTest`, plus
+  `NativeBridgeDeviceTest` for the packaged JNI library + real model.
+- CI emulator matrix: API 35 (`arm64-v8a`, 4 KB pages), API 36 (`arm64-v8a`,
+  16 KB pages), API 30 (`armeabi-v7a`, 4 KB pages). CI run 50782504093 passed
+  all jobs: install, Home UI, packaged JNI reference transcription, IME fan
+  open/collapse, language switching and a real dictation start/stop cycle.
+- Release artifact `orb-voice-v0.1.1-debug.apk`: 13,976,293 bytes, SHA-256
+  `ce216d84e9c181f4f1589bc7d0ff7835adddc03254a84db1e0c3c150a3249475`.
+
+### Remaining limits
+- Emulator runs use `-no-audio`; real microphone speech capture, insertion into
+  other apps, haptics, rotation/split-screen and reboot persistence remain
+  physical-phone owner checks in `docs/REAL_DEVICE_CHECKLIST.md`.
+- The v0.1.0 pre-release remains available unchanged; v0.1.1 supersedes it.

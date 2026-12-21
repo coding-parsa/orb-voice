@@ -1,33 +1,40 @@
-# Orb v0.1.0 — real-device test checklist
+# Orb v0.1.1 — real-device test checklist
 
-> **Status: not yet executed.** No physical Android device is attached to the
-> build environment that produced `v0.1.0`. Everything in this checklist is an
-> **owner check**. Automated verification covers the host JVM tests and the real
-> TinyASR engine on a host JNI build (see the README "Verification" section),
-> not Android microphone capture, IME lifecycle or text insertion on a phone.
+> **Status: automated emulator runtime checks pass; physical-phone checks not yet executed.**
+> No physical Android phone is attached to the build environment that produced
+> `v0.1.1`. CI run
+> [`50782504093`](https://github.com/coding-parsa/orb-voice/actions/runs/50782504093)
+> passed install, Home UI, packaged JNI transcription and the IME flow
+> (keyboard render, language fan open/collapse, language switching, dictation
+> start/stop) on headless API 35 (`arm64-v8a`, 4 KB pages), API 36 (`arm64-v8a`,
+> 16 KB pages) and API 30 (`armeabi-v7a`, 4 KB pages) emulators with `-no-audio`.
+> Everything below remains an **owner check** on a physical phone — especially
+> real speech through the microphone, text insertion in other apps, haptics,
+> rotation/split-screen and persistence across reboot.
 
-Use this checklist on at least one ARM64 Android 8.0+ phone before treating the
+Use this checklist on at least one ARM Android 8.0+ phone before treating the
 pre-release as production-ready. Copy the results table into the release notes
 or open an issue with failures.
 
 ## What you need
 
-- An **arm64-v8a** Android phone running **Android 8.0 (API 26) or newer**
-  (the APK contains only `lib/arm64-v8a`; 32-bit and x86 devices are not
-  supported).
-- About 5 MB of free space for the app, plus roughly 40 MB per installed model
+- An **ARM** Android phone (`arm64-v8a` or `armeabi-v7a`) running **Android 8.0
+  (API 26) or newer** (the APK contains both `lib/arm64-v8a` and
+  `lib/armeabi-v7a`, plus no other ABIs; x86 phones are not supported).
+- About 14 MB of free space for the app, plus roughly 40 MB per installed model
   pack and 2.2 MB for the Silero VAD model.
 - A working microphone and an internet connection for the initial download.
-- The release asset `orb-voice-v0.1.0-debug.apk` from the GitHub Releases page
+- The release asset `orb-voice-v0.1.1-debug.apk` from the GitHub Releases page
   and its SHA-256 value from the release notes.
 
 ## 0. Verify the download
 
 ```bash
-sha256sum orb-voice-v0.1.0-debug.apk
+sha256sum orb-voice-v0.1.1-debug.apk
 ```
 
-- [ ] The SHA-256 matches the value published in the `v0.1.0` release notes.
+- [ ] The SHA-256 matches `ce216d84e9c181f4f1589bc7d0ff7835adddc03254a84db1e0c3c150a3249475`
+      (13,976,293 bytes) published in the `v0.1.1` release notes.
 
 ## 1. Install and launch
 
