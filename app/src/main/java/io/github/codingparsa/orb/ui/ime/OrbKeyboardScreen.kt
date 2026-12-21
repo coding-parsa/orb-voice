@@ -405,13 +405,21 @@ private fun SatelliteCircle(
 ) {
     val progress = remember { Animatable(if (expanded) 1f else 0f) }
     LaunchedEffect(expanded) {
+        val target = if (expanded) 1f else 0f
+        diag("satellite anim start desc=$contentDescription expanded=$expanded from=${progress.value} target=$target")
         progress.animateTo(
-            targetValue = if (expanded) 1f else 0f,
+            targetValue = target,
             animationSpec = spring(
                 dampingRatio = 0.72f,
                 stiffness = Spring.StiffnessMediumLow,
             ),
         )
+        val after = progress.value
+        if (after != target) {
+            diag("satellite anim snapped desc=$contentDescription after=$after target=$target")
+            progress.snapTo(target)
+        }
+        diag("satellite anim done desc=$contentDescription p=${progress.value} expanded=$expanded")
     }
     val p = progress.value
     if (p <= 0.001f) return

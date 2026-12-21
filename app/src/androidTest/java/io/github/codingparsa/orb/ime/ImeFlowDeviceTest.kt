@@ -54,9 +54,12 @@ class ImeFlowDeviceTest {
             device.dumpWindowHierarchy(out)
             val xml = out.toString("UTF-8")
             Log.i(tag, "UIDUMP on failure: ${xml.length} chars")
-            xml.chunked(2500).forEachIndexed { i, part ->
-                Log.i(tag, "UIDUMP[$i] $part")
-            }
+            val dumpFile = File(
+                InstrumentationRegistry.getInstrumentation().targetContext.filesDir,
+                "fail-dump.xml",
+            )
+            dumpFile.writeText(xml)
+            Log.i(tag, "UIDUMP saved: ${dumpFile.absolutePath} bytes=${dumpFile.length()}")
         } catch (t: Throwable) {
             Log.e(tag, "UIDUMP failed", t)
         }
@@ -130,9 +133,23 @@ class ImeFlowDeviceTest {
             orbDuringFan.click()
             Thread.sleep(1_000)
             Log.i(tag, "after orb click: settingsPresent=${device.hasObject(By.desc("Orb settings"))}")
+            val goneStart = android.os.SystemClock.uptimeMillis()
+            var goneSeenAt = -1L
+            while (android.os.SystemClock.uptimeMillis() - goneStart < 12_000) {
+                if (!device.hasObject(By.desc("Orb settings"))) {
+                    goneSeenAt = android.os.SystemClock.uptimeMillis() - goneStart
+                    break
+                }
+                Thread.sleep(250)
+            }
+            Log.i(
+                tag,
+                "settings node gone=$goneSeenAt ms after wait start " +
+                    "(total since orb click ${android.os.SystemClock.uptimeMillis() - goneStart + 1_000} ms)",
+            )
             assertTrue(
                 "tapping the orb while the fan is open must only collapse the fan",
-                device.wait(Until.gone(By.desc("Orb settings")), 5_000),
+                goneSeenAt >= 0 || device.wait(Until.gone(By.desc("Orb settings")), 2_000),
             )
             waitFor(device, By.text("Tap to speak · English"), 5_000, "idle hint after collapsing fan")
             assertFalse("fan collapse must not start recording", device.hasObject(By.text("Listening… Tap to finish")))

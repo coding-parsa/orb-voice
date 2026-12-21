@@ -194,6 +194,7 @@ jobs:
           mkdir -p /tmp/orb/logs
           cleanup() {
             "$ADB" exec-out run-as "$PKG" cat files/fail-failure.png > /tmp/orb/logs/fail.png 2>/dev/null || true
+            "$ADB" exec-out run-as "$PKG" cat files/fail-dump.xml > /tmp/orb/logs/fail-dump.xml 2>/dev/null || true
             "$ADB" shell uiautomator dump /sdcard/orb_ui.xml >/dev/null 2>&1 || true
             "$ADB" exec-out cat /sdcard/orb_ui.xml > /tmp/orb/logs/ui-dump.xml 2>/dev/null || true
             "$ADB" exec-out screencap -p > /tmp/orb/logs/screen.png 2>/dev/null || true
