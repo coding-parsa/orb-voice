@@ -106,4 +106,40 @@ class SatelliteLayoutTest {
             assertTrue(p.yDp in (margin + r - 0.01f)..(336f - margin - r + 0.01f))
         }
     }
+
+    @Test
+    fun sideFanSitsOnTheMicSideAndMirrorsForLeftHand() {
+        val width = 393f
+        val height = 116f
+        for (count in 1..6) {
+            val right = SatelliteLayout.computeSideFan(count, width, height, anchorOnRight = true)
+            val left = SatelliteLayout.computeSideFan(count, width, height, anchorOnRight = false)
+            assertEquals(count, right.size)
+            assertEquals(right.size, left.size)
+            // Right-anchored fan stays in the right thumb half; left mode mirrors it.
+            assertTrue("count=$count right=${right.map { it.xDp }}", right.all { it.xDp >= width / 2f - 1f })
+            assertTrue("count=$count left=${left.map { it.xDp }}", left.all { it.xDp <= width / 2f + 1f })
+            // Settings (last item) is nearest the mic edge for both handedness modes.
+            assertEquals(width - margin - r, right.last().xDp, 0.01f)
+            assertEquals(margin + r, left.last().xDp, 0.01f)
+            // Mirror symmetry around the keyboard center.
+            for (i in 0 until count) {
+                assertEquals(width - right[i].xDp, left[i].xDp, 0.01f)
+                assertEquals(right[i].yDp, left[i].yDp, 0.01f)
+            }
+            // No overlaps or out-of-bounds positions for 320 dp screens too.
+            for (w in listOf(320f, 393f, 480f)) {
+                val pos = SatelliteLayout.computeSideFan(count, w, height, anchorOnRight = true)
+                for ((i, p) in pos.withIndex()) {
+                    assertTrue("w=$w count=$count i=$i x=${p.xDp}", p.xDp in (r + margin - 0.01f)..(w - r - margin + 0.01f))
+                    assertTrue("w=$w count=$count i=$i y=${p.yDp}", p.yDp in (r + margin - 0.01f)..(height - r - margin + 0.01f))
+                    for (j in 0 until i) {
+                        val d = kotlin.math.hypot((p.xDp - pos[j].xDp).toDouble(), (p.yDp - pos[j].yDp).toDouble())
+                        assertTrue("overlap w=$w count=$count $j-$i d=$d", d >= SatelliteLayout.DIAMETER_DP - 0.01f)
+                    }
+                }
+            }
+        }
+        assertEquals(emptyList<SatellitePosition>(), SatelliteLayout.computeSideFan(0, 393f, 116f, true))
+    }
 }

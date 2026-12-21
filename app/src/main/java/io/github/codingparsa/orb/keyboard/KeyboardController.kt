@@ -41,6 +41,7 @@ data class KeyboardUiState(
     val languageLabel: String = "English",
     val layout: KeyboardLayout = KeyboardLayouts.latin,
     val panel: KeyboardPanel = KeyboardPanel.KEYS,
+    val symbolsPage: Int = 0,
     val shift: ShiftMode = ShiftMode.OFF,
     val secondaryPage: Boolean = false,
     val suggestions: List<String> = emptyList(),
@@ -87,6 +88,7 @@ class KeyboardController(
     private var lastSettingsManual: String? = manualLanguage
 
     private var panel: KeyboardPanel = KeyboardPanel.KEYS
+    private var symbolsPage: Int = 0
     private var shift: ShiftMode = ShiftMode.OFF
     private var secondaryPage: Boolean = false
     private var lastShiftTapAt: Long = 0L
@@ -179,7 +181,14 @@ class KeyboardController(
             KeyAction.Shift -> onShift()
             KeyAction.Symbols -> {
                 panel = KeyboardPanel.SYMBOLS
+                symbolsPage = 0
                 publish()
+            }
+            KeyAction.SymbolsPage -> {
+                if (panel == KeyboardPanel.SYMBOLS) {
+                    symbolsPage = if (symbolsPage == 0) 1 else 0
+                    publish()
+                }
             }
             KeyAction.Letters -> {
                 panel = KeyboardPanel.KEYS
@@ -722,6 +731,7 @@ class KeyboardController(
         japaneseCandidates = emptyList()
         hangulBuffer = ""
         secondaryPage = false
+        symbolsPage = 0
         lastSpaceAt = 0L
         if (!keepPanel) {
             panel = KeyboardPanel.KEYS
@@ -963,6 +973,7 @@ class KeyboardController(
         languageLabel = languageLabelFor(languageCode),
         layout = layout,
         panel = panel,
+        symbolsPage = symbolsPage,
         shift = shift,
         secondaryPage = secondaryPage,
         suggestions = suggestions,

@@ -175,7 +175,7 @@ class ImeFlowDeviceTest {
                 )
             }
             waitFor(device, By.desc("Language: English"), 5_000, "English language chip")
-            waitFor(device, By.text("Hold to speak · English"), 5_000, "idle English hint")
+            waitFor(device, By.desc("Language: English"), 5_000, "English language chip")
             assertFalse("language fan should start collapsed", hasFresh(device, By.desc("Orb settings")))
 
             // Open the fan, verify pinned languages + settings circle, then collapse by tapping the orb.
@@ -194,19 +194,19 @@ class ImeFlowDeviceTest {
             val goneAfterMs = waitGone(device, By.desc("Orb settings"), 5_000)
             Log.i(tag, "settings satellite gone=${goneAfterMs >= 0} ms=$goneAfterMs")
             assertTrue("tapping the orb while the fan is open must only collapse the fan", goneAfterMs >= 0)
-            waitFor(device, By.text("Hold to speak · English"), 5_000, "idle hint after collapsing fan")
+            waitFor(device, By.desc("Language: English"), 5_000, "English chip after collapsing fan")
             assertFalse("fan collapse must not start recording", hasFresh(device, By.text("Listening…")))
 
             // Switch language via the fan and back.
             waitFor(device, By.desc("Language: English"), 5_000, "chip again").click()
             tapSatellite(device, By.desc("Russian language"), "Russian satellite again")
             waitFor(device, By.desc("Language: Russian"), 5_000, "Russian chip")
-            waitFor(device, By.text("Hold to speak · Russian"), 5_000, "idle Russian hint")
+            waitFor(device, By.desc("Language: Russian"), 5_000, "Russian language chip")
 
             waitFor(device, By.desc("Language: Russian"), 5_000, "Russian chip").click()
             tapSatellite(device, By.desc("English language"), "English satellite after switch")
             waitFor(device, By.desc("Language: English"), 5_000, "English chip restored")
-            waitFor(device, By.text("Hold to speak · English"), 5_000, "idle English hint restored")
+            waitFor(device, By.desc("Language: English"), 5_000, "English chip restored")
 
             // Touch typing, emoji and symbols leave the host EditText usable even without a recording.
             val hostField = waitFor(device, By.clazz("android.widget.EditText"), 5_000, "host EditText")
@@ -240,8 +240,7 @@ class ImeFlowDeviceTest {
             Thread.sleep(1_500)
 
             waitFor(device, By.desc("Stop dictation"), 5_000, "stop button").click()
-            waitFor(device, By.text("Hold to speak · English"), 30_000, "idle hint after stopping")
-            waitFor(device, By.desc("Start dictation"), 5_000, "orb after stopping")
+            waitFor(device, By.desc("Start dictation"), 30_000, "orb after stopping")
 
             assertFalse("unexpected error card after dictation", hasFresh(device, By.text("Dictation problem")))
             assertFalse("unexpected model card after dictation", hasFresh(device, By.text("Voice model unavailable")))

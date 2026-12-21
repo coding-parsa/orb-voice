@@ -283,6 +283,7 @@ private val faStrings: Map<String, String> = mapOf(
     "Maybe: %s" to "شاید: %s",
     "Voice language: %s" to "زبان ویس: %s",
     "Suggestions, swipe and layout language." to "پیشنهادها، سوایپ و زبان چیدمان.",
+    "More symbols" to "نمادهای بیشتر",
 )
 
 private val arStrings: Map<String, String> = mapOf(
@@ -557,6 +558,7 @@ private val arStrings: Map<String, String> = mapOf(
     "Maybe: %s" to "ربما: %s",
     "Voice language: %s" to "لغة الصوت: %s",
     "Suggestions, swipe and layout language." to "الاقتراحات والكتابة بالسحب ولغة التخطيط.",
+    "More symbols" to "المزيد من الرموز",
 )
 
 private val trStrings: Map<String, String> = mapOf(
@@ -831,6 +833,7 @@ private val trStrings: Map<String, String> = mapOf(
     "Maybe: %s" to "Belki: %s",
     "Voice language: %s" to "Ses dili: %s",
     "Suggestions, swipe and layout language." to "Öneriler, kaydırarak yazma ve düzen dili.",
+    "More symbols" to "Daha fazla simge",
 )
 
 private val esStrings: Map<String, String> = mapOf(
@@ -1105,6 +1108,7 @@ private val esStrings: Map<String, String> = mapOf(
     "Maybe: %s" to "Quizá: %s",
     "Voice language: %s" to "Idioma de voz: %s",
     "Suggestions, swipe and layout language." to "Sugerencias, escritura deslizando y idioma de diseño.",
+    "More symbols" to "Más símbolos",
 )
 
 private val frStrings: Map<String, String> = mapOf(
@@ -1379,6 +1383,7 @@ private val frStrings: Map<String, String> = mapOf(
     "Maybe: %s" to "Peut-être : %s",
     "Voice language: %s" to "Langue vocale : %s",
     "Suggestions, swipe and layout language." to "Suggestions, saisie par glissement et langue de disposition.",
+    "More symbols" to "Plus de symboles",
 )
 
 private val deStrings: Map<String, String> = mapOf(
@@ -1653,5 +1658,6 @@ private val deStrings: Map<String, String> = mapOf(
     "Maybe: %s" to "Vielleicht: %s",
     "Voice language: %s" to "Sprachsprache: %s",
     "Suggestions, swipe and layout language." to "Vorschläge, Wischen und Layoutsprache.",
+    "More symbols" to "Weitere Symbole",
 )
 

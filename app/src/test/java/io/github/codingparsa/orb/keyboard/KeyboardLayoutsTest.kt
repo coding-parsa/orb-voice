@@ -135,11 +135,21 @@ class KeyboardLayoutsTest {
     }
 
     @Test
-    fun symbolsLayerHasDigitsAndPunctuation() {
-        val chars = KeyboardLayouts.symbolsRows.flatten().mapNotNull { (it.action as? KeyAction.Char)?.text }
-        for (d in '0'..'9') assertTrue("missing digit $d", d.toString() in chars)
-        for (p in listOf("?", "!", "؟", "،", "؛", "(", ")", "@", "%", "_")) assertTrue("missing symbol $p", p in chars)
-        assertTrue(KeyboardLayouts.symbolsRows.flatten().any { it.action == KeyAction.Backspace })
+    fun symbolsLayerHasDigitsAndPunctuationAcrossTwoPages() {
+        val page0 = KeyboardLayouts.symbolsRows(0).flatten().mapNotNull { (it.action as? KeyAction.Char)?.text }
+        val page1 = KeyboardLayouts.symbolsRows(1).flatten().mapNotNull { (it.action as? KeyAction.Char)?.text }
+        val all = (page0 + page1 + listOf(".", ",")).toSet()
+        for (d in '0'..'9') assertTrue("missing digit $d", d.toString() in all)
+        // Every standard ASCII punctuation symbol is reachable on one of the two symbol pages.
+        val asciiPunctuation = "!\"#\$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+        for (p in asciiPunctuation) assertTrue("missing ASCII symbol $p", p.toString() in all)
+        for (p in listOf("؟", "،", "؛", "٪", "€", "£", "¥", "©", "™", "✓", "×", "÷", "±")) {
+            assertTrue("missing symbol $p", p in all)
+        }
+        assertTrue(KeyboardLayouts.symbolsRows(0).flatten().any { it.action == KeyAction.Backspace })
+        assertTrue(KeyboardLayouts.symbolsRows(1).flatten().any { it.action == KeyAction.Backspace })
+        assertTrue(KeyboardLayouts.symbolsBottomRow(0).any { it.action == KeyAction.SymbolsPage && it.label == "#+=" })
+        assertTrue(KeyboardLayouts.symbolsBottomRow(1).any { it.action == KeyAction.SymbolsPage && it.label == "123" })
     }
 
     @Test

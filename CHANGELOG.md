@@ -3,6 +3,63 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.5] - 2026-12-22
+
+Keyboard chrome, Enter and symbols polish release. Pre-release, ARM Android
+8.0+, non-debuggable R8-minified build signed with the committed pre-release
+key. Installs as `io.github.codingparsa.orb`, version `0.2.5`, versionCode 8.
+
+Release artifact: `orb-voice-v0.2.5.apk`, **7,177,258 bytes**, SHA-256
+`062ecf34f77c9b25c3bfb461a2284d221766bd3ab83b7b32ddd811095d4b2e18`.
+
+### Changed / Fixed
+
+- **Language chip & fan:** replaced the tiny overlay badge with a 34 dp
+  language circle aligned beside the 36 dp mic bubble (left of mic by default,
+  mirrored right of mic when Voice bubble side = Left). Tapping it opens a
+  side-anchored fan of pinned languages + Settings on the same side (right for
+  right-thumb default, mirrored left in left-handed mode), arranged in one row
+  for up to 3 items or two compact rows for 4–6 so all satellites stay in the
+  thumb-side half even on 320 dp screens. Removed the dark scrim behind the
+  fan and added a smooth fade/expand animation. No overlay permission added.
+- **Transient helper copy:** idle `Hold to speak … / Tap for hands-free …`
+  text now appears briefly (~3.2 s) on first show/language change and fades
+  out completely; live transcript, loading/error states and no-model guidance
+  remain continuously visible.
+- **Cursor/clipboard tools:** moved the left/right cursor arrows and clipboard
+  button from the suggestion strip into the voice bar on the side opposite the
+  mic (mirrored in left-handed mode); suggestions now use the full strip width.
+  Tapping clipboard opens the Copy/Cut/Paste/Select-all row in the strip;
+  opening the fan, typing or hiding tools closes it.
+- **Enter newline fix:** added `EnterKeyPolicy` — multiline editors always
+  resolve Enter to newline even when they report `SEND`/`DONE`/unspecified
+  (Telegram reports `inputType=0x24001` multiline with `DONE`), while
+  single-line fields keep explicit Search/Go/Send/Next/Done actions. Failed
+  editor actions fall back to newline instead of raw ENTER that closed some
+  keyboards.
+- **Two-page symbols:** added `KeyAction.SymbolsPage` and a `#+=` / `123`
+  toggle in the symbols bottom row. Page 1 has digits + common/Persian
+  punctuation; page 2 has the remaining standard ASCII punctuation plus
+  currency/math/copyright symbols (`~`|•√π÷×±٪%`, `£¢€¥^°={}\`, `©®™✓[]<>؛`).
+  All standard ASCII punctuation and digits are now reachable.
+
+### Verification
+
+- Local: **212 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **212 tests, 0 failures, 0 errors, 0 skipped** through
+  `scripts/test-host-engine.sh` (`NativeBridgeHostTest: tests=9 skipped=0
+  failures=0 errors=0`); lint **0 errors, 32 warnings**; script tests (13 + 3 +
+  15) pass; `verify-apk.sh` passes for debug (17,404,587 bytes, SHA-256
+  `bd0bbbb92df5e72112491d2882eaabfd42df3f0e19f0ff3c3eccadd561f72647`) and
+  release APKs.
+- New coverage: side-fan geometry/mirror/no-overlap, two-page ASCII+extra
+  symbols coverage, symbols page toggle, EnterKeyPolicy for multiline and all
+  single-line IME actions.
+- **Physical Redmi Note 10 Pro (Android 13) pass:** right and left-handed chip
+  and fan placement (FA/EN/settings), no scrim, transient helper removed after
+  ~3.2 s, tools/clipboard row, Enter inserts newline and keeps keyboard open,
+  both symbol pages rendered/toggled, Telegram EditorInfo inspected and fixed.
+
 ## [0.2.4] - 2026-12-22
 
 Typing-fluency and voice-insertion bug-fix release. Pre-release, ARM Android

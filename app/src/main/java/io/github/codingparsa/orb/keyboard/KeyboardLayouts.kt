@@ -19,21 +19,34 @@ object KeyboardLayouts {
         KeySpec("⏎", KeyAction.Enter, weight = 1.45f, modifier = true),
     )
 
-    val symbolsBottomRow: List<KeySpec> = listOf(
-        KeySpec("ABC", KeyAction.Letters, weight = 1.35f, modifier = true),
-        KeySpec(",", KeyAction.Char(","), weight = 0.9f),
-        KeySpec("☺", KeyAction.Emoji, weight = 0.95f, modifier = true),
-        KeySpec("🌐", KeyAction.LanguageSwitch, weight = 0.95f, modifier = true),
-        KeySpec("space", KeyAction.Space, weight = 3.6f, modifier = true),
-        KeySpec(".", KeyAction.Char("."), weight = 0.9f),
-        KeySpec("⏎", KeyAction.Enter, weight = 1.35f, modifier = true),
+    val symbolsBottomRow: List<KeySpec> get() = symbolsBottomRow(0)
+
+    fun symbolsBottomRow(page: Int): List<KeySpec> = listOf(
+        KeySpec("ABC", KeyAction.Letters, weight = 1.25f, modifier = true),
+        KeySpec(if (page == 1) "123" else "#+=", KeyAction.SymbolsPage, weight = 1.1f, modifier = true),
+        KeySpec(",", KeyAction.Char(","), weight = 0.85f),
+        KeySpec("☺", KeyAction.Emoji, weight = 0.85f, modifier = true),
+        KeySpec("🌐", KeyAction.LanguageSwitch, weight = 0.85f, modifier = true),
+        KeySpec("space", KeyAction.Space, weight = 3.4f, modifier = true),
+        KeySpec(".", KeyAction.Char("."), weight = 0.8f),
+        KeySpec("⏎", KeyAction.Enter, weight = 1.25f, modifier = true),
     )
 
-    val symbolsRows: List<List<KeySpec>> = listOf(
-        charKeys("1234567890", emptyMap()),
-        charKeys("-/:;()$&@\"", emptyMap()),
-        charKeys("!?؟،؛'\"_=+%", emptyMap()) + backspaceKey,
-    )
+    val symbolsRows: List<List<KeySpec>> get() = symbolsRows(0)
+
+    fun symbolsRows(page: Int): List<List<KeySpec>> = if (page == 1) {
+        listOf(
+            charKeys("~`|•√π÷×±٪%", emptyMap()),
+            charKeys("£¢€¥^°={}\\", emptyMap()),
+            charKeys("©®™✓[]<>؛", emptyMap()) + backspaceKey,
+        )
+    } else {
+        listOf(
+            charKeys("1234567890", emptyMap()),
+            charKeys("@#\$_&-+()/", emptyMap()),
+            charKeys("*\"':;!?؟،", emptyMap()) + backspaceKey,
+        )
+    }
 
     private val latinPopups: Map<String, List<String>> = mapOf(
         "a" to listOf("à", "á", "â", "ã", "ä", "å", "ā", "ă", "ą", "æ", "ắ", "ằ", "ẳ", "ẵ", "ặ", "ấ", "ầ", "ẩ", "ẫ", "ậ"),

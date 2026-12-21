@@ -183,9 +183,17 @@ class KeyboardControllerTest {
         type(c, "hi")
         c.onKey(KeyboardLayouts.latin.bottomRow.first { it.action == KeyAction.Symbols })
         assertEquals(KeyboardPanel.SYMBOLS, c.state.value.panel)
-        c.onKey(KeyboardLayouts.symbolsRows.flatten().first { (it.action as? KeyAction.Char)?.text == "!" })
+        c.onKey(KeyboardLayouts.symbolsRows(0).flatten().first { (it.action as? KeyAction.Char)?.text == "!" })
         assertEquals("hi!", h.editor.text.toString())
-        c.onKey(KeyboardLayouts.symbolsBottomRow.first { it.action == KeyAction.Letters })
+        // Toggle to the second symbol page and back.
+        assertEquals(0, c.state.value.symbolsPage)
+        c.onKey(KeyboardLayouts.symbolsBottomRow(0).first { it.action == KeyAction.SymbolsPage })
+        assertEquals(1, c.state.value.symbolsPage)
+        c.onKey(KeyboardLayouts.symbolsRows(1).flatten().first { (it.action as? KeyAction.Char)?.text == "€" })
+        assertEquals("hi!€", h.editor.text.toString())
+        c.onKey(KeyboardLayouts.symbolsBottomRow(1).first { it.action == KeyAction.SymbolsPage })
+        assertEquals(0, c.state.value.symbolsPage)
+        c.onKey(KeyboardLayouts.symbolsBottomRow(0).first { it.action == KeyAction.Letters })
         assertEquals(KeyboardPanel.KEYS, c.state.value.panel)
     }
 

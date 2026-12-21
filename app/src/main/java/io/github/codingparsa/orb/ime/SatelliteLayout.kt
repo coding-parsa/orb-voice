@@ -21,6 +21,53 @@ object SatelliteLayout {
      * Returns positions ordered left to right: pinned languages in their pin order, settings last.
      * All circle centers stay at least [DIAMETER_DP] / 2 + [EDGE_MARGIN_DP] inside the container.
      */
+
+    /**
+     * Side-anchored fan used by the keyboard voice bar: satellites sit in one compact block on
+     * the same side as the voice bubble (right for right-handed default, mirrored for left-handed
+     * mode), with the last item (settings) closest to the bubble. Up to 3 items use one row; 4-6
+     * items use two staggered rows so the whole cluster stays in the thumb-side half of narrow
+     * 320 dp screens without overlap.
+     */
+    fun computeSideFan(
+        count: Int,
+        widthDp: Float,
+        heightDp: Float,
+        anchorOnRight: Boolean,
+        diameterDp: Float = DIAMETER_DP,
+        gapDp: Float = GAP_DP,
+        edgeMarginDp: Float = EDGE_MARGIN_DP,
+    ): List<SatellitePosition> {
+        if (count <= 0 || widthDp <= 0f || heightDp <= 0f) return emptyList()
+        val n = count.coerceAtMost(MAX_SATELLITES)
+        val r = diameterDp / 2f
+        val margin = edgeMarginDp
+        val safeWidth = widthDp.coerceAtLeast(margin * 2f + diameterDp)
+        val safeHeight = heightDp.coerceAtLeast(margin * 2f + diameterDp)
+        val usable = (safeWidth - 2f * margin).coerceAtLeast(diameterDp)
+        val baseStep = diameterDp + gapDp
+        val step = if (n == 1) 0f else {
+            val availableStep = (usable - diameterDp) / 2f
+            minOf(baseStep, availableStep).coerceAtLeast(diameterDp * 0.98f)
+        }
+        val rows = if (n <= 3) 1 else 2
+        val rowGap = minOf(gapDp, (safeHeight - 2f * margin - rows * diameterDp).coerceAtLeast(0f) / (rows - 1).coerceAtLeast(1))
+        val bottomY = (safeHeight - margin - r).coerceAtLeast(margin + r)
+        val topY = (bottomY - (rows - 1) * (diameterDp + rowGap)).coerceAtLeast(margin + r)
+        val nearestEdgeX = if (anchorOnRight) safeWidth - margin - r else margin + r
+        val result = ArrayList<SatellitePosition>(n)
+        for (i in 0 until n) {
+            val fromEnd = n - 1 - i // settings (last) is always closest to the bubble
+            val rowFromBottom = if (rows == 1) 0 else minOf(fromEnd / 3, 1)
+            val colFromEdge = fromEnd % 3
+            val rawX = if (anchorOnRight) nearestEdgeX - colFromEdge * step else nearestEdgeX + colFromEdge * step
+            val x = rawX.coerceIn(margin + r, safeWidth - margin - r)
+            val y = if (rowFromBottom == 0) bottomY else topY
+            result.add(SatellitePosition(x, y))
+        }
+        return result
+    }
+
     fun compute(
         count: Int,
         orbCenterX: Float,

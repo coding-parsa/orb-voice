@@ -4,6 +4,12 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.SystemClock
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -247,6 +253,15 @@ fun OrbKeyboardScreen(
     val context = LocalContext.current
     val rowHeightDp = rowHeightFor(settings.keyboardHeight)
     val font = keyFont(settings.keyboardFont)
+    var clipboardOpen by remember { mutableStateOf(false) }
+    val showTypingTools = keyboardState.panel != KeyboardPanel.EMOJI &&
+        (state.phase is DictationPhase.Idle || state.phase is DictationPhase.Error)
+    LaunchedEffect(keyboardState.panel, showTypingTools) {
+        if (keyboardState.panel == KeyboardPanel.EMOJI || !showTypingTools) clipboardOpen = false
+    }
+    LaunchedEffect(keyboardState.composing, state.arcExpanded) {
+        if (keyboardState.composing.isNotEmpty() || state.arcExpanded) clipboardOpen = false
+    }
 
     var background by remember(settings.keyboardBackgroundUri) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(settings.keyboardBackgroundMode, settings.keyboardBackgroundUri) {
@@ -255,9 +270,9 @@ fun OrbKeyboardScreen(
         } else null
     }
 
-    val touchRows = remember(keyboardState.panel, keyboardState.layout, keyboardState.secondaryPage) {
+    val touchRows = remember(keyboardState.panel, keyboardState.layout, keyboardState.secondaryPage, keyboardState.symbolsPage) {
         val rows = if (keyboardState.panel == KeyboardPanel.SYMBOLS) {
-            KeyboardLayouts.symbolsRows + listOf(KeyboardLayouts.symbolsBottomRow)
+            KeyboardLayouts.symbolsRows(keyboardState.symbolsPage) + listOf(KeyboardLayouts.symbolsBottomRow(keyboardState.symbolsPage))
         } else {
             val letterRows = if (keyboardState.secondaryPage && keyboardState.layout.secondaryRows != null) {
                 keyboardState.layout.secondaryRows!!
@@ -301,12 +316,17 @@ fun OrbKeyboardScreen(
             Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = if (dark) 0.35f else 0.18f)))
         }
         Column(Modifier.fillMaxWidth()) {
-            if (state.arcExpanded) {
+            AnimatedVisibility(
+                visible = state.arcExpanded,
+                enter = fadeIn(tween(150)) + expandVertically(tween(170), expandFrom = Alignment.Bottom),
+                exit = fadeOut(tween(110)) + shrinkVertically(tween(150), shrinkTowards = Alignment.Bottom),
+            ) {
                 FanStage(
                     controller = controller,
                     state = state,
                     palette = palette,
-                    heightDp = 128f,
+                    heightDp = 116f,
+                    voiceOnRight = settings.keyboardVoiceSide == OrbKeyboardVoiceSide.RIGHT,
                 )
             }
             VoiceBar(
@@ -315,6 +335,9 @@ fun OrbKeyboardScreen(
                 voiceOnRight = settings.keyboardVoiceSide == OrbKeyboardVoiceSide.RIGHT,
                 voiceMode = settings.keyboardVoiceMode,
                 palette = palette,
+                showTypingTools = showTypingTools,
+                clipboardOpen = clipboardOpen,
+                onClipboardToggle = { clipboardOpen = !clipboardOpen },
             )
             if (state.card !is ImeCard.None) {
                 CompactCardBanner(card = state.card, controller = controller, palette = palette)
@@ -337,6 +360,8 @@ fun OrbKeyboardScreen(
                         keyboard = keyboardState,
                         settings = settings,
                         palette = palette,
+                        clipboardOpen = clipboardOpen,
+                        onClipboardOpenChange = { clipboardOpen = it },
                     )
                     TouchKeys(
                         rows = touchRows,
@@ -381,19 +406,17 @@ private fun FanStage(
     state: ImeUiState,
     palette: KeyboardPalette,
     heightDp: Float,
+    voiceOnRight: Boolean,
 ) {
     val strings = LocalOrbStrings.current
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth().height(heightDp.dp),
     ) {
         val widthDp = maxWidth.value
-        val orbCenterX = widthDp / 2f
-        val orbCenterY = heightDp
         val scrimInteraction = remember { MutableInteractionSource() }
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .background(Color.Black.copy(alpha = 0.18f))
                 .clickable(
                     interactionSource = scrimInteraction,
                     indication = null,
@@ -405,13 +428,12 @@ private fun FanStage(
         )
         if (state.pinned.isNotEmpty()) {
             val itemCount = state.pinned.size + 1
-            val positions = remember(itemCount, widthDp, heightDp) {
-                SatelliteLayout.compute(
+            val positions = remember(itemCount, widthDp, heightDp, voiceOnRight) {
+                SatelliteLayout.computeSideFan(
                     count = itemCount,
-                    orbCenterX = orbCenterX,
-                    orbCenterY = orbCenterY,
                     widthDp = widthDp,
                     heightDp = heightDp,
+                    anchorOnRight = voiceOnRight,
                     diameterDp = SatelliteLayout.DIAMETER_DP,
                 )
             }
@@ -485,6 +507,9 @@ private fun VoiceBar(
     voiceOnRight: Boolean,
     voiceMode: KeyboardVoiceMode,
     palette: KeyboardPalette,
+    showTypingTools: Boolean,
+    clipboardOpen: Boolean,
+    onClipboardToggle: () -> Unit,
 ) {
     val strings = LocalOrbStrings.current
     val phase = state.phase
@@ -501,27 +526,34 @@ private fun VoiceBar(
                 enabled = recording || loading || finishing || state.active != null,
                 palette = palette,
             )
-            val active = state.active
-            if (active != null) {
+        }
+    }
+    val active = state.active
+    val languageChip: @Composable () -> Unit = {
+        if (active != null) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .clickable(
+                        enabled = canOpenArc,
+                        role = Role.Button,
+                        onClick = { controller.onChipTap() },
+                    )
+                    .semantics { contentDescription = strings.f("Language: %s", active.name) },
+                contentAlignment = Alignment.Center,
+            ) {
                 Box(
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = (-1).dp, y = 1.dp)
-                        .size(24.dp)
+                        .size(34.dp)
                         .clip(CircleShape)
                         .background(palette.key)
-                        .border(1.dp, palette.border, CircleShape)
-                        .clickable(
-                            enabled = canOpenArc,
-                            role = Role.Button,
-                            onClick = { controller.onChipTap() },
-                        )
-                        .semantics { contentDescription = strings.f("Language: %s", active.name) },
+                        .border(1.dp, palette.border, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = active.short,
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 9.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 10.sp),
                         color = palette.keyText,
                         maxLines = 1,
                     )
@@ -529,30 +561,78 @@ private fun VoiceBar(
             }
         }
     }
-    val textBlock: @Composable RowScope.() -> Unit = {
-        Column(Modifier.weight(1f)) {
-            val (headline, sub) = when {
-                recording -> strings["Listening…"] to (if (state.transcript.isBlank()) strings["Speak now · tap or release to finish"] else state.transcript)
-                finishing -> strings["Finishing…"] to strings["Composing your words"]
-                loading -> strings["Getting the engine ready…"] to strings["On-device model loading"]
-                phase is DictationPhase.Error -> strings["Dictation problem"] to strings["Tap the bubble to try again"]
-                state.active == null -> strings["Touch typing ready"] to strings["Add a voice model to dictate"]
-                else -> strings.f("Hold to speak · %s", if (strings.locale == io.github.codingparsa.orb.i18n.AppLocale.ENGLISH) state.active.name else state.active.nativeName) to strings["Tap for hands-free · release to stop"]
+    val typingTools: @Composable () -> Unit = {
+        if (showTypingTools) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconAction(OrbIcons.ArrowBack, strings["Move cursor left"], palette) { controller.onMoveCursor(-1) }
+                IconAction(OrbIcons.ArrowForward, strings["Move cursor right"], palette) { controller.onMoveCursor(1) }
+                IconAction(
+                    OrbIcons.Clipboard,
+                    strings["Clipboard actions"],
+                    palette,
+                    tint = if (clipboardOpen) palette.accent else palette.hint,
+                ) { onClipboardToggle() }
             }
-            Text(
-                text = headline,
-                style = MaterialTheme.typography.labelMedium,
-                color = palette.keyText,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = sub,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (recording) palette.accent else palette.hint,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        }
+    }
+    val textBlock: @Composable RowScope.() -> Unit = {
+        val idleHint = phase is DictationPhase.Idle && active != null
+        var idleHintVisible by remember { mutableStateOf(true) }
+        LaunchedEffect(active?.code, voiceOnRight) {
+            if (active != null) {
+                idleHintVisible = true
+                delay(3200)
+                idleHintVisible = false
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            if (idleHint) {
+                AnimatedVisibility(
+                    visible = idleHintVisible,
+                    enter = fadeIn(tween(250)),
+                    exit = fadeOut(tween(280)),
+                ) {
+                    Column {
+                        Text(
+                            text = strings.f("Hold to speak · %s", if (strings.locale == io.github.codingparsa.orb.i18n.AppLocale.ENGLISH) active.name else active.nativeName),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = palette.keyText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = strings["Tap for hands-free · release to stop"],
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.hint,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            } else {
+                val (headline, sub) = when {
+                    recording -> strings["Listening…"] to (if (state.transcript.isBlank()) strings["Speak now · tap or release to finish"] else state.transcript)
+                    finishing -> strings["Finishing…"] to strings["Composing your words"]
+                    loading -> strings["Getting the engine ready…"] to strings["On-device model loading"]
+                    phase is DictationPhase.Error -> strings["Dictation problem"] to strings["Tap the bubble to try again"]
+                    state.active == null -> strings["Touch typing ready"] to strings["Add a voice model to dictate"]
+                    else -> strings.f("Hold to speak · %s", if (strings.locale == io.github.codingparsa.orb.i18n.AppLocale.ENGLISH) state.active.name else state.active.nativeName) to strings["Tap for hands-free · release to stop"]
+                }
+                Text(
+                    text = headline,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = palette.keyText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = sub,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (recording) palette.accent else palette.hint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
     val quickVoiceBubbles: @Composable RowScope.() -> Unit = {
@@ -595,15 +675,21 @@ private fun VoiceBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (voiceOnRight) {
+            typingTools()
             textBlock()
             quickVoiceBubbles()
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(2.dp))
+            languageChip()
+            Spacer(Modifier.width(2.dp))
             bubble()
         } else {
             bubble()
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(2.dp))
+            languageChip()
+            Spacer(Modifier.width(2.dp))
             quickVoiceBubbles()
             textBlock()
+            typingTools()
         }
     }
 }
@@ -776,19 +862,20 @@ private fun SuggestionStrip(
     keyboard: KeyboardUiState,
     settings: AppSettings,
     palette: KeyboardPalette,
+    clipboardOpen: Boolean,
+    onClipboardOpenChange: (Boolean) -> Unit,
 ) {
     val strings = LocalOrbStrings.current
-    var clipboardOpen by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth().height(34.dp).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (clipboardOpen) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                ClipAction(strings["Copy"], palette) { controller.onClipboardAction(ClipboardAction.COPY); clipboardOpen = false }
-                ClipAction(strings["Cut"], palette) { controller.onClipboardAction(ClipboardAction.CUT); clipboardOpen = false }
-                ClipAction(strings["Paste"], palette) { controller.onClipboardAction(ClipboardAction.PASTE); clipboardOpen = false }
-                ClipAction(strings["Select all"], palette) { controller.onClipboardAction(ClipboardAction.SELECT_ALL); clipboardOpen = false }
+                ClipAction(strings["Copy"], palette) { controller.onClipboardAction(ClipboardAction.COPY); onClipboardOpenChange(false) }
+                ClipAction(strings["Cut"], palette) { controller.onClipboardAction(ClipboardAction.CUT); onClipboardOpenChange(false) }
+                ClipAction(strings["Paste"], palette) { controller.onClipboardAction(ClipboardAction.PASTE); onClipboardOpenChange(false) }
+                ClipAction(strings["Select all"], palette) { controller.onClipboardAction(ClipboardAction.SELECT_ALL); onClipboardOpenChange(false) }
             }
         } else if (keyboard.spellHint != null) {
             val hint = keyboard.spellHint
@@ -874,9 +961,6 @@ private fun SuggestionStrip(
                 Spacer(Modifier.weight(1f))
             }
         }
-        IconAction(OrbIcons.ArrowBack, strings["Move cursor left"], palette) { controller.onMoveCursor(-1) }
-        IconAction(OrbIcons.ArrowForward, strings["Move cursor right"], palette) { controller.onMoveCursor(1) }
-        IconAction(OrbIcons.Clipboard, strings["Clipboard actions"], palette) { clipboardOpen = !clipboardOpen }
     }
 }
 
@@ -899,6 +983,7 @@ private fun IconAction(
     icon: ImageVector,
     description: String,
     palette: KeyboardPalette,
+    tint: Color = palette.hint,
     onClick: () -> Unit,
 ) {
     Box(
@@ -909,7 +994,7 @@ private fun IconAction(
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = palette.hint, modifier = Modifier.size(17.dp))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(17.dp))
     }
 }
 
@@ -1266,6 +1351,7 @@ private fun keyContentDescription(key: KeySpec, layout: KeyboardLayout, strings:
     KeyAction.Shift -> if (layout.hasCase) strings["Shift"] else strings["More characters"]
     KeyAction.Backspace -> strings["Backspace"]
     KeyAction.Symbols -> strings["Numbers and symbols"]
+    KeyAction.SymbolsPage -> strings["More symbols"]
     KeyAction.Letters -> strings["Letters"]
     KeyAction.Space -> strings["Space"]
     KeyAction.Enter -> strings["Enter"]
@@ -1304,7 +1390,7 @@ private fun KeyFace(
         KeyAction.Shift -> Icon(OrbIcons.Shift, contentDescription = null, tint = color, modifier = Modifier.size(19.dp))
         KeyAction.Backspace -> Icon(OrbIcons.Backspace, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
         KeyAction.Enter -> Icon(OrbIcons.Enter, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
-        KeyAction.Symbols, KeyAction.Letters -> Text(
+        KeyAction.Symbols, KeyAction.SymbolsPage, KeyAction.Letters -> Text(
             text = key.label,
             color = color,
             fontSize = 13.sp,
@@ -1507,7 +1593,7 @@ private fun EmojiPanel(
                                 controller.keyboard.onKey(key)
                             }
                             KeyAction.Enter, KeyAction.Emoji -> searchMode = false
-                            KeyAction.Symbols, KeyAction.Shift -> Unit
+                            KeyAction.Symbols, KeyAction.SymbolsPage, KeyAction.Shift -> Unit
                         }
                     },
                     onPopupChar = { ch ->

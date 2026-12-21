@@ -40,6 +40,7 @@ sealed interface KeyAction {
     data object Backspace : KeyAction
     data object Shift : KeyAction
     data object Symbols : KeyAction
+    data object SymbolsPage : KeyAction
     data object Letters : KeyAction
     data object Space : KeyAction
     data object Enter : KeyAction

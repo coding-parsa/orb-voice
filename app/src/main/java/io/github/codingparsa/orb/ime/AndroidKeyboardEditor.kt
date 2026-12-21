@@ -8,6 +8,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import io.github.codingparsa.orb.keyboard.ClipboardAction
 import io.github.codingparsa.orb.keyboard.EnterAction
+import io.github.codingparsa.orb.keyboard.EnterKeyPolicy
 import io.github.codingparsa.orb.keyboard.KeyboardEditor
 
 /** [KeyboardEditor] backed by the focused field's [InputConnection]; every call is guarded. */
@@ -58,7 +59,7 @@ class AndroidKeyboardEditor(
     }
 
     override fun performEnter(action: EnterAction): Boolean {
-        if (action == EnterAction.NEWLINE) {
+        if (action == EnterAction.NEWLINE || action == EnterAction.NONE) {
             return commitText("\n")
         }
         val imeAction = when (action) {
@@ -74,7 +75,9 @@ class AndroidKeyboardEditor(
         } catch (_: Throwable) {
             false
         }
-        return if (ok) true else sendKey(KeyEvent.KEYCODE_ENTER)
+        // Never let a failed/unsupported editor action fall back to a raw ENTER key event that
+        // some apps interpret as "done" and close the keyboard.
+        return if (ok) true else commitText("\n")
     }
 
     override fun moveCursor(delta: Int): Boolean {
@@ -140,15 +143,7 @@ class AndroidKeyboardEditor(
         val type = info.inputType
         val multiline = (type and InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT &&
             (type and InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0
-        val action = info.imeOptions and EditorInfo.IME_MASK_ACTION
-        return when (action) {
-            EditorInfo.IME_ACTION_SEND -> EnterAction.SEND
-            EditorInfo.IME_ACTION_SEARCH -> EnterAction.SEARCH
-            EditorInfo.IME_ACTION_GO -> EnterAction.GO
-            EditorInfo.IME_ACTION_DONE -> EnterAction.DONE
-            EditorInfo.IME_ACTION_NEXT -> EnterAction.NEXT
-            else -> if (multiline) EnterAction.NEWLINE else EnterAction.NONE
-        }
+        return EnterKeyPolicy.resolve(multiline, info.imeOptions and EditorInfo.IME_MASK_ACTION)
     }
 
     private fun sendKey(keyCode: Int): Boolean = try {

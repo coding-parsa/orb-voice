@@ -1,4 +1,4 @@
-# Orb v0.2.4 — real-device test checklist
+# Orb v0.2.5 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
@@ -317,6 +317,15 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
+## v0.2.5 chrome/symbols checks (agent pass completed 2026-12-22, Redmi Note 10 Pro, Android 13)
+
+- [x] Language chip is a mic-sized circle beside the mic (left by default, right in Left-hand mode); fan opens on the thumb side, no dark scrim, mirrored in Left-hand mode.
+- [x] Idle helper text appears briefly and fades out completely; status/transcript/no-model text remain.
+- [x] Cursor/clipboard tools live in the voice bar opposite the mic; clipboard menu opens full-width in the suggestion strip.
+- [x] Enter in practice field inserts newline and keyboard stays open; Telegram EditorInfo (`0x24001` multiline + `DONE`) now resolves to newline by policy/tests.
+- [x] Symbols `?123` page 1 and `#+=` page 2 render and toggle; digits, all standard ASCII punctuation, common extras and Persian punctuation covered by unit test.
+- [ ] Owner spot-check: fan feel with 5 pinned languages + left-hand mode, and an actual Telegram message newline.
+
 ## v0.2.4 typing-fluency checks (agent pass completed 2026-12-22, Redmi Note 10 Pro, Android 13)
 
 - [x] No automatic word replacement: `teh ` stays `teh ` (Settings no longer has an Autocorrect toggle) and shows `Maybe: the`.
@@ -366,7 +375,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.2.4: e170c489…) |
+| APK SHA-256 verified | yes / no (v0.2.5: 062ecf34…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 
