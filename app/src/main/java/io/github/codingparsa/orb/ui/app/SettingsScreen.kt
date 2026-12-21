@@ -1,8 +1,15 @@
 package io.github.codingparsa.orb.ui.app
 
 import android.content.Context
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -37,9 +45,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,9 +62,15 @@ import io.github.codingparsa.orb.R
 import io.github.codingparsa.orb.data.AppSettings
 import io.github.codingparsa.orb.data.DownloadMessages
 import io.github.codingparsa.orb.data.InstallState
+import io.github.codingparsa.orb.data.KeyboardBackgroundMode
+import io.github.codingparsa.orb.data.OrbKeyboardAccent
+import io.github.codingparsa.orb.data.OrbKeyboardFont
+import io.github.codingparsa.orb.data.OrbKeyboardHeight
+import io.github.codingparsa.orb.data.OrbKeyboardTheme
 import io.github.codingparsa.orb.data.OrbThemeMode
 import io.github.codingparsa.orb.data.SettingsRules
 import io.github.codingparsa.orb.ui.CompactButtonPadding
+import io.github.codingparsa.orb.ui.KeyboardColors
 import io.github.codingparsa.orb.ui.LanguageBadge
 import io.github.codingparsa.orb.ui.OrbCard
 import io.github.codingparsa.orb.ui.OrbCardHeader
@@ -74,6 +92,19 @@ fun SettingsScreen(
     val vadState by graph.models.vadState.collectAsState()
     var confirmRemoveAll by rememberSaveable { mutableStateOf(false) }
     var showLicenses by rememberSaveable { mutableStateOf(false) }
+    var languagePicker by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (_: Throwable) {
+                // Some pickers grant a non-persistable read permission; the keyboard still uses it
+                // while the grant lasts and falls back to the theme if it is revoked.
+            }
+            graph.settings.setKeyboardBackground(KeyboardBackgroundMode.IMAGE, uri = uri.toString())
+        }
+    }
 
     val installedList = catalog.packs.filter { it.id in installed }
     val activeCode = settings.activeLanguage?.takeIf { it in settings.pinnedLanguages }
@@ -263,6 +294,22 @@ fun SettingsScreen(
             )
         }
 
+        // Keyboard appearance & behavior (everything the keyboard itself does not show)
+        KeyboardAppearanceCard(
+            graph = graph,
+            settings = settings,
+            onPickPhoto = {
+                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+        )
+        KeyboardTypingCard(
+            graph = graph,
+            settings = settings,
+            installedLanguageLabels = installedList.flatMap { it.languages }.distinctBy { it.code }
+                .map { it.code to "${it.name} (${it.short})" },
+            onPickLanguage = { languagePicker = true },
+        )
+
         // Storage and models
         OrbCard {
             OrbCardHeader(
@@ -391,6 +438,46 @@ fun SettingsScreen(
         LicensesDialog(onDismiss = { showLicenses = false })
     }
 
+    if (languagePicker) {
+        val options = listOf<Pair<String?, String>>(null to "Follow voice language") +
+            installedList.flatMap { it.languages }.distinctBy { it.code }
+                .map { it.code to "${it.name} (${it.short})" }
+        AlertDialog(
+            onDismissRequest = { languagePicker = false },
+            containerColor = colors.surface,
+            title = { Text("Typing language", style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                    options.forEach { (code, label) ->
+                        val selected = settings.keyboardLanguage == code
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    graph.settings.setKeyboardLanguage(code)
+                                    languagePicker = false
+                                }
+                                .padding(vertical = 10.dp, horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            if (selected) {
+                                Icon(OrbIcons.Check, contentDescription = "Selected", tint = colors.primary, modifier = Modifier.size(18.dp))
+                            } else {
+                                Spacer(Modifier.size(18.dp))
+                            }
+                            Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { languagePicker = false }) { Text("Close") }
+            },
+        )
+    }
+
     if (confirmRemoveAll) {
         AlertDialog(
             onDismissRequest = { confirmRemoveAll = false },
@@ -415,6 +502,256 @@ fun SettingsScreen(
                 TextButton(onClick = { confirmRemoveAll = false }) { Text("Cancel") }
             },
         )
+    }
+}
+
+@Composable
+private fun KeyboardAppearanceCard(
+    graph: AppGraph,
+    settings: AppSettings,
+    onPickPhoto: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    OrbCard {
+        OrbCardHeader(
+            title = "Keyboard appearance",
+            subtitle = "All keyboard customization lives here so the keyboard stays minimal.",
+            icon = OrbIcons.Keyboard,
+        )
+        Spacer(Modifier.height(10.dp))
+
+        Text("Theme", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        Spacer(Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OrbKeyboardTheme.entries.forEach { theme ->
+                val selected = settings.keyboardTheme == theme
+                Surface(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable(role = Role.RadioButton) { graph.settings.setKeyboardTheme(theme) },
+                    shape = RoundedCornerShape(50),
+                    color = if (selected) colors.primary else colors.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, if (selected) colors.primary else colors.outlineVariant),
+                ) {
+                    Text(
+                        text = theme.label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (selected) colors.onPrimary else colors.onSurface,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        Text("Accent color", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        Spacer(Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OrbKeyboardAccent.entries.forEach { accent ->
+                val selected = settings.keyboardAccent == accent
+                val color = KeyboardColors.accent(accent)
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(color)
+                        .border(
+                            width = if (selected) 3.dp else 1.dp,
+                            color = if (selected) colors.onSurface else colors.outlineVariant,
+                            shape = CircleShape,
+                        )
+                        .clickable(role = Role.RadioButton) { graph.settings.setKeyboardAccent(accent) }
+                        .semantics { contentDescription = "${accent.label} accent${if (selected) ", selected" else ""}" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (selected) {
+                        Icon(OrbIcons.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        Text("Background", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        Spacer(Modifier.height(6.dp))
+        OrbSegmentedChoice(
+            options = KeyboardBackgroundMode.entries.map { it.key to it.label },
+            selectedKey = settings.keyboardBackgroundMode.key,
+            onSelect = { key -> graph.settings.setKeyboardBackground(KeyboardBackgroundMode.fromKey(key)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        when (settings.keyboardBackgroundMode) {
+            KeyboardBackgroundMode.GRADIENT -> {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    KeyboardColors.gradientPresets.forEach { preset ->
+                        val selected = settings.keyboardBackgroundPreset == preset.id
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                modifier = Modifier
+                                    .size(width = 64.dp, height = 34.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(Brush.linearGradient(KeyboardColors.gradientPreset(preset.id)))
+                                    .border(
+                                        width = if (selected) 2.dp else 1.dp,
+                                        color = if (selected) colors.primary else colors.outlineVariant,
+                                        shape = RoundedCornerShape(10.dp),
+                                    )
+                                    .clickable(role = Role.RadioButton) {
+                                        graph.settings.setKeyboardBackground(KeyboardBackgroundMode.GRADIENT, preset = preset.id)
+                                    }
+                                    .semantics { contentDescription = "${preset.label} gradient${if (selected) ", selected" else ""}" },
+                            )
+                            Spacer(Modifier.height(3.dp))
+                            Text(preset.label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+            KeyboardBackgroundMode.IMAGE -> {
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = if (settings.keyboardBackgroundUri == null) "No photo selected" else "Custom photo selected",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    OutlinedButton(
+                        onClick = onPickPhoto,
+                        shape = RoundedCornerShape(50),
+                        contentPadding = CompactButtonPadding,
+                    ) {
+                        Icon(OrbIcons.Palette, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            if (settings.keyboardBackgroundUri == null) "Choose photo" else "Change photo",
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+            }
+            KeyboardBackgroundMode.THEME -> Unit
+        }
+
+        Spacer(Modifier.height(12.dp))
+        Text("Key font", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        Spacer(Modifier.height(6.dp))
+        OrbSegmentedChoice(
+            options = OrbKeyboardFont.entries.map { it.key to it.label },
+            selectedKey = settings.keyboardFont.key,
+            onSelect = { key -> graph.settings.setKeyboardFont(OrbKeyboardFont.fromKey(key)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Spacer(Modifier.height(12.dp))
+        Text("Keyboard height", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        Spacer(Modifier.height(6.dp))
+        OrbSegmentedChoice(
+            options = OrbKeyboardHeight.entries.map { it.key to it.label },
+            selectedKey = settings.keyboardHeight.key,
+            onSelect = { key -> graph.settings.setKeyboardHeight(OrbKeyboardHeight.fromKey(key)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Spacer(Modifier.height(10.dp))
+        ToggleRow(
+            icon = OrbIcons.Vibration,
+            title = "Key click sound",
+            subtitle = "Play the system key click while typing (silent mode is respected).",
+            checked = settings.keyClickSound,
+            onCheckedChange = { graph.settings.setKeyClickSound(it) },
+        )
+        Spacer(Modifier.height(4.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = { graph.settings.resetKeyboardAppearance() }) {
+                Text("Reset keyboard appearance", style = MaterialTheme.typography.labelMedium, color = colors.error)
+            }
+        }
+    }
+}
+
+@Composable
+private fun KeyboardTypingCard(
+    graph: AppGraph,
+    settings: AppSettings,
+    installedLanguageLabels: List<Pair<String, String>>,
+    onPickLanguage: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val currentLanguage = settings.keyboardLanguage
+    val languageLabel = if (currentLanguage == null) {
+        "Follow voice language"
+    } else {
+        installedLanguageLabels.firstOrNull { it.first == currentLanguage }?.second ?: currentLanguage
+    }
+    OrbCard {
+        OrbCardHeader(
+            title = "Keyboard typing",
+            subtitle = "Suggestions, autocorrect, swipe and layout language.",
+            icon = OrbIcons.Search,
+        )
+        Spacer(Modifier.height(6.dp))
+        ToggleRow(
+            icon = OrbIcons.Search,
+            title = "Word suggestions",
+            subtitle = "Show up to three suggestions above the keys.",
+            checked = settings.suggestionsEnabled,
+            onCheckedChange = { graph.settings.setSuggestions(it) },
+        )
+        ToggleRow(
+            icon = OrbIcons.Check,
+            title = "Autocorrect",
+            subtitle = "Fix common typos when you press space or enter.",
+            checked = settings.autocorrectEnabled,
+            onCheckedChange = { graph.settings.setAutocorrect(it) },
+        )
+        ToggleRow(
+            icon = OrbIcons.ArrowForward,
+            title = "Swipe typing",
+            subtitle = "Slide across letter keys to type a word.",
+            checked = settings.swipeEnabled,
+            onCheckedChange = { graph.settings.setSwipe(it) },
+        )
+        ToggleRow(
+            icon = OrbIcons.Keyboard,
+            title = "Double-space period",
+            subtitle = "Tap space twice to insert a period and a space.",
+            checked = settings.doubleSpacePeriod,
+            onCheckedChange = { graph.settings.setDoubleSpacePeriod(it) },
+        )
+        Spacer(Modifier.height(6.dp))
+        androidx.compose.material3.HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.55f))
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Typing language", style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
+                Text(languageLabel, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Text(
+                    "The globe key cycles installed/pinned languages; this choice overrides the voice language.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+            OutlinedButton(
+                onClick = onPickLanguage,
+                shape = RoundedCornerShape(50),
+                contentPadding = CompactButtonPadding,
+            ) {
+                Text("Change", style = MaterialTheme.typography.labelMedium)
+            }
+        }
     }
 }
 

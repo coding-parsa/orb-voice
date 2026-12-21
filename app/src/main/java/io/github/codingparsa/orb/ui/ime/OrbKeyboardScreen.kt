@@ -1,20 +1,23 @@
 package io.github.codingparsa.orb.ui.ime
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
+import android.content.Context
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,258 +26,470 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.key
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
+import androidx.compose.foundation.Image
+import io.github.codingparsa.orb.data.AppSettings
+import io.github.codingparsa.orb.data.KeyboardBackgroundMode
+import io.github.codingparsa.orb.data.OrbKeyboardAccent
+import io.github.codingparsa.orb.data.OrbKeyboardFont
+import io.github.codingparsa.orb.data.OrbKeyboardHeight
+import io.github.codingparsa.orb.data.OrbKeyboardTheme
 import io.github.codingparsa.orb.ime.CardAction
 import io.github.codingparsa.orb.ime.DictationPhase
 import io.github.codingparsa.orb.ime.ImeCard
 import io.github.codingparsa.orb.ime.ImeController
 import io.github.codingparsa.orb.ime.ImeUiState
+import io.github.codingparsa.orb.keyboard.ClipboardAction
+import io.github.codingparsa.orb.keyboard.Emoji
+import io.github.codingparsa.orb.keyboard.EmojiCategory
+import io.github.codingparsa.orb.keyboard.KeyAction
+import io.github.codingparsa.orb.keyboard.KeySpec
+import io.github.codingparsa.orb.keyboard.KeyboardController
+import io.github.codingparsa.orb.keyboard.KeyboardLayout
+import io.github.codingparsa.orb.keyboard.KeyboardLayouts
+import io.github.codingparsa.orb.keyboard.KeyboardPanel
+import io.github.codingparsa.orb.keyboard.KeyboardUiState
+import io.github.codingparsa.orb.keyboard.ShiftMode
+import io.github.codingparsa.orb.keyboard.SwipePoint
 import io.github.codingparsa.orb.ime.SatelliteLayout
 import io.github.codingparsa.orb.ime.SatellitePosition
+import io.github.codingparsa.orb.ui.KeyboardColors
 import io.github.codingparsa.orb.ui.OrbIcons
-import io.github.codingparsa.orb.ui.OrbMicButton
 import io.github.codingparsa.orb.ui.theme.LocalOrbDark
 import io.github.codingparsa.orb.ui.theme.OrbCoral
+import io.github.codingparsa.orb.ui.theme.OrbFontFamily
 import io.github.codingparsa.orb.ui.theme.OrbMagenta
+import io.github.codingparsa.orb.ui.theme.OrbPeach
+import io.github.codingparsa.orb.ui.theme.OrbViolet
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.hypot
 
-private val OrbDiameter = 84.dp
-private val OrbTouchDiameter = OrbDiameter + 36.dp
-private val SatelliteDiameter = SatelliteLayout.DIAMETER_DP.dp
-private const val StageHeightDp = 236f
-private const val OrbBottomGapDp = 4f
+@Immutable
+private data class KeyboardPalette(
+    val sheetTop: Color,
+    val sheetBottom: Color,
+    val key: Color,
+    val keyText: Color,
+    val special: Color,
+    val specialText: Color,
+    val hint: Color,
+    val border: Color,
+    val accent: Color,
+    val onAccent: Color,
+)
+
+private fun buildPalette(settings: AppSettings, dark: Boolean): KeyboardPalette {
+    val accent = KeyboardColors.accent(settings.keyboardAccent)
+    val onAccent = if (accent.luminance() > 0.55f) Color(0xFF141018) else Color.White
+    val base = when (settings.keyboardTheme) {
+        OrbKeyboardTheme.ORB -> if (dark) {
+            KeyboardPalette(
+                sheetTop = Color(0xFF171122), sheetBottom = Color(0xFF120E1B),
+                key = Color(0xFF2C233D), keyText = Color(0xFFF4EEF7),
+                special = Color(0xFF241C33), specialText = Color(0xFFE9E1F2),
+                hint = Color(0xFFCCBFDA), border = Color(0xFF3B314E),
+                accent = accent, onAccent = onAccent,
+            )
+        } else {
+            KeyboardPalette(
+                sheetTop = Color(0xFFFFF7F2), sheetBottom = Color(0xFFFFFCFA),
+                key = Color(0xFFFFFFFF), keyText = Color(0xFF231A24),
+                special = Color(0xFFF0E3DC), specialText = Color(0xFF4A3E48),
+                hint = Color(0xFF6C5D6B), border = Color(0xFFE7D7D0),
+                accent = accent, onAccent = onAccent,
+            )
+        }
+        OrbKeyboardTheme.INK -> KeyboardPalette(
+            sheetTop = Color(0xFF100C18), sheetBottom = Color(0xFF0A0710),
+            key = Color(0xFF241C33), keyText = Color(0xFFF8F4FF),
+            special = Color(0xFF171120), specialText = Color(0xFFE2D9F0),
+            hint = Color(0xFFBBAFD0), border = Color(0xFF362B4B),
+            accent = accent, onAccent = onAccent,
+        )
+        OrbKeyboardTheme.PORCELAIN -> KeyboardPalette(
+            sheetTop = Color(0xFFFFFAF7), sheetBottom = Color(0xFFFFF3EC),
+            key = Color(0xFFFFFFFF), keyText = Color(0xFF2A1F27),
+            special = Color(0xFFF3E4DB), specialText = Color(0xFF4B3C44),
+            hint = Color(0xFF7A6874), border = Color(0xFFE8D8CE),
+            accent = accent, onAccent = onAccent,
+        )
+        OrbKeyboardTheme.MIDNIGHT -> KeyboardPalette(
+            sheetTop = Color(0xFF12203D), sheetBottom = Color(0xFF0B1529),
+            key = Color(0xFF1D3158), keyText = Color(0xFFF2F7FF),
+            special = Color(0xFF152545), specialText = Color(0xFFDCE8FF),
+            hint = Color(0xFFA9BFE5), border = Color(0xFF2B4474),
+            accent = accent, onAccent = onAccent,
+        )
+        OrbKeyboardTheme.SAND -> KeyboardPalette(
+            sheetTop = Color(0xFFF8EFE2), sheetBottom = Color(0xFFF0E0CC),
+            key = Color(0xFFFFFCF6), keyText = Color(0xFF3D2D1F),
+            special = Color(0xFFE7D3BB), specialText = Color(0xFF523E2C),
+            hint = Color(0xFF806955), border = Color(0xFFDCC4A8),
+            accent = accent, onAccent = onAccent,
+        )
+        OrbKeyboardTheme.HIGH_CONTRAST -> KeyboardPalette(
+            sheetTop = Color(0xFF000000), sheetBottom = Color(0xFF000000),
+            key = Color(0xFF141414), keyText = Color(0xFFFFFFFF),
+            special = Color(0xFF2A2A2A), specialText = Color(0xFFFFFFFF),
+            hint = Color(0xFFFFFFFF), border = Color(0xFF8A8A8A),
+            accent = Color(0xFFFFD400), onAccent = Color(0xFF000000),
+        )
+    }
+    return base.copy(accent = accent, onAccent = onAccent)
+}
+
+private fun keyFont(font: OrbKeyboardFont): FontFamily = when (font) {
+    OrbKeyboardFont.ROUNDED -> OrbFontFamily
+    OrbKeyboardFont.SYSTEM -> FontFamily.Default
+    OrbKeyboardFont.MONO -> FontFamily.Monospace
+}
+
+private fun rowHeightFor(height: OrbKeyboardHeight): Float = when (height) {
+    OrbKeyboardHeight.COMPACT -> 40f
+    OrbKeyboardHeight.STANDARD -> 46f
+    OrbKeyboardHeight.TALL -> 54f
+}
+
+private suspend fun loadBackgroundImage(context: Context, uriString: String): ImageBitmap? = withContext(Dispatchers.IO) {
+    try {
+        val uri = Uri.parse(uriString)
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        val maxSide = maxOf(bounds.outWidth, bounds.outHeight)
+        while (maxSide / sample > 1600) sample *= 2
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }?.asImageBitmap()
+    } catch (_: Throwable) {
+        null
+    }
+}
 
 /**
- * The entire Orb keyboard surface: an arc stage with the round microphone orb, its optional
- * fan of pinned language circles plus settings circle, the language chip, live transcript pill,
- * and inline guidance/error cards. Stateless: every action is forwarded to [controller].
+ * The complete Orb keyboard: compact voice bubble bar, suggestions/candidates, full touch keys,
+ * emoji picker, inline compact cards and app-configured themes/backgrounds/fonts/heights.
  */
 @Composable
-fun OrbKeyboardScreen(controller: ImeController, state: ImeUiState) {
-    val colors = MaterialTheme.colorScheme
+fun OrbKeyboardScreen(
+    controller: ImeController,
+    emojiCatalog: io.github.codingparsa.orb.keyboard.EmojiCatalog,
+    state: ImeUiState,
+    keyboardState: KeyboardUiState,
+    settings: AppSettings,
+) {
     val dark = LocalOrbDark.current
+    val palette = remember(settings.keyboardTheme, settings.keyboardAccent, dark) { buildPalette(settings, dark) }
+    val context = LocalContext.current
+    val rowHeightDp = rowHeightFor(settings.keyboardHeight)
+    val font = keyFont(settings.keyboardFont)
+
+    var background by remember(settings.keyboardBackgroundUri) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(settings.keyboardBackgroundMode, settings.keyboardBackgroundUri) {
+        background = if (settings.keyboardBackgroundMode == KeyboardBackgroundMode.IMAGE && !settings.keyboardBackgroundUri.isNullOrBlank()) {
+            loadBackgroundImage(context, settings.keyboardBackgroundUri!!)
+        } else null
+    }
+
+    val themeBrush = Brush.verticalGradient(listOf(palette.sheetTop, palette.sheetBottom))
+    val backgroundBrush = when {
+        settings.keyboardBackgroundMode == KeyboardBackgroundMode.IMAGE && background != null -> null
+        settings.keyboardBackgroundMode == KeyboardBackgroundMode.GRADIENT ->
+            Brush.linearGradient(KeyboardColors.gradientPreset(settings.keyboardBackgroundPreset))
+        else -> themeBrush
+    }
+
+    Box(Modifier.fillMaxWidth().then(if (backgroundBrush != null) Modifier.background(backgroundBrush) else Modifier)) {
+        if (background != null && settings.keyboardBackgroundMode == KeyboardBackgroundMode.IMAGE) {
+            Image(
+                bitmap = background!!,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+            Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = if (dark) 0.35f else 0.18f)))
+        }
+        Column(Modifier.fillMaxWidth()) {
+            if (state.arcExpanded) {
+                FanStage(
+                    controller = controller,
+                    state = state,
+                    palette = palette,
+                    heightDp = 128f,
+                )
+            }
+            VoiceBar(
+                controller = controller,
+                state = state,
+                palette = palette,
+            )
+            if (state.card !is ImeCard.None) {
+                CompactCardBanner(card = state.card, controller = controller, palette = palette)
+            }
+            when (keyboardState.panel) {
+                KeyboardPanel.EMOJI -> {
+                    EmojiPanel(
+                        controller = controller,
+                        emojiCatalog = emojiCatalog,
+                        keyboard = keyboardState,
+                        settings = settings,
+                        palette = palette,
+                        font = font,
+                        rowHeightDp = rowHeightDp,
+                    )
+                }
+                KeyboardPanel.SYMBOLS, KeyboardPanel.KEYS -> {
+                    SuggestionStrip(
+                        controller = controller,
+                        keyboard = keyboardState,
+                        settings = settings,
+                        palette = palette,
+                    )
+                    val rows: List<List<KeySpec>> = if (keyboardState.panel == KeyboardPanel.SYMBOLS) {
+                        KeyboardLayouts.symbolsRows + listOf(KeyboardLayouts.symbolsBottomRow)
+                    } else {
+                        val letterRows = if (keyboardState.secondaryPage && keyboardState.layout.secondaryRows != null) {
+                            keyboardState.layout.secondaryRows!!
+                        } else {
+                            keyboardState.layout.primaryRows
+                        }
+                        letterRows + listOf(keyboardState.layout.bottomRow)
+                    }
+                    TouchKeys(
+                        rows = rows,
+                        layout = keyboardState.layout,
+                        uppercase = keyboardState.uppercase,
+                        shift = keyboardState.shift,
+                        secondaryPage = keyboardState.secondaryPage,
+                        spaceLabel = if (keyboardState.panel == KeyboardPanel.SYMBOLS) "space" else keyboardState.layout.name,
+                        palette = palette,
+                        font = font,
+                        rowHeightDp = rowHeightDp,
+                        translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME,
+                        swipeEnabled = settings.swipeEnabled && keyboardState.panel == KeyboardPanel.KEYS && keyboardState.layout.composition == io.github.codingparsa.orb.keyboard.CompositionMode.NONE,
+                        onKey = { controller.onTypingFeedback(); controller.onKey(it) },
+                        onPopupChar = { controller.onTypingFeedback(); controller.onCharInput(it) },
+                        onSwipe = { points, centers ->
+                            val decoded = controller.decodeSwipe(points, centers)
+                            val word = decoded.firstOrNull()
+                            if (word != null) {
+                                controller.onTypingFeedback()
+                                controller.onSwipeDecoded(word)
+                            }
+                        },
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+        }
+        if (state.banner != null) {
+            Surface(
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp),
+                shape = RoundedCornerShape(50),
+                color = palette.accent,
+            ) {
+                Text(
+                    text = state.banner ?: "",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    color = palette.onAccent,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+    }
+}
+
+// ---- Voice bar ----
+
+@Composable
+private fun FanStage(
+    controller: ImeController,
+    state: ImeUiState,
+    palette: KeyboardPalette,
+    heightDp: Float,
+) {
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth().height(heightDp.dp),
+    ) {
+        val widthDp = maxWidth.value
+        val orbCenterX = widthDp / 2f
+        val orbCenterY = heightDp
+        val scrimInteraction = remember { MutableInteractionSource() }
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(Color.Black.copy(alpha = 0.18f))
+                .clickable(
+                    interactionSource = scrimInteraction,
+                    indication = null,
+                    role = Role.Button,
+                    onClickLabel = "Close language fan",
+                    onClick = { controller.collapseArc() },
+                )
+                .semantics { contentDescription = "Close language fan" },
+        )
+        if (state.pinned.isNotEmpty()) {
+            val itemCount = state.pinned.size + 1
+            val positions = remember(itemCount, widthDp, heightDp) {
+                SatelliteLayout.compute(
+                    count = itemCount,
+                    orbCenterX = orbCenterX,
+                    orbCenterY = orbCenterY,
+                    widthDp = widthDp,
+                    heightDp = heightDp,
+                    diameterDp = SatelliteLayout.DIAMETER_DP,
+                )
+            }
+            for (index in 0 until itemCount) {
+                val pos = positions.getOrNull(index) ?: continue
+                val isSettings = index == state.pinned.size
+                val lang = state.pinned.getOrNull(index)
+                val selected = lang != null && state.active?.code == lang.code
+                val desc = if (isSettings) "Orb settings" else "${lang?.name.orEmpty()} language${if (selected) ", selected" else ""}"
+                FanSatellite(
+                    position = pos,
+                    container = if (isSettings) Color(0xFF161120) else if (selected) palette.primaryContainerColor() else palette.key,
+                    border = if (selected) palette.accent else palette.border,
+                    borderWidth = if (selected) 2.dp else 1.dp,
+                    contentDescription = desc,
+                    palette = palette,
+                    onClick = {
+                        if (isSettings) controller.onSettingsTap()
+                        else if (lang != null) controller.onLanguageSelected(lang.code)
+                    },
+                ) {
+                    if (isSettings) {
+                        Icon(OrbIcons.Settings, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                    } else if (lang != null) {
+                        Text(
+                            text = lang.short,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = if (selected) palette.onAccent else palette.keyText,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun KeyboardPalette.primaryContainerColor(): Color = accent.copy(alpha = 0.28f)
+
+@Composable
+private fun FanSatellite(
+    position: SatellitePosition,
+    container: Color,
+    border: Color,
+    borderWidth: Dp,
+    contentDescription: String,
+    palette: KeyboardPalette,
+    onClick: () -> Unit,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val diameter = SatelliteLayout.DIAMETER_DP.dp
+    val radius = SatelliteLayout.DIAMETER_DP / 2f
+    Box(
+        modifier = Modifier
+            .offset(x = (position.xDp - radius).dp, y = (position.yDp - radius).dp)
+            .size(diameter)
+            .clip(CircleShape)
+            .background(container)
+            .border(borderWidth, border, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center,
+        content = content,
+    )
+}
+
+@Composable
+private fun VoiceBar(
+    controller: ImeController,
+    state: ImeUiState,
+    palette: KeyboardPalette,
+) {
     val phase = state.phase
     val recording = phase is DictationPhase.Recording
     val loading = phase is DictationPhase.Loading
     val finishing = phase is DictationPhase.Finishing
-    val canOpenArc = state.pinned.isNotEmpty() &&
-        (phase is DictationPhase.Idle || phase is DictationPhase.Error)
-    val orbEnabled = recording || loading || finishing || state.active != null
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    listOf(colors.surfaceContainerLow, colors.surface, colors.surface),
-                ),
-            )
-            .padding(bottom = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    val canOpenArc = state.pinned.isNotEmpty() && (phase is DictationPhase.Idle || phase is DictationPhase.Error)
+    Row(
+        modifier = Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(StageHeightDp.dp),
-        ) {
-            val widthDp = maxWidth.value
-            val heightDp = maxHeight.value
-            val orbCenterX = widthDp / 2f
-            val orbCenterY = heightDp - OrbBottomGapDp - OrbTouchDiameter.value / 2f
-
-            // Warm radial glow under the orb.
-            Canvas(Modifier.fillMaxSize()) {
-                val c = Offset(orbCenterX.dp.toPx(), orbCenterY.dp.toPx())
-                val radius = size.minDimension * 0.66f
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            OrbMagenta.copy(alpha = if (dark) 0.22f else 0.15f),
-                            OrbCoral.copy(alpha = if (dark) 0.08f else 0.06f),
-                            Color.Transparent,
-                        ),
-                        center = c,
-                        radius = radius,
-                    ),
-                    radius = radius,
-                    center = c,
-                )
-            }
-
-            // Tapping empty space around the orb collapses the language fan.
-            if (state.arcExpanded) {
-                val scrimInteraction = remember { MutableInteractionSource() }
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .zIndex(0.2f)
-                        .clickable(
-                            interactionSource = scrimInteraction,
-                            indication = null,
-                            role = Role.Button,
-                            onClickLabel = "Close language fan",
-                            onClick = { controller.collapseArc() },
-                        )
-                        .semantics { contentDescription = "Close language fan" },
-                )
-            }
-
-            // Live transcript pill while dictating.
-            if (recording || finishing) {
-                val blank = state.transcript.isBlank()
-                val pillText = when {
-                    blank && finishing -> "Finishing…"
-                    blank -> "Listening…"
-                    else -> state.transcript
-                }
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 8.dp, start = 20.dp, end = 20.dp)
-                        .zIndex(0.6f),
-                    shape = RoundedCornerShape(22.dp),
-                    color = colors.surfaceContainerHigh,
-                    border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.8f)),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Box(
-                            Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(if (finishing) colors.onSurfaceVariant else OrbMagenta),
-                        )
-                        Text(
-                            text = pillText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (blank) colors.onSurfaceVariant else colors.onSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-
-            // Fan of pinned language circles plus the settings circle.
-            if (state.pinned.isNotEmpty()) {
-                val itemCount = state.pinned.size + 1
-                val positions = remember(itemCount, widthDp, heightDp) {
-                    SatelliteLayout.compute(
-                        count = itemCount,
-                        orbCenterX = orbCenterX,
-                        orbCenterY = orbCenterY,
-                        widthDp = widthDp,
-                        heightDp = heightDp,
-                        diameterDp = SatelliteDiameter.value,
-                    )
-                }
-                for (index in 0 until itemCount) {
-                    val pos = positions.getOrNull(index) ?: continue
-                    val isSettings = index == state.pinned.size
-                    val lang = state.pinned.getOrNull(index)
-                    key(index) {
-                        val selected = lang != null && state.active?.code == lang.code
-                        SatelliteCircle(
-                            position = pos,
-                            fromX = orbCenterX,
-                            fromY = orbCenterY,
-                            expanded = state.arcExpanded,
-                            container = when {
-                                isSettings -> colors.onSurface
-                                selected -> colors.primaryContainer
-                                else -> colors.surfaceContainerHigh
-                            },
-                            borderColor = when {
-                                isSettings -> colors.onSurface
-                                selected -> colors.primary
-                                else -> colors.outlineVariant
-                            },
-                            borderWidth = if (selected) 2.dp else 1.dp,
-                            contentDescription = if (isSettings) {
-                                "Orb settings"
-                            } else {
-                                "${lang?.name.orEmpty()} language${if (selected) ", selected" else ""}"
-                            },
-                            onClick = {
-                                if (isSettings) controller.onSettingsTap()
-                                else if (lang != null) controller.onLanguageSelected(lang.code)
-                            },
-                        ) {
-                            if (isSettings) {
-                                Icon(
-                                    imageVector = OrbIcons.Settings,
-                                    contentDescription = null,
-                                    tint = colors.surface,
-                                    modifier = Modifier.size(22.dp),
-                                )
-                            } else if (lang != null) {
-                                Text(
-                                    text = lang.short,
-                                    style = MaterialTheme.typography.labelMedium.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = 0.2.sp,
-                                    ),
-                                    color = if (selected) colors.onPrimaryContainer else colors.onSurface,
-                                    maxLines = 1,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Language chip at the orb's top-right corner.
+        Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
+            VoiceBubble(
+                controller = controller,
+                phase = phase,
+                level = state.level,
+                enabled = recording || loading || finishing || state.active != null,
+                palette = palette,
+            )
             val active = state.active
             if (active != null) {
-                val chipX = orbCenterX + 22f
-                val chipY = orbCenterY - 56f
                 Box(
                     modifier = Modifier
-                        .offset(x = chipX.dp, y = chipY.dp)
-                        .size(38.dp)
-                        .zIndex(0.9f)
+                        .align(Alignment.TopEnd)
+                        .offset(x = (-1).dp, y = 1.dp)
+                        .size(24.dp)
                         .clip(CircleShape)
-                        .background(if (state.arcExpanded) colors.primary else colors.surfaceContainerHigh)
-                        .border(
-                            width = 1.dp,
-                            color = if (state.arcExpanded) colors.primary else colors.outlineVariant,
-                            shape = CircleShape,
-                        )
+                        .background(palette.key)
+                        .border(1.dp, palette.border, CircleShape)
                         .clickable(
                             enabled = canOpenArc,
                             role = Role.Button,
-                            onClickLabel = if (state.arcExpanded) "Close languages" else "Choose language",
                             onClick = { controller.onChipTap() },
                         )
                         .semantics { contentDescription = "Language: ${active.name}" },
@@ -282,247 +497,940 @@ fun OrbKeyboardScreen(controller: ImeController, state: ImeUiState) {
                 ) {
                     Text(
                         text = active.short,
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = if (state.arcExpanded) colors.onPrimary else colors.onSurface,
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 9.sp),
+                        color = palette.keyText,
                         maxLines = 1,
                     )
                 }
             }
+        }
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            val (headline, sub) = when {
+                recording -> "Listening…" to (if (state.transcript.isBlank()) "Speak now · tap or release to finish" else state.transcript)
+                finishing -> "Finishing…" to "Composing your words"
+                loading -> "Getting the engine ready…" to "On-device model loading"
+                phase is DictationPhase.Error -> "Dictation problem" to "Tap the bubble to try again"
+                state.active == null -> "Touch typing ready" to "Add a voice model to dictate"
+                else -> "Hold to speak · ${state.active.name}" to "Tap for hands-free · release to stop"
+            }
+            Text(
+                text = headline,
+                style = MaterialTheme.typography.labelMedium,
+                color = palette.keyText,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = sub,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (recording) palette.accent else palette.hint,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (state.banner != null) {
+            Text(
+                text = state.banner,
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.accent,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
+    }
+}
 
-            // The orb itself.
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = OrbBottomGapDp.dp)
-                    .zIndex(0.5f),
-            ) {
-                OrbMicButton(
-                    phase = phase,
-                    level = state.level,
-                    enabled = orbEnabled,
-                    onClick = {
-                        if (state.arcExpanded) controller.collapseArc() else controller.onOrbTap()
-                    },
-                    diameter = OrbDiameter,
-                    modifier = Modifier.semantics {
-                        contentDescription = if (recording) "Stop dictation" else "Start dictation"
-                    },
+@Composable
+private fun VoiceBubble(
+    controller: ImeController,
+    phase: DictationPhase,
+    level: Float,
+    enabled: Boolean,
+    palette: KeyboardPalette,
+) {
+    val recording = phase is DictationPhase.Recording
+    val loading = phase is DictationPhase.Loading || phase is DictationPhase.Finishing
+    var pressed by remember { mutableStateOf(false) }
+    val scale = if (pressed) 0.92f else 1f
+    Box(
+        modifier = Modifier
+            .size(50.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .pointerInput(enabled) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val before = controller.state.value
+                    val wasRecording = before.phase is DictationPhase.Recording
+                    pressed = true
+                    var collapsedFan = false
+                    if (before.arcExpanded) {
+                        controller.collapseArc()
+                        collapsedFan = true
+                    } else if (!wasRecording && (before.phase is DictationPhase.Idle || before.phase is DictationPhase.Error) && enabled) {
+                        controller.onOrbTap()
+                    }
+                    val start = SystemClock.elapsedRealtime()
+                    var released = false
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) {
+                            released = true
+                            break
+                        }
+                    }
+                    pressed = false
+                    if (released && !collapsedFan) controller.onBubbleRelease(wasRecording, SystemClock.elapsedRealtime() - start)
+                }
+            }
+            .semantics { contentDescription = if (recording) "Stop dictation" else "Start dictation" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(50.dp)) {
+            val c = center
+            val baseR = size.minDimension * 0.36f
+            val pulse = if (recording) 1f + 0.05f * level.coerceIn(0f, 1f) else 1f
+            val radius = baseR * pulse
+            if (enabled && (recording || loading)) {
+                val haloR = baseR * (if (recording) 1.55f + 0.35f * level.coerceIn(0f, 1f) else 1.35f)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(palette.accent.copy(alpha = 0.38f), Color.Transparent),
+                        center = c,
+                        radius = haloR,
+                    ),
+                    radius = haloR,
+                    center = c,
+                )
+            }
+            drawCircle(
+                color = Color.Black.copy(alpha = 0.25f),
+                radius = radius,
+                center = Offset(c.x, c.y + radius * 0.12f),
+            )
+            if (enabled) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(OrbPeach, OrbCoral, OrbMagenta, OrbViolet),
+                        center = Offset(c.x - radius * 0.35f, c.y - radius * 0.4f),
+                        radius = radius * 1.9f,
+                    ),
+                    radius = radius,
+                    center = c,
+                )
+            } else {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0xFF6B6474), Color(0xFF3E3848)),
+                        center = c,
+                        radius = radius * 1.7f,
+                    ),
+                    radius = radius,
+                    center = c,
+                )
+            }
+            if (loading) {
+                val ringR = radius + 4.dp.toPx()
+                drawArc(
+                    color = Color.White.copy(alpha = 0.9f),
+                    startAngle = 0f,
+                    sweepAngle = 110f,
+                    useCenter = false,
+                    topLeft = Offset(c.x - ringR, c.y - ringR),
+                    size = androidx.compose.ui.geometry.Size(ringR * 2f, ringR * 2f),
+                    style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round),
                 )
             }
         }
-
-        val hint = when {
-            recording -> "Listening… Tap to finish"
-            loading -> "Getting the engine ready…"
-            finishing -> "Finishing…"
-            phase is DictationPhase.Error -> "Tap the orb to try again"
-            state.active == null -> "Add a voice model to start"
-            else -> "Tap to speak · ${state.active.name}"
-        }
-        Text(
-            text = hint,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (recording) colors.primary else colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(top = 2.dp, bottom = 6.dp),
-        )
-
-        val banner = state.banner
-        if (banner != null) {
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = colors.secondaryContainer,
-                modifier = Modifier.padding(bottom = 6.dp),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Icon(
-                        imageVector = OrbIcons.Check,
-                        contentDescription = null,
-                        tint = colors.onSecondaryContainer,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = banner,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.onSecondaryContainer,
-                    )
-                }
-            }
-        }
-
-        val card = state.card
-        if (card !is ImeCard.None) {
-            KeyboardCard(card = card, onAction = { controller.onCardAction() })
-        }
-    }
-}
-
-@Composable
-private fun SatelliteCircle(
-    position: SatellitePosition,
-    fromX: Float,
-    fromY: Float,
-    expanded: Boolean,
-    container: Color,
-    borderColor: Color,
-    borderWidth: Dp,
-    contentDescription: String,
-    onClick: () -> Unit,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    val progress = remember { Animatable(if (expanded) 1f else 0f) }
-    LaunchedEffect(expanded) {
-        val target = if (expanded) 1f else 0f
-        progress.animateTo(
-            targetValue = target,
-            animationSpec = spring(
-                dampingRatio = 0.72f,
-                stiffness = Spring.StiffnessMediumLow,
-            ),
-        )
-        // Springs may stop inside their visibility threshold; snap to the exact end value
-        // so a collapsed satellite leaves composition and the accessibility tree.
-        if (progress.value != target) progress.snapTo(target)
-    }
-    val p = progress.value
-    if (p <= 0.001f) return
-    val radius = SatelliteDiameter.value / 2f
-    val toX = position.xDp - radius
-    val toY = position.yDp - radius
-    val startX = fromX - radius
-    val startY = fromY - radius
-    val x = startX + (toX - startX) * p
-    val y = startY + (toY - startY) * p
-    Box(
-        modifier = Modifier
-            .offset(x = x.dp, y = y.dp)
-            .size(SatelliteDiameter)
-            .zIndex(1f)
-            .graphicsLayer {
-                alpha = p.coerceIn(0f, 1f)
-                scaleX = 0.5f + 0.5f * p
-                scaleY = 0.5f + 0.5f * p
-            }
-            .clip(CircleShape)
-            .background(container)
-            .border(borderWidth, borderColor, CircleShape)
-            .clickable(
-                enabled = expanded && p > 0.7f,
-                role = Role.Button,
-                onClick = onClick,
+        if (recording) {
+            Box(Modifier.size(13.dp).clip(RoundedCornerShape(4.dp)).background(Color.White))
+        } else {
+            Icon(
+                imageVector = OrbIcons.Mic,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = if (enabled) 0.96f else 0.7f),
+                modifier = Modifier.size(22.dp),
             )
-            .semantics { this.contentDescription = contentDescription },
-        contentAlignment = Alignment.Center,
-        content = content,
-    )
+        }
+    }
 }
 
-private data class CardCopy(
-    val title: String,
-    val message: String,
-    val actionLabel: String,
-    val icon: ImageVector,
-)
+// ---- Compact card / suggestions ----
 
 @Composable
-private fun KeyboardCard(card: ImeCard, onAction: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val copy = when (card) {
-        ImeCard.NoModel -> CardCopy(
-            title = "No voice model yet",
-            message = "Download an official TinyASR pack in Orb to start dictating on this device.",
-            actionLabel = "Open Models",
-            icon = OrbIcons.Download,
-        )
-        ImeCard.MicrophonePermission -> CardCopy(
-            title = "Microphone permission needed",
-            message = "Orb needs the microphone to hear you. Audio stays on this device and is never saved.",
-            actionLabel = "Grant microphone",
-            icon = OrbIcons.Mic,
-        )
-        is ImeCard.Error -> {
-            val heading = when (card.action) {
-                CardAction.RETRY -> "Dictation problem"
-                CardAction.OPEN_MODELS -> "Voice model unavailable"
-                CardAction.GRANT_MIC -> "Microphone permission needed"
-            }
-            val label = when (card.action) {
-                CardAction.RETRY -> "Retry"
-                CardAction.OPEN_MODELS -> "Open Models"
-                CardAction.GRANT_MIC -> "Grant microphone"
-            }
-            CardCopy(heading, card.message, label, OrbIcons.Warning)
+private fun CompactCardBanner(
+    card: ImeCard,
+    controller: ImeController,
+    palette: KeyboardPalette,
+) {
+    val (message, actionLabel) = when (card) {
+        ImeCard.NoModel -> "No voice model yet · touch typing still works" to "Open Models"
+        ImeCard.MicrophonePermission -> "Microphone permission needed for voice" to "Grant mic"
+        is ImeCard.Error -> card.message to when (card.action) {
+            CardAction.RETRY -> "Retry"
+            CardAction.OPEN_MODELS -> "Open Models"
+            CardAction.GRANT_MIC -> "Grant mic"
         }
         ImeCard.None -> return
     }
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 2.dp),
-        shape = RoundedCornerShape(20.dp),
-        color = colors.surfaceContainerHigh,
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.8f)),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 1.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = palette.special,
+        border = androidx.compose.foundation.BorderStroke(1.dp, palette.border),
     ) {
-        Column(Modifier.padding(12.dp)) {
+        Row(
+            modifier = Modifier.padding(start = 10.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(OrbIcons.Warning, contentDescription = null, tint = palette.accent, modifier = Modifier.size(14.dp))
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.keyText,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = { controller.onCardAction() }) {
+                Text(actionLabel, color = palette.accent, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SuggestionStrip(
+    controller: ImeController,
+    keyboard: KeyboardUiState,
+    settings: AppSettings,
+    palette: KeyboardPalette,
+) {
+    var clipboardOpen by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.fillMaxWidth().height(34.dp).padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (clipboardOpen) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                ClipAction("Copy", palette) { controller.onClipboardAction(ClipboardAction.COPY); clipboardOpen = false }
+                ClipAction("Cut", palette) { controller.onClipboardAction(ClipboardAction.CUT); clipboardOpen = false }
+                ClipAction("Paste", palette) { controller.onClipboardAction(ClipboardAction.PASTE); clipboardOpen = false }
+                ClipAction("Select all", palette) { controller.onClipboardAction(ClipboardAction.SELECT_ALL); clipboardOpen = false }
+            }
+        } else if (keyboard.candidates.isNotEmpty()) {
             Row(
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(colors.errorContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = copy.icon,
-                        contentDescription = null,
-                        tint = colors.onErrorContainer,
-                        modifier = Modifier.size(18.dp),
-                    )
+                keyboard.candidates.forEachIndexed { index, candidate ->
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(role = Role.Button) {
+                                controller.onTypingFeedback()
+                                controller.onCandidateSelected(index)
+                            }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = candidate,
+                            color = palette.keyText,
+                            fontSize = 16.sp,
+                            fontFamily = keyFont(settings.keyboardFont),
+                            maxLines = 1,
+                        )
+                    }
                 }
-                Column(Modifier.weight(1f)) {
-                    Text(copy.title, style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
-                    Spacer(Modifier.height(2.dp))
+            }
+        } else if (settings.suggestionsEnabled && keyboard.suggestions.isNotEmpty() && !keyboard.passwordField) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                keyboard.suggestions.forEach { suggestion ->
                     Text(
-                        text = copy.message,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 3,
+                        text = suggestion,
+                        color = palette.keyText,
+                        fontSize = 15.sp,
+                        fontFamily = keyFont(settings.keyboardFont),
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(role = Role.Button) {
+                                controller.onTypingFeedback()
+                                controller.onSuggestionSelected(suggestion)
+                            }
+                            .padding(vertical = 6.dp, horizontal = 4.dp),
                     )
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                Button(
-                    onClick = onAction,
-                    shape = RoundedCornerShape(50),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.primary,
-                        contentColor = colors.onPrimary,
-                    ),
+        } else {
+            if (keyboard.composing.isNotEmpty()) {
+                Text(
+                    text = keyboard.composing,
+                    color = palette.hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f).padding(start = 6.dp),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
+        }
+        IconAction(OrbIcons.ArrowBack, "Move cursor left", palette) { controller.onMoveCursor(-1) }
+        IconAction(OrbIcons.ArrowForward, "Move cursor right", palette) { controller.onMoveCursor(1) }
+        IconAction(OrbIcons.Clipboard, "Clipboard actions", palette) { clipboardOpen = !clipboardOpen }
+    }
+}
+
+@Composable
+private fun ClipAction(label: String, palette: KeyboardPalette, onClick: () -> Unit) {
+    Text(
+        text = label,
+        color = palette.accent,
+        style = MaterialTheme.typography.labelSmall,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 7.dp, vertical = 5.dp),
+    )
+}
+
+@Composable
+private fun IconAction(
+    icon: ImageVector,
+    description: String,
+    palette: KeyboardPalette,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(30.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = palette.hint, modifier = Modifier.size(17.dp))
+    }
+}
+
+// ---- Touch key grid with swipe, long-press popups, backspace repeat ----
+
+private data class KeyRect(
+    val index: Int,
+    val key: KeySpec,
+    val x: Float,
+    val y: Float,
+    val w: Float,
+    val h: Float,
+)
+
+private data class KeyPopupState(val chars: List<String>)
+
+private fun computeKeyRects(rows: List<List<KeySpec>>, widthDp: Float, rowHeightDp: Float): Pair<List<KeyRect>, Float> {
+    val gap = 4f
+    val hPad = 4f
+    val rects = ArrayList<KeyRect>()
+    var y = 0f
+    for (row in rows) {
+        if (row.isEmpty()) continue
+        val totalWeight = row.sumOf { it.weight.toDouble() }.toFloat().coerceAtLeast(0.01f)
+        val contentWidth = (widthDp - 2f * hPad - gap * (row.size - 1)).coerceAtLeast(1f)
+        var x = hPad
+        for (key in row) {
+            val w = contentWidth * key.weight / totalWeight
+            val h = rowHeightDp - gap
+            rects.add(KeyRect(rects.size, key, x, y, w, h))
+            x += w + gap
+        }
+        y += rowHeightDp
+    }
+    return rects to y
+}
+
+@Composable
+private fun TouchKeys(
+    rows: List<List<KeySpec>>,
+    layout: KeyboardLayout,
+    uppercase: Boolean,
+    shift: ShiftMode,
+    secondaryPage: Boolean,
+    spaceLabel: String,
+    palette: KeyboardPalette,
+    font: FontFamily,
+    rowHeightDp: Float,
+    translucentKeys: Boolean = false,
+    swipeEnabled: Boolean,
+    onKey: (KeySpec) -> Unit,
+    onPopupChar: (String) -> Unit,
+    onSwipe: (List<SwipePoint>, Map<Char, SwipePoint>) -> Unit,
+) {
+    val flowOnKey by rememberUpdatedState(onKey)
+    val flowOnPopup by rememberUpdatedState(onPopupChar)
+    val flowOnSwipe by rememberUpdatedState(onSwipe)
+    val scope = rememberCoroutineScope()
+    var pressedIndex by remember { mutableStateOf<Int?>(null) }
+    var swipePath by remember { mutableStateOf<List<Offset>>(emptyList()) }
+    var popup by remember { mutableStateOf<KeyPopupState?>(null) }
+    var holdJob by remember { mutableStateOf<Job?>(null) }
+
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val widthDp = maxWidth.value
+        val (rects, totalHeightDp) = remember(rows, widthDp, rowHeightDp) {
+            computeKeyRects(rows, widthDp, rowHeightDp)
+        }
+        val maxKeysInRow = remember(rows) { rows.maxOfOrNull { it.size } ?: 10 }
+        val charFontSize = when {
+            maxKeysInRow >= 13 -> 14.sp
+            maxKeysInRow >= 11 -> 16.sp
+            else -> 20.sp
+        }
+        val heightDp = totalHeightDp.coerceAtLeast(rowHeightDp)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(heightDp.dp)
+                .pointerInput(rects, swipeEnabled) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val densityValue = density
+                        fun hit(position: Offset): KeyRect? {
+                            val x = position.x / densityValue
+                            val y = position.y / densityValue
+                            return rects.firstOrNull { x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h }
+                        }
+                        val start = if (popup != null) null else hit(down.position)
+                        if (start == null) {
+                            // Still consume the gesture so sliding in from a gap does not trigger a key.
+                            while (true) {
+                                val ev = awaitPointerEvent()
+                                val change = ev.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!change.pressed) break
+                            }
+                            return@awaitEachGesture
+                        }
+                        pressedIndex = start.index
+                        popup = null
+                        var swiping = false
+                        var longPressFired = false
+                        var repeating = false
+                        val path = ArrayList<Offset>()
+                        path.add(down.position)
+                        val slopPx = 12.dp.toPx()
+                        val key = start.key
+                        val canSwipe = swipeEnabled && key.isCharacter && layout.composition == io.github.codingparsa.orb.keyboard.CompositionMode.NONE
+                        holdJob?.cancel()
+                        holdJob = scope.launch {
+                            delay(420)
+                            if (pressedIndex == start.index && !swiping) {
+                                if (key.popups.isNotEmpty()) {
+                                    longPressFired = true
+                                    popup = KeyPopupState(key.popups)
+                                } else if (key.action == KeyAction.Backspace) {
+                                    repeating = true
+                                    while (isActive) {
+                                        delay(65)
+                                        if (pressedIndex != start.index) break
+                                        flowOnKey(key)
+                                    }
+                                }
+                            }
+                        }
+                        var released = false
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) {
+                                released = true
+                                break
+                            }
+                            if (!swiping && canSwipe && hypot(
+                                    (change.position.x - down.position.x).toDouble(),
+                                    (change.position.y - down.position.y).toDouble(),
+                                ) > slopPx) {
+                                swiping = true
+                                longPressFired = false
+                                holdJob?.cancel()
+                                change.consume()
+                            }
+                            if (swiping) {
+                                path.add(change.position)
+                                swipePath = path.toList()
+                                change.consume()
+                            }
+                        }
+                        holdJob?.cancel()
+                        holdJob = null
+                        pressedIndex = null
+                        if (swiping) {
+                            val w = size.width.toFloat().coerceAtLeast(1f)
+                            val h = size.height.toFloat().coerceAtLeast(1f)
+                            val points = path.map { SwipePoint((it.x / w).coerceIn(0f, 1f), (it.y / h).coerceIn(0f, 1f)) }
+                            val centers = HashMap<Char, SwipePoint>()
+                            for (rect in rects) {
+                                val action = rect.key.action as? KeyAction.Char ?: continue
+                                if (action.text.isEmpty()) continue
+                                val ch = action.text.lowercase().first()
+                                centers[ch] = SwipePoint(
+                                    ((rect.x + rect.w / 2f) / widthDp).coerceIn(0f, 1f),
+                                    ((rect.y + rect.h / 2f) / totalHeightDp).coerceIn(0f, 1f),
+                                )
+                            }
+                            swipePath = emptyList()
+                            flowOnSwipe(points, centers)
+                        } else {
+                            swipePath = emptyList()
+                            if (released && !longPressFired && !repeating) flowOnKey(key)
+                        }
+                    }
+                },
+        ) {
+            for (rect in rects) {
+                val key = rect.key
+                val isPressed = pressedIndex == rect.index
+                val isModifier = key.modifier || !key.isCharacter
+                val isActiveModifier = when (key.action) {
+                    KeyAction.Shift -> (layout.hasCase && (shift == ShiftMode.SHIFTED || shift == ShiftMode.CAPS_LOCK)) ||
+                        (layout.hasSecondaryPage && secondaryPage)
+                    else -> false
+                }
+                val bg = when {
+                    isPressed -> palette.accent.copy(alpha = 0.80f)
+                    isActiveModifier -> palette.accent
+                    isModifier -> palette.special.copy(alpha = if (translucentKeys) 0.80f else 1f)
+                    else -> palette.key.copy(alpha = if (translucentKeys) 0.76f else 0.96f)
+                }
+                val contentColor = when {
+                    isPressed || isActiveModifier -> palette.onAccent
+                    isModifier -> palette.specialText
+                    else -> palette.keyText
+                }
+                Box(
+                    modifier = Modifier
+                        .offset(x = rect.x.dp, y = rect.y.dp)
+                        .size(width = rect.w.dp, height = rect.h.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(bg)
+                        .border(1.dp, palette.border.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                        .semantics {
+                            val desc = keyContentDescription(key, layout, spaceLabel)
+                            if (desc != null) contentDescription = desc
+                        },
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = copy.actionLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
+                    KeyFace(
+                        key = key,
+                        layout = layout,
+                        uppercase = uppercase,
+                        spaceLabel = spaceLabel,
+                        palette = palette,
+                        color = contentColor,
+                        font = font,
+                        fontSize = charFontSize,
                     )
+                }
+            }
+            if (swipePath.isNotEmpty()) {
+                Canvas(Modifier.matchParentSize()) {
+                    val path = Path()
+                    val first = swipePath.first()
+                    path.moveTo(first.x, first.y)
+                    for (i in 1 until swipePath.size) path.lineTo(swipePath[i].x, swipePath[i].y)
+                    drawPath(path, color = palette.accent.copy(alpha = 0.8f), style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
+                }
+            }
+            val pressedRect = pressedIndex?.let { rects.getOrNull(it) }
+            if (pressedRect != null && swipePath.isEmpty() && popup == null && pressedRect.key.isCharacter) {
+                val action = pressedRect.key.action as? KeyAction.Char
+                if (action != null) {
+                    val label = if (uppercase && layout.hasCase) applyKeyboardCase(action.text, layout) else action.text
+                    Surface(
+                        modifier = Modifier
+                            .offset(x = (pressedRect.x + pressedRect.w / 2f - 16f).coerceIn(0f, (widthDp - 32f).coerceAtLeast(0f)).dp, y = (pressedRect.y - 30f).coerceAtLeast(0f).dp)
+                            .size(32.dp, 30.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        color = palette.key,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(label, color = palette.keyText, fontSize = 18.sp, fontFamily = font, maxLines = 1)
+                        }
+                    }
+                }
+            }
+            val popupState = popup
+            if (popupState != null) {
+                val scrimInteraction = remember { MutableInteractionSource() }
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(Color.Black.copy(alpha = 0.18f))
+                        .clickable(interactionSource = scrimInteraction, indication = null) { popup = null }
+                        .semantics { contentDescription = "Close alternate characters" },
+                )
+                Surface(
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 4.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    color = palette.special,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.border),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(4.dp).horizontalScroll(rememberScrollState()),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        popupState.chars.forEach { ch ->
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable(role = Role.Button) {
+                                        popup = null
+                                        flowOnPopup(ch)
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = if (uppercase) ch.uppercase() else ch,
+                                    color = palette.keyText,
+                                    fontSize = 19.sp,
+                                    fontFamily = font,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+private fun keyContentDescription(key: KeySpec, layout: KeyboardLayout, spaceLabel: String): String? = when (key.action) {
+    KeyAction.Shift -> if (layout.hasCase) "Shift" else "More characters"
+    KeyAction.Backspace -> "Backspace"
+    KeyAction.Symbols -> "Numbers and symbols"
+    KeyAction.Letters -> "Letters"
+    KeyAction.Space -> "Space"
+    KeyAction.Enter -> "Enter"
+    KeyAction.Emoji -> "Emoji"
+    KeyAction.LanguageSwitch -> "Switch language"
+    is KeyAction.Char -> null
+}
+
+@Composable
+private fun KeyFace(
+    key: KeySpec,
+    layout: KeyboardLayout,
+    uppercase: Boolean,
+    spaceLabel: String,
+    palette: KeyboardPalette,
+    color: Color,
+    font: FontFamily,
+    fontSize: androidx.compose.ui.unit.TextUnit,
+) {
+    when (val action = key.action) {
+        is KeyAction.Char -> {
+            val text = if (uppercase && layout.hasCase) {
+                applyKeyboardCase(action.text, layout)
+            } else {
+                action.text
+            }
+            Text(
+                text = text,
+                color = color,
+                fontSize = if (action.text.length > 1) (fontSize.value * 0.75f).sp else fontSize,
+                fontFamily = font,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+            )
+        }
+        KeyAction.Shift -> Icon(OrbIcons.Shift, contentDescription = null, tint = color, modifier = Modifier.size(19.dp))
+        KeyAction.Backspace -> Icon(OrbIcons.Backspace, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+        KeyAction.Enter -> Icon(OrbIcons.Enter, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+        KeyAction.Symbols, KeyAction.Letters -> Text(
+            text = key.label,
+            color = color,
+            fontSize = 13.sp,
+            fontFamily = font,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
+        KeyAction.Space -> Text(
+            text = spaceLabel,
+            color = color.copy(alpha = 0.85f),
+            fontSize = 11.sp,
+            fontFamily = font,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+        KeyAction.Emoji -> Text("☺", color = color, fontSize = 19.sp, fontFamily = font)
+        KeyAction.LanguageSwitch -> Text("🌐", color = color, fontSize = 16.sp, fontFamily = font)
+    }
+}
+
+private fun applyKeyboardCase(text: String, layout: KeyboardLayout): String {
+    // Persian/Arabic/Indic layouts have no case; only Latin/Cyrillic/Greek/etc. reach here.
+    return text.uppercase()
+}
+
+// ---- Emoji panel ----
+
+@Composable
+private fun EmojiPanel(
+    controller: ImeController,
+    emojiCatalog: io.github.codingparsa.orb.keyboard.EmojiCatalog,
+    keyboard: KeyboardUiState,
+    settings: AppSettings,
+    palette: KeyboardPalette,
+    font: FontFamily,
+    rowHeightDp: Float,
+) {
+    val categories = remember(emojiCatalog) {
+        listOf(EmojiCategory(KeyboardController.CATEGORY_RECENT, "Recent", "اخیر")) + emojiCatalog.categories
+    }
+    var searchMode by remember { mutableStateOf(false) }
+    var tonePopup by remember { mutableStateOf<Pair<Emoji, List<String>>?>(null) }
+    val gridHeight = (rowHeightDp * 3.8f).coerceIn(150f, 230f)
+
+    Column(Modifier.fillMaxWidth()) {
+        if (!searchMode) {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(38.dp).padding(horizontal = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    for (cat in categories) {
+                        val selected = keyboard.emojiQuery.isBlank() && keyboard.emojiCategory == cat.id
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 3.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(if (selected) palette.accent else Color.Transparent)
+                                .clickable(role = Role.Tab) { controller.onEmojiCategorySelected(cat.id) }
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = cat.name,
+                                color = if (selected) palette.onAccent else palette.keyText,
+                                fontSize = 12.sp,
+                                fontFamily = font,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+                IconAction(OrbIcons.Search, "Search emoji", palette) { searchMode = true }
+            }
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 42.dp),
+                modifier = Modifier.fillMaxWidth().height(gridHeight.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                items(keyboard.emojiResults, key = { it.emoji }) { emoji ->
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .pointerInput(emoji.emoji, emoji.tones) {
+                                detectTapGestures(
+                                    onTap = {
+                                        controller.onTypingFeedback()
+                                        controller.onEmojiSelected(emoji.emoji)
+                                    },
+                                    onLongPress = {
+                                        if (emoji.tones.isNotEmpty()) tonePopup = emoji to (listOf(emoji.emoji) + emoji.tones)
+                                    },
+                                )
+                            }
+                            .semantics { contentDescription = emoji.name },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(emoji.emoji, fontSize = 24.sp)
+                    }
+                }
+            }
+            EmojiBottomBar(
+                controller = controller,
+                keyboard = keyboard,
+                palette = palette,
+                font = font,
+                rowHeightDp = rowHeightDp,
+                translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME,
+                onSearch = { searchMode = true },
+            )
+        } else {
+            // Emoji keyword search: header + results + current layout's letter keys.
+            Row(
+                modifier = Modifier.fillMaxWidth().height(36.dp).padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(OrbIcons.Search, contentDescription = null, tint = palette.hint, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = keyboard.emojiQuery.ifEmpty { "Type to search emoji (English or Persian)" },
+                    color = if (keyboard.emojiQuery.isEmpty()) palette.hint else palette.keyText,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                IconAction(OrbIcons.Close, "Close emoji search", palette) {
+                    controller.onEmojiQueryChanged("")
+                    searchMode = false
+                }
+            }
+            val results = keyboard.emojiResults
+            if (results.isNotEmpty()) {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 42.dp),
+                    modifier = Modifier.fillMaxWidth().height((rowHeightDp * 1.6f).coerceAtLeast(70f).dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    items(results, key = { it.emoji }) { emoji ->
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(role = Role.Button) {
+                                    controller.onTypingFeedback()
+                                    controller.onEmojiSelected(emoji.emoji)
+                                }
+                                .semantics { contentDescription = emoji.name },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(emoji.emoji, fontSize = 23.sp)
+                        }
+                    }
+                }
+            } else if (keyboard.emojiQuery.isNotEmpty()) {
+                Text(
+                    text = "No emoji matches “${keyboard.emojiQuery}”",
+                    color = palette.hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                )
+            } else {
+                Spacer(Modifier.height(70.dp))
+            }
+            val searchRows = keyboard.layout.primaryRows + listOf(keyboard.layout.bottomRow)
+            TouchKeys(
+                rows = searchRows,
+                layout = keyboard.layout,
+                uppercase = false,
+                shift = ShiftMode.OFF,
+                secondaryPage = false,
+                spaceLabel = "space",
+                palette = palette,
+                font = font,
+                rowHeightDp = rowHeightDp,
+                translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME,
+                swipeEnabled = false,
+                onKey = { key ->
+                    controller.onTypingFeedback()
+                    val current = controller.keyboard.state.value.emojiQuery
+                    when (val action = key.action) {
+                        is KeyAction.Char -> controller.onEmojiQueryChanged(current + action.text)
+                        KeyAction.Backspace -> controller.onEmojiQueryChanged(KeyboardController.dropLastGrapheme(current))
+                        KeyAction.Space -> controller.onEmojiQueryChanged(current + " ")
+                        KeyAction.LanguageSwitch -> controller.onKeyboardLanguageCycle()
+                        KeyAction.Letters -> {
+                            searchMode = false
+                            controller.keyboard.onKey(key)
+                        }
+                        KeyAction.Enter, KeyAction.Emoji -> searchMode = false
+                        KeyAction.Symbols, KeyAction.Shift -> Unit
+                    }
+                },
+                onPopupChar = { ch ->
+                    val current = controller.keyboard.state.value.emojiQuery
+                    controller.onEmojiQueryChanged(current + ch)
+                },
+                onSwipe = { _, _ -> },
+            )
+        }
+        val tones = tonePopup
+        if (tones != null) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                shape = RoundedCornerShape(14.dp),
+                color = palette.special,
+                border = androidx.compose.foundation.BorderStroke(1.dp, palette.border),
+            ) {
+                Row(
+                    modifier = Modifier.padding(6.dp).horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    tones.second.forEach { variant ->
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(role = Role.Button) {
+                                    tonePopup = null
+                                    searchMode = false
+                                    controller.onTypingFeedback()
+                                    controller.onEmojiSelected(variant)
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(variant, fontSize = 22.sp)
+                        }
+                    }
+                    IconAction(OrbIcons.Close, "Close skin tones", palette) { tonePopup = null }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmojiBottomBar(
+    controller: ImeController,
+    keyboard: KeyboardUiState,
+    palette: KeyboardPalette,
+    font: FontFamily,
+    rowHeightDp: Float,
+    translucentKeys: Boolean,
+    onSearch: () -> Unit,
+) {
+    val abc = KeySpec("ABC", KeyAction.Letters, weight = 2f, modifier = true)
+    val globe = KeySpec("🌐", KeyAction.LanguageSwitch, weight = 1f, modifier = true)
+    val back = KeySpec("⌫", KeyAction.Backspace, weight = 1.4f, modifier = true)
+    TouchKeys(
+        rows = listOf(listOf(abc, globe, back)),
+        layout = keyboard.layout,
+        uppercase = false,
+        shift = ShiftMode.OFF,
+        secondaryPage = false,
+        spaceLabel = "space",
+        palette = palette,
+        font = font,
+        rowHeightDp = rowHeightDp,
+        translucentKeys = translucentKeys,
+        swipeEnabled = false,
+        onKey = { key ->
+            controller.onTypingFeedback()
+            when (key.action) {
+                KeyAction.Backspace -> controller.onKey(key)
+                else -> controller.keyboard.onKey(key)
+            }
+        },
+        onPopupChar = { },
+        onSwipe = { _, _ -> },
+    )
+}
+

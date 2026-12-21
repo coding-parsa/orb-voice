@@ -148,6 +148,86 @@ class SettingsRulesTest {
     }
 
     @Test
+    fun keyboardDefaultsAndNormalization() {
+        val d = AppSettings()
+        assertEquals(OrbKeyboardTheme.ORB, d.keyboardTheme)
+        assertEquals(OrbKeyboardAccent.CORAL, d.keyboardAccent)
+        assertEquals(KeyboardBackgroundMode.THEME, d.keyboardBackgroundMode)
+        assertEquals("aurora", d.keyboardBackgroundPreset)
+        assertNull(d.keyboardBackgroundUri)
+        assertEquals(OrbKeyboardFont.ROUNDED, d.keyboardFont)
+        assertEquals(OrbKeyboardHeight.STANDARD, d.keyboardHeight)
+        assertFalse(d.keyClickSound)
+        assertTrue(d.suggestionsEnabled)
+        assertTrue(d.autocorrectEnabled)
+        assertTrue(d.swipeEnabled)
+        assertTrue(d.doubleSpacePeriod)
+        assertNull(d.keyboardLanguage)
+
+        val n = SettingsRules.normalize(d.copy(keyboardBackgroundPreset = "  ", keyboardBackgroundUri = " ", keyboardLanguage = ""))
+        assertEquals("aurora", n.keyboardBackgroundPreset)
+        assertNull(n.keyboardBackgroundUri)
+        assertNull(n.keyboardLanguage)
+
+        // Unknown persisted keys fall back to defaults.
+        assertEquals(OrbKeyboardTheme.ORB, OrbKeyboardTheme.fromKey("bogus"))
+        assertEquals(OrbKeyboardAccent.CORAL, OrbKeyboardAccent.fromKey(null))
+        assertEquals(KeyboardBackgroundMode.THEME, KeyboardBackgroundMode.fromKey("x"))
+        assertEquals(OrbKeyboardFont.ROUNDED, OrbKeyboardFont.fromKey("x"))
+        assertEquals(OrbKeyboardHeight.STANDARD, OrbKeyboardHeight.fromKey("x"))
+    }
+
+    @Test
+    fun keyboardCustomizationSettersAndReset() {
+        var s = AppSettings()
+        s = SettingsRules.setKeyboardTheme(s, OrbKeyboardTheme.MIDNIGHT)
+        s = SettingsRules.setKeyboardAccent(s, OrbKeyboardAccent.TEAL)
+        s = SettingsRules.setKeyboardBackground(s, KeyboardBackgroundMode.IMAGE, uri = "content://photo/1")
+        s = SettingsRules.setKeyboardFont(s, OrbKeyboardFont.MONO)
+        s = SettingsRules.setKeyboardHeight(s, OrbKeyboardHeight.TALL)
+        s = SettingsRules.setKeyClickSound(s, true)
+        s = SettingsRules.setSuggestions(s, false)
+        s = SettingsRules.setAutocorrect(s, false)
+        s = SettingsRules.setSwipe(s, false)
+        s = SettingsRules.setDoubleSpacePeriod(s, false)
+        s = SettingsRules.setKeyboardLanguage(s, "fa")
+
+        assertEquals(OrbKeyboardTheme.MIDNIGHT, s.keyboardTheme)
+        assertEquals(OrbKeyboardAccent.TEAL, s.keyboardAccent)
+        assertEquals(KeyboardBackgroundMode.IMAGE, s.keyboardBackgroundMode)
+        assertEquals("content://photo/1", s.keyboardBackgroundUri)
+        assertEquals(OrbKeyboardFont.MONO, s.keyboardFont)
+        assertEquals(OrbKeyboardHeight.TALL, s.keyboardHeight)
+        assertTrue(s.keyClickSound)
+        assertFalse(s.suggestionsEnabled)
+        assertFalse(s.autocorrectEnabled)
+        assertFalse(s.swipeEnabled)
+        assertFalse(s.doubleSpacePeriod)
+        assertEquals("fa", s.keyboardLanguage)
+
+        // Switching to gradient keeps the previous URI for when the user switches back.
+        s = SettingsRules.setKeyboardBackground(s, KeyboardBackgroundMode.GRADIENT, preset = "sunset")
+        assertEquals("sunset", s.keyboardBackgroundPreset)
+        assertEquals("content://photo/1", s.keyboardBackgroundUri)
+
+        val reset = SettingsRules.resetKeyboardAppearance(s)
+        assertEquals(OrbKeyboardTheme.ORB, reset.keyboardTheme)
+        assertEquals(OrbKeyboardAccent.CORAL, reset.keyboardAccent)
+        assertEquals(KeyboardBackgroundMode.THEME, reset.keyboardBackgroundMode)
+        assertNull(reset.keyboardBackgroundUri)
+        assertEquals(OrbKeyboardFont.ROUNDED, reset.keyboardFont)
+        assertEquals(OrbKeyboardHeight.STANDARD, reset.keyboardHeight)
+        assertFalse(reset.keyClickSound)
+        assertTrue(reset.suggestionsEnabled)
+        assertTrue(reset.autocorrectEnabled)
+        assertTrue(reset.swipeEnabled)
+        assertTrue(reset.doubleSpacePeriod)
+        // Reset appearance leaves language pins and manual language untouched.
+        assertEquals("fa", reset.keyboardLanguage)
+        assertEquals(s.pinnedLanguages, reset.pinnedLanguages)
+    }
+
+    @Test
     fun listCodecRoundTrips() {
         assertEquals(emptyList<String>(), SettingsCodec.decodeList(null))
         assertEquals(emptyList<String>(), SettingsCodec.decodeList(""))

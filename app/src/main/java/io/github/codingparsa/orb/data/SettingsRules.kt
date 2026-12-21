@@ -1,5 +1,7 @@
 package io.github.codingparsa.orb.data
 
+import androidx.compose.runtime.Immutable
+
 enum class OrbThemeMode(val key: String, val label: String) {
     SYSTEM("system", "System"),
     LIGHT("light", "Light"),
@@ -10,13 +12,85 @@ enum class OrbThemeMode(val key: String, val label: String) {
     }
 }
 
+enum class OrbKeyboardTheme(val key: String, val label: String) {
+    ORB("orb", "Orb"),
+    INK("ink", "Ink"),
+    PORCELAIN("porcelain", "Porcelain"),
+    MIDNIGHT("midnight", "Midnight Blue"),
+    SAND("sand", "Warm Sand"),
+    HIGH_CONTRAST("contrast", "High Contrast");
+
+    companion object {
+        fun fromKey(key: String?): OrbKeyboardTheme = entries.firstOrNull { it.key == key } ?: ORB
+    }
+}
+
+enum class OrbKeyboardAccent(val key: String, val label: String) {
+    CORAL("coral", "Coral"),
+    MAGENTA("magenta", "Magenta"),
+    VIOLET("violet", "Violet"),
+    TEAL("teal", "Teal"),
+    BLUE("blue", "Blue"),
+    GREEN("green", "Green"),
+    AMBER("amber", "Amber");
+
+    companion object {
+        fun fromKey(key: String?): OrbKeyboardAccent = entries.firstOrNull { it.key == key } ?: CORAL
+    }
+}
+
+enum class KeyboardBackgroundMode(val key: String, val label: String) {
+    THEME("theme", "Theme"),
+    GRADIENT("gradient", "Gradient"),
+    IMAGE("image", "Photo");
+
+    companion object {
+        fun fromKey(key: String?): KeyboardBackgroundMode = entries.firstOrNull { it.key == key } ?: THEME
+    }
+}
+
+enum class OrbKeyboardFont(val key: String, val label: String) {
+    ROUNDED("rounded", "Outfit"),
+    SYSTEM("system", "System"),
+    MONO("mono", "Monospace");
+
+    companion object {
+        fun fromKey(key: String?): OrbKeyboardFont = entries.firstOrNull { it.key == key } ?: ROUNDED
+    }
+}
+
+enum class OrbKeyboardHeight(val key: String, val label: String) {
+    COMPACT("compact", "Compact"),
+    STANDARD("standard", "Standard"),
+    TALL("tall", "Tall");
+
+    companion object {
+        fun fromKey(key: String?): OrbKeyboardHeight = entries.firstOrNull { it.key == key } ?: STANDARD
+    }
+}
+
 /** Everything the user can tune. Kept immutable so every change is an explicit, testable transition. */
+@Immutable
 data class AppSettings(
     val pinnedLanguages: List<String> = emptyList(),
     val activeLanguage: String? = null,
     val maxRecordingSeconds: Int = 60,
     val hapticsEnabled: Boolean = true,
     val theme: OrbThemeMode = OrbThemeMode.SYSTEM,
+    // Keyboard appearance and behavior (all configured in the companion app).
+    val keyboardTheme: OrbKeyboardTheme = OrbKeyboardTheme.ORB,
+    val keyboardAccent: OrbKeyboardAccent = OrbKeyboardAccent.CORAL,
+    val keyboardBackgroundMode: KeyboardBackgroundMode = KeyboardBackgroundMode.THEME,
+    val keyboardBackgroundPreset: String = "aurora",
+    val keyboardBackgroundUri: String? = null,
+    val keyboardFont: OrbKeyboardFont = OrbKeyboardFont.ROUNDED,
+    val keyboardHeight: OrbKeyboardHeight = OrbKeyboardHeight.STANDARD,
+    val keyClickSound: Boolean = false,
+    val suggestionsEnabled: Boolean = true,
+    val autocorrectEnabled: Boolean = true,
+    val swipeEnabled: Boolean = true,
+    val doubleSpacePeriod: Boolean = true,
+    val keyboardLanguage: String? = null,
 )
 
 /** Pure rules for pinned languages and settings; shared by the app UI, keyboard and tests. */
@@ -28,7 +102,14 @@ object SettingsRules {
         val pinned = s.pinnedLanguages.filter { it.isNotBlank() }.distinct().take(MAX_PINNED)
         val active = s.activeLanguage?.takeIf { it in pinned } ?: pinned.firstOrNull()
         val seconds = if (s.maxRecordingSeconds in ALLOWED_MAX_SECONDS) s.maxRecordingSeconds else 60
-        return s.copy(pinnedLanguages = pinned, activeLanguage = active, maxRecordingSeconds = seconds)
+        return s.copy(
+            pinnedLanguages = pinned,
+            activeLanguage = active,
+            maxRecordingSeconds = seconds,
+            keyboardBackgroundPreset = s.keyboardBackgroundPreset.trim().ifBlank { "aurora" },
+            keyboardBackgroundUri = s.keyboardBackgroundUri?.trim()?.takeIf { it.isNotEmpty() },
+            keyboardLanguage = s.keyboardLanguage?.trim()?.takeIf { it.isNotEmpty() },
+        )
     }
 
     fun canPin(s: AppSettings, code: String): Boolean =
@@ -74,6 +155,51 @@ object SettingsRules {
     fun setHaptics(s: AppSettings, enabled: Boolean): AppSettings = s.copy(hapticsEnabled = enabled)
 
     fun setTheme(s: AppSettings, theme: OrbThemeMode): AppSettings = s.copy(theme = theme)
+
+    fun setKeyboardTheme(s: AppSettings, theme: OrbKeyboardTheme): AppSettings = s.copy(keyboardTheme = theme)
+
+    fun setKeyboardAccent(s: AppSettings, accent: OrbKeyboardAccent): AppSettings = s.copy(keyboardAccent = accent)
+
+    fun setKeyboardBackground(
+        s: AppSettings,
+        mode: KeyboardBackgroundMode,
+        preset: String = s.keyboardBackgroundPreset,
+        uri: String? = s.keyboardBackgroundUri,
+    ): AppSettings = normalize(
+        s.copy(keyboardBackgroundMode = mode, keyboardBackgroundPreset = preset, keyboardBackgroundUri = uri)
+    )
+
+    fun setKeyboardFont(s: AppSettings, font: OrbKeyboardFont): AppSettings = s.copy(keyboardFont = font)
+
+    fun setKeyboardHeight(s: AppSettings, height: OrbKeyboardHeight): AppSettings = s.copy(keyboardHeight = height)
+
+    fun setKeyClickSound(s: AppSettings, enabled: Boolean): AppSettings = s.copy(keyClickSound = enabled)
+
+    fun setSuggestions(s: AppSettings, enabled: Boolean): AppSettings = s.copy(suggestionsEnabled = enabled)
+
+    fun setAutocorrect(s: AppSettings, enabled: Boolean): AppSettings = s.copy(autocorrectEnabled = enabled)
+
+    fun setSwipe(s: AppSettings, enabled: Boolean): AppSettings = s.copy(swipeEnabled = enabled)
+
+    fun setDoubleSpacePeriod(s: AppSettings, enabled: Boolean): AppSettings = s.copy(doubleSpacePeriod = enabled)
+
+    fun setKeyboardLanguage(s: AppSettings, code: String?): AppSettings =
+        s.copy(keyboardLanguage = code?.trim()?.takeIf { it.isNotEmpty() })
+
+    fun resetKeyboardAppearance(s: AppSettings): AppSettings = s.copy(
+        keyboardTheme = OrbKeyboardTheme.ORB,
+        keyboardAccent = OrbKeyboardAccent.CORAL,
+        keyboardBackgroundMode = KeyboardBackgroundMode.THEME,
+        keyboardBackgroundPreset = "aurora",
+        keyboardBackgroundUri = null,
+        keyboardFont = OrbKeyboardFont.ROUNDED,
+        keyboardHeight = OrbKeyboardHeight.STANDARD,
+        keyClickSound = false,
+        suggestionsEnabled = true,
+        autocorrectEnabled = true,
+        swipeEnabled = true,
+        doubleSpacePeriod = true,
+    )
 }
 
 /** Text codecs for SharedPreferences values. */

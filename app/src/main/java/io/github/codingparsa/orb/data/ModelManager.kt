@@ -22,16 +22,44 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 sealed interface InstallState {
+    @androidx.compose.runtime.Immutable
     data object NotInstalled : InstallState
 
+    @androidx.compose.runtime.Immutable
     data class Downloading(val downloadedBytes: Long, val totalBytes: Long) : InstallState {
         val progress: Float?
             get() = if (totalBytes > 0) (downloadedBytes.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f) else null
     }
 
+    @androidx.compose.runtime.Immutable
     data object Verifying : InstallState
+
+    @androidx.compose.runtime.Immutable
     data object Installed : InstallState
+
+    @androidx.compose.runtime.Immutable
     data class Failed(val reason: String) : InstallState
+}
+
+/**
+ * Decides whether a download progress tick is worth publishing to the UI.
+ * Polling DownloadManager can tick several times per second; coalescing tiny deltas keeps
+ * Compose lists from recomposing for invisible progress changes.
+ */
+object DownloadProgressRules {
+    private const val MIN_STEP_BYTES = 256L * 1024
+    private const val PROGRESS_STEPS = 100L
+
+    fun shouldEmit(previous: InstallState?, next: InstallState.Downloading): Boolean {
+        if (previous !is InstallState.Downloading) return true
+        if (previous.downloadedBytes == next.downloadedBytes && previous.totalBytes == next.totalBytes) return false
+        if (previous.totalBytes != next.totalBytes) return true
+        if (next.totalBytes <= 0L) return true
+        if (next.downloadedBytes >= next.totalBytes) return true
+        if (previous.downloadedBytes >= previous.totalBytes) return true
+        val step = maxOf(MIN_STEP_BYTES, next.totalBytes / PROGRESS_STEPS)
+        return kotlin.math.abs(next.downloadedBytes - previous.downloadedBytes) >= step
+    }
 }
 
 /**
@@ -373,7 +401,10 @@ class ModelManager(
         val expected = expectedFor(itemKey)?.gzBytes ?: 0L
         val total = if (status.totalBytes > 0L) status.totalBytes else expected
         val downloaded = if (total > 0L) status.downloadedBytes.coerceAtMost(total) else status.downloadedBytes
-        setItemState(itemKey, InstallState.Downloading(downloaded.coerceAtLeast(0L), total))
+        val next = InstallState.Downloading(downloaded.coerceAtLeast(0L), total)
+        val previous = if (itemKey == VAD_KEY) _vadState.value else _states.value[itemKey.removePrefix(PACK_PREFIX)]
+        if (!DownloadProgressRules.shouldEmit(previous, next)) return
+        setItemState(itemKey, next)
     }
 
     private suspend fun handleDownloaded(itemKey: String, id: Long, removeBackend: Boolean = true) {
@@ -458,10 +489,15 @@ class ModelManager(
     // ---- State helpers ----
 
     private fun setItemState(itemKey: String, state: InstallState) {
-        if (itemKey == VAD_KEY) _vadState.value = state else setPackState(itemKey.removePrefix(PACK_PREFIX), state)
+        if (itemKey == VAD_KEY) {
+            if (_vadState.value != state) _vadState.value = state
+        } else {
+            setPackState(itemKey.removePrefix(PACK_PREFIX), state)
+        }
     }
 
     private fun setPackState(packId: String, state: InstallState) {
+        if (_states.value[packId] == state) return
         _states.value = _states.value + (packId to state)
     }
 
@@ -511,6 +547,6 @@ class ModelManager(
         const val DL_PREFIX = "dl:"
         const val PACK_PREFIX = "pack:"
         const val VAD_KEY = "vad"
-        const val POLL_INTERVAL_MS = 350L
+        const val POLL_INTERVAL_MS = 500L
     }
 }

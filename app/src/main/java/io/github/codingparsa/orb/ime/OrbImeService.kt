@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
+import android.view.SoundEffectConstants
 import android.view.View
 import android.inputmethodservice.InputMethodService
 import android.view.inputmethod.EditorInfo
@@ -41,6 +42,9 @@ class OrbImeService : InputMethodService() {
         controller.hapticFeedback = {
             keyboardView?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         }
+        controller.keySoundFeedback = {
+            keyboardView?.playSoundEffect(SoundEffectConstants.CLICK)
+        }
         viewOwner.create()
         window?.window?.let { w ->
             w.setDimAmount(0f)
@@ -62,9 +66,16 @@ class OrbImeService : InputMethodService() {
             setContent {
                 val graph = (application as OrbApp).graph
                 val state by controller.state.collectAsState()
+                val keyboardState by controller.keyboard.state.collectAsState()
                 val settings by graph.settings.settings.collectAsState()
                 OrbTheme(settings.theme) {
-                    OrbKeyboardScreen(controller = controller, state = state)
+                    OrbKeyboardScreen(
+                        controller = controller,
+                        emojiCatalog = graph.emojiCatalog,
+                        state = state,
+                        keyboardState = keyboardState,
+                        settings = settings,
+                    )
                 }
             }
         }
@@ -74,7 +85,7 @@ class OrbImeService : InputMethodService() {
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
-        controller.onStartInput(currentInputConnection, restarting)
+        controller.onStartInput(currentInputConnection, attribute, restarting)
     }
 
     override fun onFinishInput() {
@@ -85,6 +96,7 @@ class OrbImeService : InputMethodService() {
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         viewOwner.resume()
+        controller.onStartInputView(info)
         controller.onWindowShown()
     }
 
@@ -105,7 +117,10 @@ class OrbImeService : InputMethodService() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BACK && controller.collapseArc()) return true
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            if (controller.collapseArc()) return true
+            if (controller.onKeyboardBack()) return true
+        }
         return super.onKeyDown(keyCode, event)
     }
 

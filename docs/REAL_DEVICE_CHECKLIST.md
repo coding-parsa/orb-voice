@@ -1,16 +1,20 @@
-# Orb v0.1.1 — real-device test checklist
+# Orb v0.2.0 — real-device test checklist
 
-> **Status: automated emulator runtime checks pass; physical-phone checks not yet executed.**
-> No physical Android phone is attached to the build environment that produced
-> `v0.1.1`. CI run
+> **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
+> over USB; remaining owner checks are open.**
+> Local verification on 2026-12-21: v0.2 release APK installed on the physical
+> Redmi Note 10 Pro (Android 13, API 33, arm64-v8a); Persian `fa` model download
+> installed (previously failed at 100%); touch typing/suggestions/backspace,
+> symbols, emoji panel + search mode, Latin/Persian layouts, swipe decoding,
+> hold/tap voice recording + transcription from the release APK, mixed
+> voice+typing auto-resume, language fan, Midnight theme live update and release
+> scroll performance were exercised. See the "Agent-run physical checks" table at
+> the bottom. The v0.1.1 emulator CI run
 > [`50782504093`](https://github.com/coding-parsa/orb-voice/actions/runs/50782504093)
-> passed install, Home UI, packaged JNI transcription and the IME flow
-> (keyboard render, language fan open/collapse, language switching, dictation
-> start/stop) on headless API 35 (`arm64-v8a`, 4 KB pages), API 36 (`arm64-v8a`,
-> 16 KB pages) and API 30 (`armeabi-v7a`, 4 KB pages) emulators with `-no-audio`.
-> Everything below remains an **owner check** on a physical phone — especially
-> real speech through the microphone, text insertion in other apps, haptics,
-> rotation/split-screen and persistence across reboot.
+> is historical; the updated v0.2 emulator workflow has not been run here yet.
+> Remaining items (photo picker background, other apps, skin-tone picker on
+> device, reboot/offline, rotation/split-screen, all 25 layouts, haptics feel)
+> remain owner checks below.
 
 Use this checklist on at least one ARM Android 8.0+ phone before treating the
 pre-release as production-ready. Copy the results table into the release notes
@@ -24,24 +28,30 @@ or open an issue with failures.
 - About 14 MB of free space for the app, plus roughly 40 MB per installed model
   pack and 2.2 MB for the Silero VAD model.
 - A working microphone and an internet connection for the initial download.
-- The release asset `orb-voice-v0.1.1-debug.apk` from the GitHub Releases page
-  and its SHA-256 value from the release notes.
+- The v0.2.0 release APK (local build `app/build/outputs/apk/release/app-release.apk`,
+  7,095,334 bytes, SHA-256
+  `ba5e884cdd7b3741b26d466cf9394aee0ab1247dc16454c41ffdbb0f07a14db0`) or the
+  CI workflow artifact `app-release.apk` (package `io.github.codingparsa.orb`,
+  version `0.2.0`, versionCode 3).
 
 ## 0. Verify the download
 
 ```bash
-sha256sum orb-voice-v0.1.1-debug.apk
+sha256sum app-release.apk
+# ba5e884cdd7b3741b26d466cf9394aee0ab1247dc16454c41ffdbb0f07a14db0  app-release.apk
 ```
 
-- [ ] The SHA-256 matches `ce216d84e9c181f4f1589bc7d0ff7835adddc03254a84db1e0c3c150a3249475`
-      (13,976,293 bytes) published in the `v0.1.1` release notes.
+- [ ] The SHA-256 matches `ba5e884cdd7b3741b26d466cf9394aee0ab1247dc16454c41ffdbb0f07a14db0`
+      (7,095,334 bytes). The file is signed with the committed pre-release key
+      (not production-signed); if the older `.debug` package is installed, uninstall
+      it because v0.2 uses `io.github.codingparsa.orb`.
 
 ## 1. Install and launch
 
 - [ ] Allow installing unknown apps for the file manager / browser used to
-      open the APK, then install it. (Android may warn that the APK was built
-      for older app versions or is debug-signed; this pre-release is a debug
-      build and installs as `io.github.codingparsa.orb.debug`, labelled "Orb".)
+      open the APK, then install it. (Android may warn that the APK is signed by
+      an unknown developer; this pre-release is non-debuggable, R8-minified and
+      installs as `io.github.codingparsa.orb`, labelled "Orb", version 0.2.0.)
 - [ ] Launch **Orb**. The Home tab opens with the brand header, the
       "Private voice typing" hero, the "Powered by TinyASR" card and the
       "Set up Orb" checklist (0 of 4 ready on a fresh install).
@@ -56,6 +66,11 @@ sha256sum orb-voice-v0.1.1-debug.apk
 - [ ] Tap it: the download starts. Progress updates from 0% to 100%; after
       100% the state shows "Verifying checksum and unpacking…" and then the
       language becomes active (`EN`) and the card disappears.
+- [ ] **v0.2 regression check:** download the Persian pack (`Models → Persian`,
+      35.8 MB) — the v0.1.1 build always failed at 100% for this pack. It must
+      reach "Verifying checksum and unpacking…" and become **Installed** (not
+      `Download is incomplete` / `Checksum mismatch`). Repeat for another of the
+      corrected packs (`ar`, `zh`, `vi`, `tr-az`, …).
 - [ ] The Silero VAD helper also downloads automatically with the first pack
       (Models tab shows "Silero voice activity detector · 1.9 MB —
       Ready for offline dictation.").
@@ -80,23 +95,30 @@ sha256sum orb-voice-v0.1.1-debug.apk
 - [ ] Home checklist → **Switch to Orb keyboard**: opens the system keyboard
       picker. Select **Orb Voice**. The step turns green, and 4 of 4 shows
       ready once a model is installed.
-- [ ] Open the Practice field in Orb: the Orb keyboard appears with a round
-      mic orb, the active language chip (`EN`) at its top-right and the hint
-      `Tap to speak · English`.
+- [ ] Open the Practice field in Orb: the Orb keyboard appears with the compact
+      voice bubble + language chip (`EN`) at the top, suggestion/clipboard strip,
+      and full QWERTY rows below. Hint reads `Hold to speak · English`.
 
 ## 4. Basic dictation (do this in at least two different apps)
 
 Test in the Orb Practice field **and** at least two of: Notes/Keep, Messages,
 Gmail, a browser text field, a search box.
 
-- [ ] Tap the orb once: the orb glows/pulses with your voice, the hint
-      changes to `Listening… Tap to finish`, and a transcript pill appears
-      above the orb while live text is composed into the focused field.
-- [ ] Speak: "Hello, this is Orb typing for me."
-- [ ] Tap the orb again: capture stops, the text is finalized in place of the
-      partial composing text, composing ends, and the banner `Inserted` shows
-      briefly. The keyboard returns to idle.
+- [ ] Press and hold the voice bubble, speak: "Hello, this is Orb typing for
+      me.", and release. While held the bubble glows with mic level, the hint
+      shows `Listening…` / `Speak now · tap or release to finish`, and live text
+      is composed into the focused field.
+- [ ] Releasing finishes capture, finalizes the text in place of the partial
+      composing text, ends composing and briefly shows `Inserted`.
+- [ ] Tap the bubble once (short tap) → hands-free recording starts and keeps
+      running after release; tap again → stops and finalizes.
 - [ ] Punctuation and capitalization from the engine are kept.
+- [ ] **Mixed voice + typing:** start recording, pause, type a word/URL/emoji
+      with the touch keys, then continue speaking. The current voice segment is
+      committed, the key text is inserted at the cursor, and recording
+      automatically restarts; stopping commits the remaining speech.
+- [ ] During recording press Backspace: the last character is removed and
+      recording continues.
 - [ ] Insert at different cursor positions in existing text:
       - at the start, before a letter → no leading space;
       - after a word without trailing space → one leading space is added;
@@ -109,6 +131,58 @@ Gmail, a browser text field, a search box.
       pack): `join` words are attached without inserted spaces.
 - [ ] Speak nothing / stay silent for the whole capture and stop: no crash,
       no leftover composing text.
+
+## 4b. Touch keyboard, emoji, mixed typing and customization (v0.2)
+
+- [ ] Type words with the keys (e.g. `teh` + space): suggestions appear above the
+      keys and autocorrect turns it into `the ` (toggle autocorrect off in
+      Settings → Keyboard typing and repeat: it must leave `teh `).
+- [ ] Shift: first letter auto-capitalizes at the start of a field; single tap
+      Shift capitalizes one letter; double-tap Shift locks Caps Lock (highlighted);
+      tap again clears.
+- [ ] Backspace: tap deletes one character/grapheme (emoji deletes as one);
+      hold repeats; deletes keyboard composing text first.
+- [ ] `?123`: switches to digits/symbols (including `؟ ، ؛`), `ABC` returns;
+      Enter shows/executes the field's action (Send/Search/Go/Done/Next) or
+      inserts a newline in multiline fields.
+- [ ] Globe key cycles installed/pinned languages; the layout matches the active
+      voice language after switching (test EN ⇄ FA, plus one more script, e.g.
+      Russian, Arabic, Hindi, Chinese pinyin, Japanese romaji, Korean Hangul).
+- [ ] Emoji key: category tabs work, tap inserts an emoji into the field,
+      Backspace deletes it, search icon switches to a search-with-keys mode;
+      search `smile` and Persian `خنده` both show 😀; selecting an emoji adds it
+      to Recent; long-press a base emoji (e.g. 👍) shows skin tones and inserts
+      the chosen tone. In a password field, suggestions and emoji recents are
+      disabled.
+- [ ] **Swipe typing:** slide across the letters of a word (e.g. `we`/`world` on
+      the Latin layout, `صف` on Persian); the decoded word is inserted with a
+      trailing space; disable Swipe typing in Settings and repeat: no swipe word
+      is inserted.
+- [ ] Clipboard strip: Copy / Cut / Paste / Select all work on selected text;
+      cursor ◀ ▶ moves the caret left/right by one character.
+- [ ] Long-press a key with alternate characters (e.g. `a`/`e` or Persian `ا`);
+      popup shows alternates and tapping one inserts it; no character from the key
+      underneath is duplicated.
+- [ ] Key click sound and haptics toggles in Settings produce feedback on key
+      presses (respecting system silent/touch-feedback settings).
+- [ ] **Settings → Keyboard appearance:** switch between Orb / Ink / Porcelain /
+      Midnight Blue / Warm Sand / High Contrast and confirm the keyboard updates;
+      change accent color; switch Background to Gradient and try presets; switch
+      to Photo and pick an image with Photo Picker (no storage permission prompt),
+      confirm it appears (or falls back cleanly if the URI is revoked); change
+      Key font (Outfit/System/Monospace) and Keyboard height (Compact/Standard/
+      Tall); use Reset keyboard appearance.
+- [ ] **Settings → Keyboard typing:** toggle suggestions/autocorrect/swipe/
+      double-space period; choose a manual Typing language and confirm the globe
+      key still switches; set back to "Follow voice language".
+- [ ] Keyboard starts up with no model installed: typing, emoji and symbols still
+      work; only the voice bubble is disabled with a compact "No voice model yet"
+      banner and Open Models action (never blocks the keys).
+- [ ] Rotate/split-screen while the keyboard is open and while the language fan
+      is expanded: keys and fan remain usable; no crash.
+- [ ] Performance: scroll Home, Models and Settings in the release build with
+      smooth flings; no visible stutter. Optional measurement:
+      `adb shell dumpsys gfxinfo io.github.codingparsa.orb`.
 
 ## 5. Auto-stop, haptics and theme
 
@@ -138,7 +212,7 @@ You need at least two installed packs that provide at least 3–5 languages
       has a highlighted ring; circles stay inside the screen width.
 - [ ] Tap a non-active language circle: it becomes active, the arc collapses,
       and the chip shows the new short code. The hint updates
-      (`Tap to speak · <Language>`).
+      (`Hold to speak · <Language>`).
 - [ ] Tap the **settings** circle (gear): the Orb app opens on the **Settings** tab.
 - [ ] With the arc open, tap the chip again, a scrim area, or the orb: the arc
       collapses and no recording starts.
@@ -225,6 +299,23 @@ Test at least one **Android 8–10** device if possible, because API 26–29 hav
 different IME and storage behaviors (DownloadManager, navigation bar contrast,
 window insets).
 
+## Agent-run physical checks (2026-12-21, Redmi Note 10 Pro, Android 13)
+
+| Check | Result |
+| --- | --- |
+| Release APK install (`io.github.codingparsa.orb`, 0.2.0, code 3) | Passed over USB after enabling MIUI Install via USB / Remember my choice |
+| Persian `fa` pack (35.8 MB) download + verify | Passed — status became Installed (v0.1.1 failed at 100%) |
+| Touch typing + suggestions (`Helli`/`hello`), shift auto-cap, symbols key open | Passed |
+| Emoji panel, category tabs, search mode layout | Passed |
+| Language fan open/collapse around voice bubble; Persian (RTL) layout | Passed |
+| Hold/tap bubble recording + live transcript + final insert from release APK | Passed (JNI loaded, AudioRecord started, text inserted) |
+| Typing while dictating: key inserted during recording, dictation auto-resumed | Passed |
+| Swipe typing on Persian layout | Passed (decoded `صف `) |
+| Theme customization: Midnight Blue applied live to keyboard | Passed |
+| Home header status-bar overlap | Fixed and visually verified |
+| Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
+| Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
+
 ## Results
 
 | Field | Value |
@@ -233,7 +324,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no |
+| APK SHA-256 verified | yes / no (v0.2: ba5e884c…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 

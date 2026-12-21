@@ -65,26 +65,33 @@ jobs:
       - name: Run JVM unit tests and real TinyASR engine host test
         run: scripts/test-host-engine.sh
 
-      - name: Run Android lint, assemble debug APK and instrumentation test APK
-        run: ./gradlew :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest --console=plain --stacktrace
-
-      - name: Static APK verification (including 16 KB ELF/ZIP alignment)
+      - name: Run script unit tests (catalog, keyboard data, 16 KB checker)
         run: |
+          python3 scripts/test_gen_catalog.py
+          python3 scripts/test_keyboard_data.py
           python3 scripts/test_check_apk_16k.py
-          scripts/verify-apk.sh
 
-      - name: Stage debug APK + instrumentation test APK artifacts
+      - name: Run Android lint, assemble debug + release APKs and instrumentation APK
+        run: ./gradlew :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease --console=plain --stacktrace
+
+      - name: Static APK verification (debug + release, including 16 KB ELF/ZIP alignment)
+        run: |
+          scripts/verify-apk.sh app/build/outputs/apk/debug/app-debug.apk
+          scripts/verify-apk.sh app/build/outputs/apk/release/app-release.apk
+
+      - name: Stage debug, release and instrumentation APK artifacts
         run: |
           rm -rf /tmp/orb-artifact
           mkdir -p /tmp/orb-artifact
           cp app/build/outputs/apk/debug/app-debug.apk /tmp/orb-artifact/
+          cp app/build/outputs/apk/release/app-release.apk /tmp/orb-artifact/
           cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk /tmp/orb-artifact/
           ls -l /tmp/orb-artifact
 
-      - name: Upload debug APK + instrumentation test APK artifacts
+      - name: Upload debug + release + instrumentation APK artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: orb-voice-v0.1.1-debug-apk
+          name: orb-voice-v0.2.0-apks
           path: /tmp/orb-artifact/
           if-no-files-found: error
           retention-days: 14
@@ -125,7 +132,7 @@ jobs:
       - name: Download APKs built by verify job
         uses: actions/download-artifact@v8
         with:
-          name: orb-voice-v0.1.1-debug-apk
+          name: orb-voice-v0.2.0-apks
           path: /tmp/orb/apks
 
       - name: Enable KVM

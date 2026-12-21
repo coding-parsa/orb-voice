@@ -1,9 +1,11 @@
 package io.github.codingparsa.orb.data
 
+import androidx.compose.runtime.Immutable
 import org.json.JSONException
 import org.json.JSONObject
 
 /** A selectable language inside an official TinyASR model pack. `code` is the code the engine expects. */
+@Immutable
 data class CatalogLanguage(
     val code: String,
     val name: String,
@@ -12,6 +14,7 @@ data class CatalogLanguage(
 )
 
 /** Metadata for one official TinyASR model pack, generated from the pinned upstream release. */
+@Immutable
 data class CatalogPack(
     val id: String,
     val file: String,
@@ -25,6 +28,7 @@ data class CatalogPack(
 )
 
 /** A shared helper model (currently Silero VAD). */
+@Immutable
 data class CatalogHelper(
     val id: String,
     val file: String,
@@ -34,6 +38,7 @@ data class CatalogHelper(
     val outputName: String,
 )
 
+@Immutable
 data class Catalog(
     val catalogVersion: Int,
     val engineCommit: String,

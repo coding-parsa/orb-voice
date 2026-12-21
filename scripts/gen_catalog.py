@@ -1,27 +1,51 @@
 #!/usr/bin/env python3
-"""Generate app/src/main/assets/catalog.json from the pinned TinyASR release metadata.
+"""Generate app/src/main/assets/catalog.json from the pinned TinyASR release files.
 
 Usage:
-    python3 scripts/gen_catalog.py            # fetch sizes/sha256 from Hugging Face metadata
-    python3 scripts/gen_catalog.py --check    # verify committed catalog matches generator output
+    python3 scripts/gen_catalog.py            # download (or reuse cache) and write catalog.json
+    python3 scripts/gen_catalog.py --check    # verify committed catalog matches the pinned files
 
-The upstream model blobs are pinned to ENGINE_COMMIT (same files as dkaraush/tinyasr/models).
-Sizes and SHA-256 values come from Hugging Face LFS metadata for TelegramMessenger/TinyASR.
+The upstream model files are pinned to ENGINE_COMMIT (the same bytes served by
+dkaraush/tinyasr/models at that commit). Sizes and SHA-256 values are computed from
+the exact compressed bytes that the app downloads and verifies on-device, so the
+catalog can never disagree with the pinned GitHub raw URLs.
+
+Downloads are cached in $ORB_CATALOG_CACHE (default: $ORB_MODEL_CACHE or
+${XDG_CACHE_HOME:-$HOME/.cache}/orb-build/models) and verified as valid gzip data
+(a TinyASR .tzf model for packs, an ONNX model for the VAD helper) before they are
+accepted into the catalog.
 """
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
+import gzip
+import hashlib
 import json
+import os
 import sys
+import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
 ENGINE_COMMIT = "fcb04d3b46fde69a6f73461a75567f94d613f0f9"
 RAW_BASE = f"https://raw.githubusercontent.com/dkaraush/tinyasr/{ENGINE_COMMIT}/models/"
-HF_TREE = "https://huggingface.co/api/models/TelegramMessenger/TinyASR/tree/main/models?recursive=true"
 ENGINE_API_VERSION = 9
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = ROOT / "app/src/main/assets/catalog.json"
+MAX_PACK_UNCOMPRESSED = 256 * 1024 * 1024
+MAX_HELPER_UNCOMPRESSED = 64 * 1024 * 1024
+
+
+def cache_dir() -> Path:
+    explicit = os.environ.get("ORB_CATALOG_CACHE") or os.environ.get("ORB_MODEL_CACHE")
+    if explicit:
+        return Path(explicit)
+    xdg = os.environ.get("XDG_CACHE_HOME")
+    base = Path(xdg) if xdg else Path.home() / ".cache"
+    return base / "orb-build" / "models"
+
 
 # code: (English name, native name, short label for the 56 dp circle)
 LANGS: dict[str, tuple[str, str, str]] = {
@@ -172,28 +196,106 @@ PACKS: list[tuple[str, str, str | None, list[str]]] = [
 
 # Legacy pack stays downloadable but sorted last.
 LEGACY = {"en-fa"}
+VAD_FILE = "silero_vad.onnx.gz"
 
 
-def fetch_hf_metadata() -> dict[str, tuple[int, str]]:
-    req = urllib.request.Request(HF_TREE, headers={"User-Agent": "orb-catalog-generator"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        entries = json.load(r)
+def expected_meta_files() -> list[tuple[str, bool]]:
+    """Returns (file name, is_tinyasr_pack) for every pinned file in the catalog."""
+    return [(f"{pid}.tzf.gz", True) for pid, *_ in PACKS] + [(VAD_FILE, False)]
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def quick_gzip_check(path: Path, is_pack: bool) -> bool:
+    try:
+        with gzip.open(path, "rb") as gz:
+            head = gz.read(3 if is_pack else 1)
+        return len(head) > 0 and (not is_pack or head == b"TZF")
+    except (OSError, EOFError):
+        return False
+
+
+def validate_archive(path: Path, is_pack: bool) -> None:
+    """Fully decodes the gzip stream and bounds its size before trusting a fresh download."""
+    limit = MAX_PACK_UNCOMPRESSED if is_pack else MAX_HELPER_UNCOMPRESSED
+    total = 0
+    head = b""
+    try:
+        with gzip.open(path, "rb") as gz:
+            while True:
+                chunk = gz.read(1 << 20)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > limit:
+                    raise ValueError(f"unpacked size exceeds {limit} bytes")
+                if len(head) < 3:
+                    head += chunk[: 3 - len(head)]
+    except (OSError, EOFError) as e:
+        raise ValueError(f"not a valid gzip archive: {e}") from e
+    if total <= 0:
+        raise ValueError("unpacked archive is empty")
+    if is_pack and head != b"TZF":
+        raise ValueError(f"unpacked model does not start with TZF magic (got {head!r})")
+
+
+def ensure_file(name: str, is_pack: bool, cache: Path) -> tuple[int, str]:
+    """Returns the exact (bytes, sha256) of the pinned file, downloading and validating if needed."""
+    cache.mkdir(parents=True, exist_ok=True)
+    dest = cache / name
+    if dest.is_file() and dest.stat().st_size > 0 and quick_gzip_check(dest, is_pack):
+        return dest.stat().st_size, sha256_file(dest)
+    if dest.exists():
+        dest.unlink()
+
+    url = RAW_BASE + name
+    last_error: Exception | None = None
+    for attempt in range(1, 4):
+        fd, tmp_name = tempfile.mkstemp(prefix=dest.name + ".", suffix=".part", dir=cache)
+        tmp = Path(tmp_name)
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "orb-catalog-generator"})
+            with os.fdopen(fd, "wb") as out, urllib.request.urlopen(req, timeout=300) as resp:
+                while True:
+                    chunk = resp.read(1 << 20)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+            validate_archive(tmp, is_pack)
+            tmp.replace(dest)
+            size, sha = dest.stat().st_size, sha256_file(dest)
+            print(f"downloaded {name}: {size} bytes sha256 {sha[:16]}...", flush=True)
+            return size, sha
+        except Exception as e:  # retry transient network/validation failures
+            last_error = e
+            if tmp.exists():
+                tmp.unlink()
+            if attempt < 3:
+                time.sleep(attempt * 2)
+    raise SystemExit(f"failed to fetch {url}: {last_error}")
+
+
+def fetch_metadata() -> dict[str, tuple[int, str]]:
+    cache = cache_dir()
+    files = expected_meta_files()
     meta: dict[str, tuple[int, str]] = {}
-    for e in entries:
-        path = e.get("path", "")
-        if not path.startswith("models/"):
-            continue
-        name = path.rsplit("/", 1)[-1]
-        lfs = e.get("lfs") or {}
-        oid = lfs.get("oid")
-        if oid:
-            meta[name] = (int(e["size"]), oid)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        futures = {pool.submit(ensure_file, name, is_pack, cache): name for name, is_pack in files}
+        for fut in concurrent.futures.as_completed(futures):
+            name = futures[fut]
+            meta[name] = fut.result()
     return meta
 
 
 def build_catalog(meta: dict[str, tuple[int, str]]) -> dict:
     packs = []
-    files_expected = {f"{pid}.tzf.gz" for pid, *_ in PACKS} | {"silero_vad.onnx.gz"}
+    files_expected = {f"{pid}.tzf.gz" for pid, *_ in PACKS} | {VAD_FILE}
     missing = files_expected - set(meta)
     if missing:
         raise SystemExit(f"metadata missing files: {sorted(missing)}")
@@ -220,20 +322,20 @@ def build_catalog(meta: dict[str, tuple[int, str]]) -> dict:
         if pid in LEGACY:
             entry["legacy"] = True
         packs.append(entry)
-    v_size, v_sha = meta["silero_vad.onnx.gz"]
+    v_size, v_sha = meta[VAD_FILE]
     return {
         "catalogVersion": 1,
         "engineCommit": ENGINE_COMMIT,
         "engineApiVersion": ENGINE_API_VERSION,
-        "generatedFrom": "TelegramMessenger/TinyASR model metadata at pinned TinyASR engine commit",
+        "generatedFrom": "TinyASR pinned model files and verified gzip archives at the engine commit",
         "packs": packs,
         "helpers": {
             "vad": {
                 "id": "vad",
-                "file": "silero_vad.onnx.gz",
+                "file": VAD_FILE,
                 "gzBytes": v_size,
                 "gzSha256": v_sha,
-                "url": RAW_BASE + "silero_vad.onnx.gz",
+                "url": RAW_BASE + VAD_FILE,
                 "outputName": "silero_vad.onnx",
             }
         },
@@ -244,7 +346,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="verify the committed catalog instead of writing it")
     args = ap.parse_args()
-    meta = fetch_hf_metadata()
+    meta = fetch_metadata()
     catalog = build_catalog(meta)
     text = json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
     if args.check:

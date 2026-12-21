@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -88,7 +89,7 @@ fun HomeScreen(
     ) {
         // Brand header
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
+            modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(top = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OrbMark(size = 38.dp)
@@ -116,7 +117,7 @@ fun HomeScreen(
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            "A tiny voice keyboard that turns speech into text inside any app, fully on your device. No account, no cloud, no tracking.",
+            "A tiny voice-first keyboard that types with your voice or your fingers inside any app, fully on your device. No account, no cloud, no tracking.",
             style = MaterialTheme.typography.bodyLarge,
             color = colors.onSurfaceVariant,
         )
@@ -193,7 +194,7 @@ fun HomeScreen(
         OrbCard {
             OrbCardHeader(
                 title = "Practice field",
-                subtitle = "Open any text field, switch to Orb Voice and tap the orb.",
+                subtitle = "Open any text field, switch to Orb Voice, hold the bubble to speak — or just type.",
                 icon = OrbIcons.Keyboard,
                 trailing = {
                     if (activeLanguage != null) {
@@ -215,7 +216,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = {
                     Text(
-                        "Tap here, switch to Orb Voice, then tap the orb and speak…",
+                        "Tap here, switch to Orb Voice, then hold the bubble to speak — or type and add emoji…",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 },
@@ -233,9 +234,9 @@ fun HomeScreen(
             Spacer(Modifier.height(8.dp))
             Text(
                 text = if (activeLanguage != null) {
-                    "Active language: ${activeLanguage.name} (${activeLanguage.short}) · auto-stops after ${settings.maxRecordingSeconds} s"
+                    "Active voice language: ${activeLanguage.name} (${activeLanguage.short}) · auto-stops after ${settings.maxRecordingSeconds} s · touch typing works offline too"
                 } else {
-                    "Pin a language in Models, or start with English above."
+                    "Touch typing works now. Pin a language in Models or start with English to add voice."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
@@ -307,7 +308,7 @@ private fun EngineBanner() {
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    "Streaming speech recognition from a ${"~"}33 MB pack, running entirely on your phone's CPU.",
+                    "Streaming speech recognition from a ${"~"}33 MB pack, plus offline touch typing, emoji and 90+ languages on your phone's CPU.",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.72f),
                 )

@@ -11,7 +11,7 @@ more details: see the LICENSE file or <https://www.gnu.org/licenses/>.
 
 Source code for Orb Voice: https://github.com/coding-parsa/orb-voice
 
-The v0.1.0 pre-release APK includes the following third-party components.
+The Orb Voice APK includes the following third-party components.
 
 TinyASR — speech recognition engine
   Copyright the TinyASR authors (dkaraush/tinyasr)
@@ -41,6 +41,35 @@ AndroidX / Jetpack Compose and Kotlin — runtime libraries
   Copyright JetBrains s.r.o. and Kotlin Programming Language contributors.
   Licensed under the Apache License, Version 2.0
   (https://www.apache.org/licenses/LICENSE-2.0).
+
+Keyboard data (bundled offline in assets/keyboard/)
+  - Unicode emoji data (emoji-test.txt) and CLDR annotations (en/fa):
+    Copyright (c) Unicode, Inc. Source: https://www.unicode.org/ and
+    https://github.com/unicode-org/cldr. License: Unicode License v3
+    (https://www.unicode.org/license.txt).
+  - CC-CEDICT (Chinese pinyin candidates): Copyright CC-CEDICT contributors,
+    https://cc-cedict.org. License: Creative Commons Attribution-ShareAlike 4.0.
+  - JMdict (Japanese reading candidates): Copyright Electronic Dictionary
+    Research and Development Group (EDRDG), https://www.edrdg.org.
+    License: Creative Commons Attribution-ShareAlike 4.0
+    (https://www.edrdg.org/edrdg/licence.html).
+  - wordfreq (frequency-ranked word lists): Copyright (c) 2015-2026 Rspeer and
+    contributors, https://github.com/rspeer/wordfreq. Code: Apache-2.0; bundled
+    derived word lists retain the licenses of their upstream data sources
+    (including Creative Commons Attribution-ShareAlike).
+  - wooorm/dictionaries (Hunspell word lists): Copyright Titus Wormer and
+    dictionary authors, https://github.com/wooorm/dictionaries. Each bundled
+    list retains its upstream dictionary license (various open licenses).
+  - all-words-in-all-languages: compilation Copyright Eymen Efe Altun,
+    https://github.com/eymenefealtun/all-words-in-all-languages. Compilation
+    licensed CC BY 4.0; individual word lists retain their source licenses as
+    recorded in the upstream NOTICE.md.
+  - LibreOffice dictionaries (Assamese, Albanian, Sorani Kurdish word lists):
+    Copyright LibreOffice dictionary authors,
+    https://github.com/LibreOffice/dictionaries. Each list retains its
+    upstream license.
+  These datasets are transformed (normalized, trimmed, ranked) into compact
+  offline JSON assets; no runtime network access is used for the keyboard.
 
 Full license texts:
   LICENSE (GNU GPL v3.0, also assets/licenses/GPL-3.0.txt)

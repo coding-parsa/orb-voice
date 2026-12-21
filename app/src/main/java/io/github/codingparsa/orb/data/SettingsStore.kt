@@ -21,6 +21,19 @@ class SettingsStore(context: Context) {
             .putInt(KEY_MAX_SECONDS, next.maxRecordingSeconds)
             .putBoolean(KEY_HAPTICS, next.hapticsEnabled)
             .putString(KEY_THEME, next.theme.key)
+            .putString(KEY_KB_THEME, next.keyboardTheme.key)
+            .putString(KEY_KB_ACCENT, next.keyboardAccent.key)
+            .putString(KEY_KB_BG_MODE, next.keyboardBackgroundMode.key)
+            .putString(KEY_KB_BG_PRESET, next.keyboardBackgroundPreset)
+            .putString(KEY_KB_BG_URI, next.keyboardBackgroundUri.orEmpty())
+            .putString(KEY_KB_FONT, next.keyboardFont.key)
+            .putString(KEY_KB_HEIGHT, next.keyboardHeight.key)
+            .putBoolean(KEY_KB_SOUND, next.keyClickSound)
+            .putBoolean(KEY_KB_SUGGESTIONS, next.suggestionsEnabled)
+            .putBoolean(KEY_KB_AUTOCORRECT, next.autocorrectEnabled)
+            .putBoolean(KEY_KB_SWIPE, next.swipeEnabled)
+            .putBoolean(KEY_KB_DOUBLE_SPACE, next.doubleSpacePeriod)
+            .putString(KEY_KB_LANGUAGE, next.keyboardLanguage.orEmpty())
             .apply()
         return next
     }
@@ -39,6 +52,34 @@ class SettingsStore(context: Context) {
 
     fun setTheme(theme: OrbThemeMode) = update { SettingsRules.setTheme(it, theme) }
 
+    fun setKeyboardTheme(theme: OrbKeyboardTheme) = update { SettingsRules.setKeyboardTheme(it, theme) }
+
+    fun setKeyboardAccent(accent: OrbKeyboardAccent) = update { SettingsRules.setKeyboardAccent(it, accent) }
+
+    fun setKeyboardBackground(
+        mode: KeyboardBackgroundMode,
+        preset: String = _settings.value.keyboardBackgroundPreset,
+        uri: String? = _settings.value.keyboardBackgroundUri,
+    ) = update { SettingsRules.setKeyboardBackground(it, mode, preset, uri) }
+
+    fun setKeyboardFont(font: OrbKeyboardFont) = update { SettingsRules.setKeyboardFont(it, font) }
+
+    fun setKeyboardHeight(height: OrbKeyboardHeight) = update { SettingsRules.setKeyboardHeight(it, height) }
+
+    fun setKeyClickSound(enabled: Boolean) = update { SettingsRules.setKeyClickSound(it, enabled) }
+
+    fun setSuggestions(enabled: Boolean) = update { SettingsRules.setSuggestions(it, enabled) }
+
+    fun setAutocorrect(enabled: Boolean) = update { SettingsRules.setAutocorrect(it, enabled) }
+
+    fun setSwipe(enabled: Boolean) = update { SettingsRules.setSwipe(it, enabled) }
+
+    fun setDoubleSpacePeriod(enabled: Boolean) = update { SettingsRules.setDoubleSpacePeriod(it, enabled) }
+
+    fun setKeyboardLanguage(code: String?) = update { SettingsRules.setKeyboardLanguage(it, code) }
+
+    fun resetKeyboardAppearance() = update { SettingsRules.resetKeyboardAppearance(it) }
+
     private fun load(): AppSettings {
         val pinned = SettingsCodec.decodeList(prefs.getString(KEY_PINNED, null))
         val active = prefs.getString(KEY_ACTIVE, null)?.takeIf { it.isNotBlank() }
@@ -49,6 +90,19 @@ class SettingsStore(context: Context) {
                 maxRecordingSeconds = prefs.getInt(KEY_MAX_SECONDS, 60),
                 hapticsEnabled = prefs.getBoolean(KEY_HAPTICS, true),
                 theme = OrbThemeMode.fromKey(prefs.getString(KEY_THEME, OrbThemeMode.SYSTEM.key)),
+                keyboardTheme = OrbKeyboardTheme.fromKey(prefs.getString(KEY_KB_THEME, OrbKeyboardTheme.ORB.key)),
+                keyboardAccent = OrbKeyboardAccent.fromKey(prefs.getString(KEY_KB_ACCENT, OrbKeyboardAccent.CORAL.key)),
+                keyboardBackgroundMode = KeyboardBackgroundMode.fromKey(prefs.getString(KEY_KB_BG_MODE, KeyboardBackgroundMode.THEME.key)),
+                keyboardBackgroundPreset = prefs.getString(KEY_KB_BG_PRESET, null) ?: "aurora",
+                keyboardBackgroundUri = prefs.getString(KEY_KB_BG_URI, null)?.takeIf { it.isNotBlank() },
+                keyboardFont = OrbKeyboardFont.fromKey(prefs.getString(KEY_KB_FONT, OrbKeyboardFont.ROUNDED.key)),
+                keyboardHeight = OrbKeyboardHeight.fromKey(prefs.getString(KEY_KB_HEIGHT, OrbKeyboardHeight.STANDARD.key)),
+                keyClickSound = prefs.getBoolean(KEY_KB_SOUND, false),
+                suggestionsEnabled = prefs.getBoolean(KEY_KB_SUGGESTIONS, true),
+                autocorrectEnabled = prefs.getBoolean(KEY_KB_AUTOCORRECT, true),
+                swipeEnabled = prefs.getBoolean(KEY_KB_SWIPE, true),
+                doubleSpacePeriod = prefs.getBoolean(KEY_KB_DOUBLE_SPACE, true),
+                keyboardLanguage = prefs.getString(KEY_KB_LANGUAGE, null)?.takeIf { it.isNotBlank() },
             )
         )
     }
@@ -60,5 +114,18 @@ class SettingsStore(context: Context) {
         const val KEY_MAX_SECONDS = "max_recording_seconds"
         const val KEY_HAPTICS = "haptics_enabled"
         const val KEY_THEME = "theme"
+        const val KEY_KB_THEME = "keyboard_theme"
+        const val KEY_KB_ACCENT = "keyboard_accent"
+        const val KEY_KB_BG_MODE = "keyboard_bg_mode"
+        const val KEY_KB_BG_PRESET = "keyboard_bg_preset"
+        const val KEY_KB_BG_URI = "keyboard_bg_uri"
+        const val KEY_KB_FONT = "keyboard_font"
+        const val KEY_KB_HEIGHT = "keyboard_height"
+        const val KEY_KB_SOUND = "keyboard_sound"
+        const val KEY_KB_SUGGESTIONS = "keyboard_suggestions"
+        const val KEY_KB_AUTOCORRECT = "keyboard_autocorrect"
+        const val KEY_KB_SWIPE = "keyboard_swipe"
+        const val KEY_KB_DOUBLE_SPACE = "keyboard_double_space"
+        const val KEY_KB_LANGUAGE = "keyboard_language"
     }
 }

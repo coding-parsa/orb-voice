@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.SystemClock
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import androidx.core.content.ContextCompat
 import io.github.codingparsa.orb.AppGraph
@@ -15,6 +16,11 @@ import io.github.codingparsa.orb.data.InstallState
 import io.github.codingparsa.orb.data.SettingsRules
 import io.github.codingparsa.orb.engine.EngineCallbacks
 import io.github.codingparsa.orb.engine.TranscriptAssembler
+import io.github.codingparsa.orb.keyboard.ClipboardAction
+import io.github.codingparsa.orb.keyboard.KeySpec
+import io.github.codingparsa.orb.keyboard.KeyboardController
+import io.github.codingparsa.orb.keyboard.KeyboardLayouts
+import io.github.codingparsa.orb.keyboard.SwipePoint
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +36,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONException
 
 /** A pinned language as the keyboard shows it. */
+@androidx.compose.runtime.Immutable
 data class LanguageOption(val code: String, val short: String, val name: String)
 
 enum class ErrorKind { ENGINE, MODEL, PERMISSION }
@@ -43,6 +50,7 @@ sealed interface ImeCard {
     data class Error(val message: String, val action: CardAction) : ImeCard
 }
 
+@androidx.compose.runtime.Immutable
 data class ImeUiState(
     val phase: DictationPhase = DictationPhase.Idle,
     val active: LanguageOption? = null,
@@ -71,6 +79,10 @@ class ImeController(context: Context, private val graph: AppGraph) {
     private val assembler = TranscriptAssembler()
 
     private var currentConnection: EditorConnection? = null
+    private var rawConnection: InputConnection? = null
+    private var editorInfo: EditorInfo? = null
+    private var attachedKeyboardConnection: InputConnection? = null
+    private var attachedKeyboardInfo: EditorInfo? = null
     private var capturedConnection: EditorConnection? = null
     private var editor: OrbEditor? = null
     private var liveTranscript: String = ""
@@ -92,8 +104,27 @@ class ImeController(context: Context, private val graph: AppGraph) {
     private val _state = MutableStateFlow(ImeUiState())
     val state: StateFlow<ImeUiState> = _state.asStateFlow()
 
+    /** Touch keyboard brain; typing can be combined with dictation (see [enqueueKeyboardAction]). */
+    val keyboard: KeyboardController = KeyboardController(
+        data = graph.keyboardData,
+        emojiCatalog = graph.emojiCatalog,
+        readSettings = { settings.settings.value },
+        availableLanguages = { availableKeyboardLanguages() },
+        onKeyboardLanguageSelected = { code -> settings.setKeyboardLanguage(code) },
+        loadRecents = { graph.keyboardRecents.recents() },
+        saveRecents = { graph.keyboardRecents.saveRecents(it) },
+        loadUserWords = { dictId -> graph.keyboardRecents.userWords(dictId) },
+        saveUserWord = { dictId, word -> graph.keyboardRecents.addUserWord(dictId, word) },
+    )
+
+    private val pendingKeyboardActions = ArrayDeque<() -> Unit>()
+    private var resumeAfterTyping = false
+
     /** Wired by the service to the keyboard view so Orb can buzz on taps. */
     var hapticFeedback: (() -> Unit)? = null
+
+    /** Wired by the service to the keyboard view for the optional key click sound. */
+    var keySoundFeedback: (() -> Unit)? = null
 
     private data class LocalError(val message: String, val kind: ErrorKind)
 
@@ -115,19 +146,48 @@ class ImeController(context: Context, private val graph: AppGraph) {
 
     // ---- Input lifecycle (called by OrbImeService) ----
 
-    fun onStartInput(connection: InputConnection?, restarting: Boolean) {
+    fun onStartInput(connection: InputConnection?, info: EditorInfo?, restarting: Boolean) {
+        rawConnection = connection
+        editorInfo = info
         currentConnection = connection?.let { AndroidEditorConnection(it) }
         if (permissionCard && hasMicPermission()) permissionCard = false
+        pendingKeyboardActions.clear()
+        resumeAfterTyping = false
         when (machine.phase) {
             is DictationPhase.Loading -> cancelPendingLoading()
             is DictationPhase.Recording -> stopCurrent()
             else -> Unit
         }
+        attachKeyboardEditor()
+        keyboard.sync(active?.code)
         publish()
+    }
+
+    /** Some apps deliver EditorInfo only in onStartInputView; attach/refresh then. */
+    fun onStartInputView(info: EditorInfo?) {
+        if (info != null) editorInfo = info
+        attachKeyboardEditor()
+        keyboard.sync(active?.code)
+    }
+
+    private fun attachKeyboardEditor() {
+        val conn = rawConnection
+        val info = editorInfo
+        if (conn === attachedKeyboardConnection && info === attachedKeyboardInfo) return
+        attachedKeyboardConnection = conn
+        attachedKeyboardInfo = info
+        keyboard.onEditorAttached(conn?.let { AndroidKeyboardEditor(it, info, appContext) })
     }
 
     fun onFinishInput() {
         currentConnection = null
+        rawConnection = null
+        editorInfo = null
+        attachedKeyboardConnection = null
+        attachedKeyboardInfo = null
+        keyboard.onEditorDetached()
+        pendingKeyboardActions.clear()
+        resumeAfterTyping = false
         when (machine.phase) {
             is DictationPhase.Loading -> cancelPendingLoading()
             is DictationPhase.Recording -> stopCurrent()
@@ -139,10 +199,13 @@ class ImeController(context: Context, private val graph: AppGraph) {
     fun onWindowShown() {
         if (permissionCard && hasMicPermission()) permissionCard = false
         refreshAvailability()
+        keyboard.sync(active?.code)
     }
 
     fun onWindowHidden() {
         if (arcExpanded) arcExpanded = false
+        pendingKeyboardActions.clear()
+        resumeAfterTyping = false
         when (machine.phase) {
             is DictationPhase.Loading -> cancelPendingLoading()
             is DictationPhase.Recording -> stopCurrent()
@@ -161,8 +224,120 @@ class ImeController(context: Context, private val graph: AppGraph) {
         editor = null
         capturedConnection = null
         currentConnection = null
+        rawConnection = null
+        keyboard.onEditorDetached()
+        pendingKeyboardActions.clear()
         machine.reset()
         scope.cancel()
+    }
+
+    // ---- Touch keyboard actions (with simultaneous-typing support) ----
+
+    /** Haptic + optional key-click feedback for touch keyboard actions. */
+    fun onTypingFeedback() {
+        val snapshot = settings.settings.value
+        if (snapshot.hapticsEnabled) hapticFeedback?.invoke()
+        if (snapshot.keyClickSound) keySoundFeedback?.invoke()
+    }
+
+    fun onKey(key: KeySpec) = enqueueKeyboardAction { keyboard.onKey(key) }
+
+    fun onCharInput(text: String) = enqueueKeyboardAction { keyboard.onCharInput(text) }
+
+    fun onSuggestionSelected(word: String) = enqueueKeyboardAction { keyboard.onSuggestionSelected(word) }
+
+    fun onCandidateSelected(index: Int) = enqueueKeyboardAction { keyboard.onCandidateSelected(index) }
+
+    fun onSwipeDecoded(word: String?) = enqueueKeyboardAction { keyboard.onSwipeDecoded(word) }
+
+    fun onEmojiSelected(emoji: String) = enqueueKeyboardAction { keyboard.onEmojiSelected(emoji) }
+
+    fun onEmojiQueryChanged(query: String) = keyboard.onEmojiQueryChanged(query)
+
+    fun onEmojiCategorySelected(categoryId: String) = keyboard.onEmojiCategorySelected(categoryId)
+
+    fun onClipboardAction(action: ClipboardAction) = enqueueKeyboardAction { keyboard.onClipboardAction(action) }
+
+    fun onMoveCursor(delta: Int) = enqueueKeyboardAction { keyboard.onMoveCursor(delta) }
+
+    fun onKeyboardLanguageSelected(code: String) = keyboard.onLanguageSelected(code)
+
+    fun onKeyboardLanguageCycle() = keyboard.onLanguageCycle()
+
+    /** Telegram-style bubble release: hold-release stops, short tap keeps hands-free dictation running. */
+    fun onBubbleRelease(wasRecording: Boolean, heldMs: Long) {
+        if (wasRecording) {
+            if (machine.phase is DictationPhase.Recording) onOrbTap()
+            return
+        }
+        if (heldMs >= 250L) {
+            when (machine.phase) {
+                is DictationPhase.Recording -> onOrbTap()
+                else -> Unit
+            }
+        }
+    }
+
+    fun decodeSwipe(points: List<SwipePoint>, centers: Map<Char, SwipePoint>): List<String> =
+        keyboard.decodeSwipe(points, centers)
+
+    fun onKeyboardBack(): Boolean = keyboard.onBack()
+
+    private fun enqueueKeyboardAction(action: () -> Unit) {
+        when (machine.phase) {
+            is DictationPhase.Recording -> {
+                // Pause/finalize the current voice segment, insert the typed text, then resume
+                // listening automatically so the user can mix speech and touch input.
+                resumeAfterTyping = true
+                pendingKeyboardActions.addLast(action)
+                stopCurrent()
+            }
+            is DictationPhase.Loading -> {
+                pendingKeyboardActions.addLast(action)
+                cancelPendingLoading()
+                runPendingKeyboardActions()
+            }
+            is DictationPhase.Finishing -> pendingKeyboardActions.addLast(action)
+            else -> action()
+        }
+    }
+
+    private fun runPendingKeyboardActions(): Boolean {
+        if (pendingKeyboardActions.isEmpty()) return false
+        val actions = pendingKeyboardActions.toList()
+        pendingKeyboardActions.clear()
+        for (action in actions) action()
+        return true
+    }
+
+    private fun restartDictationAfterTyping() {
+        val lang = active ?: return
+        val packId = activePackId ?: return
+        if (!hasMicPermission()) return
+        if (!File(models.modelPath(packId)).isFile) return
+        if (machine.phase !is DictationPhase.Idle) return
+        when (val outcome = machine.onOrbTap(canStart = true)) {
+            is TapOutcome.Started -> beginCapture(outcome.token, packId, lang)
+            else -> publish()
+        }
+    }
+
+    private fun availableKeyboardLanguages(): List<String> {
+        val installed = models.installedPackIds.value
+        val available = LinkedHashSet<String>()
+        for (pack in catalog.packs) {
+            if (pack.id in installed) {
+                for (lang in pack.languages) {
+                    if (lang.code in KeyboardLayouts.languages) available.add(lang.code)
+                }
+            }
+        }
+        val pinned = settings.settings.value.pinnedLanguages.filter { it in available }
+        val out = LinkedHashSet<String>()
+        out.addAll(pinned)
+        out.addAll(available)
+        if (out.isEmpty()) out.add("en")
+        return out.toList()
     }
 
     // ---- User actions (called by the keyboard UI) ----
@@ -365,9 +540,10 @@ class ImeController(context: Context, private val graph: AppGraph) {
                 transcript.isBlank() -> FinishOutcome.EMPTY
                 else -> FinishOutcome.COPIED
             }
+            val hadPending = pendingKeyboardActions.isNotEmpty() || resumeAfterTyping
             var bannerText: String? = null
             when (outcome) {
-                FinishOutcome.INSERTED -> bannerText = "Inserted"
+                FinishOutcome.INSERTED -> if (!hadPending) bannerText = "Inserted"
                 FinishOutcome.COPIED -> {
                     if (transcript.isNotBlank()) {
                         bannerText = if (copyToClipboard(transcript)) "Copied" else "Clipboard unavailable"
@@ -377,6 +553,10 @@ class ImeController(context: Context, private val graph: AppGraph) {
             }
             machine.onFinished(token)
             cleanupSession()
+            val shouldRestart = resumeAfterTyping
+            resumeAfterTyping = false
+            runPendingKeyboardActions()
+            if (shouldRestart) restartDictationAfterTyping()
             if (bannerText != null) showBanner(bannerText)
             publish()
         }
@@ -416,6 +596,7 @@ class ImeController(context: Context, private val graph: AppGraph) {
             catalog.packs.firstOrNull { p -> p.id in installed && p.languages.any { it.code == lang.code } }?.id
         }
         if (active == null) permissionCard = false
+        keyboard.sync(active?.code)
         publish()
     }
 
@@ -456,6 +637,8 @@ class ImeController(context: Context, private val graph: AppGraph) {
         bannerJob?.cancel()
         banner = null
         arcExpanded = false
+        // Any half-typed touch-keyboard word is committed before voice takes over composing.
+        keyboard.commitPendingForDictation()
         val conn = currentConnection
         capturedConnection = conn
         editor = conn?.let { OrbEditor(it) }
@@ -509,6 +692,8 @@ class ImeController(context: Context, private val graph: AppGraph) {
         if (kind == ErrorKind.MODEL && damagePackId != null) {
             models.markDamaged(damagePackId, message)
         }
+        resumeAfterTyping = false
+        runPendingKeyboardActions()
         publish()
     }
 

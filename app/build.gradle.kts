@@ -16,8 +16,8 @@ android {
         applicationId = "io.github.codingparsa.orb"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
@@ -79,6 +79,17 @@ android {
             enableV2Signing = true
             enableV3Signing = true
         }
+        create("prerelease") {
+            // Public pre-release signing key committed to the repo so CI builds update each other.
+            // This is NOT a production key; configure a private keystore before any store release.
+            storeFile = rootProject.file("keystore/orb-prerelease.jks")
+            storePassword = "orbprerelease"
+            keyAlias = "orb"
+            keyPassword = "orbprerelease"
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+        }
     }
 
     buildTypes {
@@ -87,9 +98,15 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
-            isMinifyEnabled = false
-            // v0.1.x is distributed as a debug-signed pre-release. Configure a
-            // private release keystore before publishing a production build.
+            // Distributed v0.2+ artifacts are non-debuggable, minified builds signed with the
+            // committed pre-release key (faster Compose/ART execution than the debuggable CI build).
+            signingConfig = signingConfigs.getByName("prerelease")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 

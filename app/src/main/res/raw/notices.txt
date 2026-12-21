@@ -30,6 +30,23 @@ AndroidX / Jetpack Compose and Kotlin — runtime libraries
   Licensed under the Apache License, Version 2.0
   (https://www.apache.org/licenses/LICENSE-2.0).
 
+Keyboard data (offline keyboard layouts, emoji and dictionaries)
+  - Unicode emoji-test data and CLDR en/fa annotations: Copyright (c) Unicode,
+    Inc.; License: Unicode License v3 (https://www.unicode.org/license.txt).
+  - CC-CEDICT (Chinese pinyin candidates): CC BY-SA 4.0 (https://cc-cedict.org).
+  - JMdict (Japanese candidates): Copyright EDRDG (https://www.edrdg.org),
+    CC BY-SA 4.0 (https://www.edrdg.org/edrdg/licence.html).
+  - wordfreq word lists: Copyright Rspeer and contributors
+    (https://github.com/rspeer/wordfreq); Apache-2.0 code, derived data keeps
+    upstream open licenses.
+  - wooorm/dictionaries (https://github.com/wooorm/dictionaries): Hunspell
+    word lists, each retaining its upstream open license.
+  - all-words-in-all-languages (https://github.com/eymenefealtun/all-words-in-all-languages):
+    Copyright Eymen Efe Altun, compilation CC BY 4.0; lists keep their source
+    licenses (see upstream NOTICE.md).
+  - LibreOffice dictionaries (https://github.com/LibreOffice/dictionaries):
+    bundled word lists retain their upstream open licenses.
+
 Silero VAD MIT license
 ----------------------
 

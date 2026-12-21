@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Static verification of the Orb v0.1.1 debug APK against docs/specs/orb-v0.1.md.
+# Static verification of Orb v0.2.0 APKs (debug or release) against docs/specs/orb-v0.2.md.
 # Checks badging, permissions, dual-ABI 16 KB-aligned native libraries, absence of
 # bundled models, bundled license texts, ZIP alignment and v1+v2+v3 signatures.
 #
@@ -29,9 +29,16 @@ trap 'rm -rf "$TMP"' EXIT
 "$AAPT2" dump permissions "$APK" > "$TMP/permissions.txt"
 "$AAPT2" dump xmltree "$APK" --file AndroidManifest.xml > "$TMP/manifest.txt"
 
-grep -q "^package: name='$PKG' versionCode='2' versionName='0.1.1-debug'" "$TMP/badging.txt" \
-    || { echo "FAIL: unexpected package/version" >&2; cat "$TMP/badging.txt" | head -1 >&2; exit 1; }
-echo "ok: package $PKG, version 0.1.1-debug, versionCode 2"
+if grep -q "^package: name='io.github.codingparsa.orb.debug' versionCode='3' versionName='0.2.0-debug'" "$TMP/badging.txt"; then
+    PKG="io.github.codingparsa.orb.debug"
+elif grep -q "^package: name='io.github.codingparsa.orb' versionCode='3' versionName='0.2.0'" "$TMP/badging.txt"; then
+    PKG="io.github.codingparsa.orb"
+else
+    echo "FAIL: unexpected package/version" >&2
+    cat "$TMP/badging.txt" | head -1 >&2
+    exit 1
+fi
+echo "ok: package $PKG, version 0.2.0 (build $(grep -o "versionName='[^']*'" "$TMP/badging.txt" | head -1)), versionCode 3"
 
 grep -q "^minSdkVersion:'26'$" "$TMP/badging.txt" || { echo "FAIL: minSdkVersion is not 26" >&2; exit 1; }
 grep -q "^targetSdkVersion:'36'$" "$TMP/badging.txt" || { echo "FAIL: targetSdkVersion is not 36" >&2; exit 1; }
@@ -88,8 +95,8 @@ from pathlib import Path
 
 apk = Path(sys.argv[1])
 size = apk.stat().st_size
-if size > 25 * 1024 * 1024:
-    sys.exit(f"FAIL: APK is {size} bytes; expected under 25 MiB with no bundled models")
+if size > 40 * 1024 * 1024:
+    sys.exit(f"FAIL: APK is {size} bytes; expected under 40 MiB with no bundled models")
 
 with zipfile.ZipFile(apk) as z:
     names = z.namelist()
@@ -108,8 +115,23 @@ if "assets/catalog.json" not in names:
     sys.exit("FAIL: assets/catalog.json is missing")
 
 assets = sorted(n for n in names if n.startswith("assets/"))
-if assets != ["assets/catalog.json"]:
-    sys.exit(f"FAIL: unexpected bundled assets (no models or license packs expected under assets/): {assets}")
+required_assets = {
+    "assets/catalog.json",
+    "assets/keyboard/emoji.json",
+    "assets/keyboard/cjk_zh.json",
+    "assets/keyboard/cjk_ja.json",
+}
+missing_assets = sorted(required_assets - set(assets))
+if missing_assets:
+    sys.exit(f"FAIL: missing bundled keyboard/catalog assets: {missing_assets}")
+dicts = [n for n in assets if n.startswith("assets/keyboard/dicts/") and n.endswith(".json")]
+if len(dicts) != 71:
+    sys.exit(f"FAIL: expected 71 offline keyboard dictionaries, found {len(dicts)}")
+# AGP includes the (empty/default) baseline profile in release builds.
+profile_assets = {"assets/dexopt/baseline.prof", "assets/dexopt/baseline.profm"}
+unexpected_assets = sorted(set(assets) - required_assets - set(dicts) - profile_assets)
+if unexpected_assets:
+    sys.exit(f"FAIL: unexpected bundled assets: {unexpected_assets}")
 
 model_like = [
     n for n in names
@@ -118,11 +140,16 @@ model_like = [
 if model_like:
     sys.exit(f"FAIL: model/archive-like entries bundled in APK: {model_like}")
 
-for required in ("res/raw/gpl_3_0.txt", "res/raw/notices.txt", "res/raw/ofl_outfit.txt"):
-    if required not in names:
-        sys.exit(f"FAIL: missing bundled license/notice resource {required}")
+raw_required = ("res/raw/gpl_3_0.txt", "res/raw/notices.txt", "res/raw/ofl_outfit.txt")
+if not all(r in names for r in raw_required):
+    # Release resource optimization shortens res paths; verify the three license/notice
+    # text resources are still bundled by count and combined uncompressed size.
+    txts = [n for n in names if n.startswith("res/") and n.endswith(".txt")]
+    total_txt = sum(z.getinfo(n).file_size for n in txts)
+    if len(txts) < 3 or total_txt < 40000:
+        sys.exit(f"FAIL: bundled license/notice resources missing or truncated (txts={txts}, bytes={total_txt})")
 
-print(f"ok: APK {size} bytes; arm64-v8a + armeabi-v7a liborb_tinyasr_jni.so; catalog.json present; no models/archives; license texts bundled")
+print(f"ok: APK {size} bytes; arm64-v8a + armeabi-v7a liborb_tinyasr_jni.so; catalog.json + 71 offline dictionaries + emoji/CJK data present; no models/archives; license texts bundled")
 PY
 
 python3 "$ROOT/scripts/check_apk_16k.py" "$APK"

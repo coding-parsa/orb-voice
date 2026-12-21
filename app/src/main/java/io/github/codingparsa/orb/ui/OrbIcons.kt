@@ -156,6 +156,32 @@ object OrbIcons {
         )
     }
 
+    val Shift: ImageVector by lazy {
+        icon("Shift", "M12,4l-7,7h4v6h6v-6h4z")
+    }
+
+    val Enter: ImageVector by lazy {
+        icon("Enter", "M19,7v4H7.83l2.59,-2.59L9,7l-5,5 5,5 1.41,-1.41L7.83,13H21V7z")
+    }
+
+    val Backspace: ImageVector by lazy {
+        icon(
+            "Backspace",
+            "M22,3H7c-0.69,0 -1.23,0.35 -1.59,0.88L0,12l5.41,8.11C5.77,20.64 6.31,21 7,21h15c1.1,0 2,-0.9 2,-2V5" +
+                "c0,-1.1 -0.9,-2 -2,-2zM19,15.59L17.59,17 14,13.41 10.41,17 9,15.59 12.59,12 9,8.41 10.41,7 14,10.59 " +
+                "17.59,7 19,8.41 15.41,12 19,15.59z",
+        )
+    }
+
+    val Clipboard: ImageVector by lazy {
+        icon(
+            "Clipboard",
+            "M19,2h-4.18C14.4,0.84 13.3,0 12,0S9.6,0.84 9.18,2H5C3.9,2 3,2.9 3,4v16c0,1.1 0.9,2 2,2h14" +
+                "c1.1,0 2,-0.9 2,-2V4c0,-1.1 -0.9,-2 -2,-2zM12,2c0.55,0 1,0.45 1,1s-0.45,1 -1,1 -1,-0.45 -1,-1 0.45,-1 1,-1z" +
+                "M19,20H5V4h2v3h10V4h2v16z",
+        )
+    }
+
     val Palette: ImageVector by lazy {
         icon(
             "Palette",

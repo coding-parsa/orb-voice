@@ -1,33 +1,34 @@
 # Orb Voice
 
 <p align="center">
-  <img src="assets/wordmark.png" alt="Orb Voice — private, on-device voice keyboard powered by TinyASR" width="820">
+  <img src="assets/wordmark.png" alt="Orb Voice — private, on-device voice-first keyboard powered by TinyASR" width="820">
 </p>
 
-<p align="center"><strong>Speak. It types.</strong> A deliberately simple, open-source Android voice-to-text keyboard (IME) powered by <a href="https://github.com/dkaraush/tinyasr">TinyASR</a> — fully on-device, with no account, no cloud, no analytics and no overlay.</p>
+<p align="center"><strong>Speak. Or type.</strong> A deliberately simple, open-source Android keyboard (IME) powered by <a href="https://github.com/dkaraush/tinyasr">TinyASR</a> — a voice-first bubble, a complete touch keyboard with emoji, offline suggestions/autocorrect/swipe, 90+ languages and app-configured themes, all on-device with no account, no cloud, no analytics and no overlay.</p>
 
 > [!IMPORTANT]
-> **`v0.1.1` is a debug-signed pre-release for ARM phones (`arm64-v8a` and `armeabi-v7a`) running Android 8.0+ (API 26+).**
-> Automated CI checks pass: JVM unit tests, a real TinyASR run through the host JNI bridge, lint, dual-ABI APK build and static checks (16 KB pages, v1+v2+v3 signatures), plus **real emulator runtime tests** on API 35 (`arm64-v8a`, 4 KB pages), API 36 (`arm64-v8a`, 16 KB pages) and API 30 (`armeabi-v7a`): package install, packaged JNI engine transcription, the Orb IME UI, language fan open/collapse, language switching and a real dictation start/stop cycle. **No physical Android phone was attached to the build environment**, so microphone capture with real speech, haptics and cross-app keyboard insertion on a physical phone remain **owner checks** — see [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md).
+> **`v0.2.0` is a pre-release for ARM phones (`arm64-v8a` and `armeabi-v7a`) running Android 8.0+ (API 26+).**
+> The v0.2 release artifact is a non-debuggable, R8-minified build signed with the committed `keystore/orb-prerelease.jks` pre-release key (not a production key). It installs as `io.github.codingparsa.orb` (label **Orb**, IME label **Orb Voice**, version `0.2.0`, versionCode 3). The older v0.1.x debug build used the `.debug` package id; uninstall it if you want to replace it with v0.2.0.
+> Automated checks in this workspace: **185 JVM tests pass** (0 failures, 0 errors; the 9 native-engine cases run when the host TinyASR library is built), lint **0 errors / 31 warnings**, catalog/keyboard-data/16 KB script tests pass, both debug and release APKs pass `scripts/verify-apk.sh` (dual ABI, 16 KB alignment, v1+v2+v3), and a physical **Redmi Note 10 Pro (Android 13)** run verified the fixed Persian model download, typing, emoji, swipe, theme switching, language fan, voice dictation and mixed voice+typing. Emulator CI is configured in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the updated flows; remaining physical checks are listed in [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md).
 
-## Download v0.1.1 (pre-release)
+## v0.2.0 build artifact
 
-- **Release:** <https://github.com/coding-parsa/orb-voice/releases/tag/v0.1.1>
-- **Asset:** `orb-voice-v0.1.1-debug.apk` — **13,976,293 bytes** (about 14.0 MB)
-- **SHA-256:** `ce216d84e9c181f4f1589bc7d0ff7835adddc03254a84db1e0c3c150a3249475`
+Built locally from this tree with `./gradlew :app:assembleRelease` (offline with the cached Android dependencies):
+
+- **Release APK:** `app/build/outputs/apk/release/app-release.apk` — **7,095,334 bytes** (about 7.1 MB)
+- **SHA-256:** `ba5e884cdd7b3741b26d466cf9394aee0ab1247dc16454c41ffdbb0f07a14db0`
+- **Debug APK (for adb/CI tests):** `app/build/outputs/apk/debug/app-debug.apk` — 17,372,423 bytes, package `io.github.codingparsa.orb.debug`, version `0.2.0-debug`, versionCode 3
 
 ```bash
-sha256sum orb-voice-v0.1.1-debug.apk
-# ce216d84e9c181f4f1589bc7d0ff7835adddc03254a84db1e0c3c150a3249475  orb-voice-v0.1.1-debug.apk
+sha256sum app/build/outputs/apk/release/app-release.apk
+# ba5e884cdd7b3741b26d466cf9394aee0ab1247dc16454c41ffdbb0f07a14db0  app-release.apk
 ```
 
-This release adds 32-bit ARM (`armeabi-v7a`) support alongside `arm64-v8a` — fixing “App not installed as package appears to be invalid” on 32-bit phones — aligns both ABIs for 16 KB page-size devices, signs with v1+v2+v3 and fixes the API 30 Compose IME host crash; see [`CHANGELOG.md`](CHANGELOG.md). The pre-release is a debug build: it installs as `io.github.codingparsa.orb.debug` (label **Orb**, IME label **Orb Voice**, version `0.1.1-debug`, versionCode 2) and is Android-debug-signed, not production-signed. The release notes carry the same checksum and link to the real-device checklist.
-
-The previous `v0.1.0` pre-release (`orb-voice-v0.1.0-debug.apk`, `arm64-v8a` only, 13,017,134 bytes, SHA-256 `9c71cd6a88d093ef2f14e663bdc84834fefc52d056f7a37a6bed3aa3df6a127e`) remains available in its [original release](https://github.com/coding-parsa/orb-voice/releases/tag/v0.1.0).
+The previous `v0.1.1` release (`orb-voice-v0.1.1-debug.apk`, 13,976,293 bytes, SHA-256 `ce216d84e9c181f4f1589bc7d0ff7835adddc03254a84db1e0c3c150a3249475`) and `v0.1.0` remain on [GitHub Releases](https://github.com/coding-parsa/orb-voice/releases). A public v0.2.0 GitHub release can be produced by tagging this tree; the CI workflow now uploads both `app-debug.apk` and `app-release.apk` as workflow artifacts.
 
 ## UI tour — hand-authored mockups
 
-> **These are UI mockups, not screenshots from a phone.** Every image below is rendered from vector source by [`scripts/gen-assets.py`](scripts/gen-assets.py) to mirror the Compose screens, palette and dimensions. (Emulator screenshots and UI dumps from the runtime tests are attached to CI runs instead.) The keyboard screen shows a neutral host notes app for context; the Orb keyboard itself is the bottom panel with the glowing orb.
+> **These are the v0.1 hand-authored mockups, not screenshots from v0.2.** Every image below is rendered from vector source by [`scripts/gen-assets.py`](scripts/gen-assets.py). The v0.2 keyboard adds the compact voice bubble bar, suggestions/candidates, full key rows and emoji panel described below; real device screenshots were used during verification.
 
 | Home (dark) | Models (dark) |
 | --- | --- |
@@ -45,53 +46,57 @@ The app mark (`assets/logo.png`, also the launcher icon source) is shown here:
 
 ## What Orb does
 
-Orb replaces your keyboard with one round microphone orb and a language chip.
+Orb is a voice-first keyboard that is also a complete, minimal touch keyboard.
 
-- **Tap the orb** → Orb listens, glows with your voice level and shows a live transcript pill while composing text into the focused field. **Tap again** → the final transcript replaces the partial text, composing ends and an `Inserted` confirmation appears.
-- **Tap the language chip** (e.g. `EN`) → up to **5 pinned language circles** and a **settings circle** fan out on an arc above the orb. The active language has a highlighted ring. Tap a language to switch to it and collapse the arc; tap the gear to open Orb's Settings tab; tap the chip, a scrim area or the orb to collapse without recording.
-- **Live typing** — partial results update in place; finalized chunks are committed. A leading space is added only when the text before the cursor needs one, and a trailing space only when the text after the cursor needs one. Words flagged `join` by the engine (e.g. Chinese/Japanese) attach without spaces.
-- **While recording** — the language fan cannot be opened, and the chip is disabled.
-- **Auto-stop** — dictation stops and finalizes automatically at **30 s, 60 s or 120 s** (default **60 s**).
-- **Haptics** — a gentle buzz on start/stop/language switch can be toggled in Settings (subject to the system touch-feedback setting and device motor).
-- **Mid-recording lifecycle** — if the keyboard hides or the field closes while recording, Orb stops and finalizes against the captured input connection only if it is still the current one; otherwise the final transcript is copied to the clipboard and a `Copied` banner is shown. A result is never typed into a different field.
-- **Inline errors, never crashes** — missing microphone permission shows a card with **Grant microphone**; no installed model shows **No voice model yet** with **Open Models**; download/engine failures show the reason with **Retry** / **Open Models**.
-- **Back** — when the language fan is expanded, Back collapses it; otherwise Android hides the keyboard as usual.
+### Voice bubble
+- **Hold the bubble to speak, release to finish** (Telegram-style), or **tap once for hands-free** start/stop. During recording the bubble glows with your mic level and the live transcript is composed into the focused field; stopping shows `Inserted`.
+- **Tap the language chip** (`EN`, `FA`, …) to fan up to **5 pinned language circles** plus a settings circle around the voice bar. The active language has a highlighted ring; tapping a language switches the active voice language and collapses the fan.
+- **Live typing** — partial results update in place; finalized chunks are committed. Leading/trailing spaces follow the surrounding text; `join` words (Chinese/Japanese) attach without spaces.
+- **Mix voice and touch typing** — pressing any touch key/emoji while recording commits the current voice segment, inserts the typed text at the cursor, and automatically resumes dictation so you can speak → type a URL/word/emoji → keep speaking. Backspace during dictation deletes and keeps listening.
+- **Auto-stop** — stops and finalizes at **30 / 60 / 120 s** (default 60 s). Haptics and optional key click sound are configurable.
+- **Mid-recording lifecycle** — hiding the keyboard/closing the field finalizes only into the captured connection if it is still current; otherwise the final transcript is copied to the clipboard (`Copied` banner). A result is never typed into a different field.
+- **Errors never block typing** — missing model, microphone permission or engine errors show a compact banner above the keys with **Open Models** / **Grant microphone** / **Retry**; letter keys keep working.
+- **Back** closes an open language fan, emoji/symbols panel or shift state before hiding the keyboard.
+
+### Complete touch keyboard
+- Key rows for letters, **Shift / Caps Lock** (double-tap), auto-capitalization, grapheme-safe **Backspace** with hold-to-repeat, smart **Enter** (Send / Search / Go / Done / Next / Newline), **Space** with double-space period, `?123` numbers/symbols layer, language/globe key, emoji key, clipboard actions (Copy / Cut / Paste / Select all), cursor left/right keys, key previews and long-press alternate-character popups.
+- **All 94 catalog languages (99 entries) map to a touch layout** (25 layouts covering Latin, Cyrillic, Arabic/Persian/Urdu, Hebrew, Greek, Georgian, Armenian, Ethiopic, Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam, Sinhala, Thai, Lao, Khmer, Myanmar, Hangul, Japanese and Chinese). Caseless scripts with many characters (Indic/Brahmic) have a shift/secondary page. RTL layouts are supported.
+- **CJK composition**: algorithmic 2-set **Hangul** composition; **Japanese** romaji→kana + kana→kanji candidates (compact JMdict-derived data); **Chinese** pinyin → simplified/traditional Hanzi candidates (compact CC-CEDICT-derived data), including localized CJK punctuation.
+- **Suggestions, autocorrect and swipe typing for every language**: 71 compact offline word lists are bundled (frequency-ranked where frequency data is available, open word lists for the rest); suggestions appear above the keys, autocorrect runs on space/enter, and swipe gestures are decoded by a generic spatial+frequency scorer.
+- **Emoji picker**: ~1,900 Unicode emojis with categories, English **and Persian** keyword search, persisted recents, skin-tone long-press variants, and version filtering against the device's emoji font so newer emojis do not render as tofu boxes.
+- **Password fields** disable suggestions, autocorrect and emoji recents; text is only ever inserted through the focused field's `InputConnection`.
 
 ### Model library — no models bundled
+The APK contains **no ASR models**. All **38 official TinyASR packs** (37 current + legacy `en-fa`) are searchable in **Models** by pack/language name or code:
 
-The APK contains **no ASR models**. All **38 official TinyASR packs** (37 current packs plus the legacy `en-fa` pack) are browsable and searchable in **Models** by pack name, language name or language code:
-
-- Download uses Android's `DownloadManager` to app-specific external storage, with progress, **Cancel**, and **Retry**.
-- Every archive is verified on-device against the exact compressed **size** and **SHA-256** pinned in [`app/src/main/assets/catalog.json`](app/src/main/assets/catalog.json) (generated from upstream metadata for commit `fcb04d3b46fde69a6f73461a75567f94d613f0f9`).
-- Unpacking is bounded (256 MB for a model pack, 64 MB for the VAD helper), requires gzip to decode cleanly, checks the uncompressed file starts with the `TZF` model magic, writes to a temporary file and atomically renames into app-private storage. Corrupt or mismatched files are deleted and reported as a failed install.
-- Download IDs and progress are persisted/reconciled across process death and app restarts. Cancel removes the `DownloadManager` job and partial files.
-- The **Silero VAD** helper (`silero_vad.onnx`, 1.9 MB compressed / 2.2 MB unpacked) downloads automatically with the first pack.
-- **One resident pack at a time**: the engine frees the previous pack before loading a new one when the active language changes.
-- Removing a pack deletes its file, unpins its languages and falls back to another pinned language (or `NoModel`). Removing all models is available in Settings with confirmation.
+- Download uses Android `DownloadManager` to app-specific external storage, with progress, **Cancel**, **Retry**.
+- Every archive is verified on-device against the exact compressed **size + SHA-256** from [`app/src/main/assets/catalog.json`](app/src/main/assets/catalog.json), now generated from the **actual bytes served by the pinned GitHub raw URLs** for commit `fcb04d3b46fde69a6f73461a75567f94d613f0f9` (the v0.1.1 catalog mixed Hugging Face metadata with GitHub files, causing 15 packs — including Persian `fa` — to fail verification at 100%).
+- Unpacking is bounded (256 MB pack / 64 MB helper), requires valid gzip, checks the `TZF` model magic, writes to a temp file and atomically renames into app-private storage; corrupt files are removed and reported with Retry.
+- Download IDs/progress persist across process death; cancel removes the DownloadManager job and partial files. **Silero VAD** (1.9 MB compressed / 2.2 MB unpacked) downloads automatically with the first pack.
+- **One resident pack at a time** in the engine; removing a pack deletes its file, unpins its languages and falls back to another pinned language or `NoModel`.
 
 ### Companion app
+Three tabs in the bespoke Orb theme (coral / magenta / violet over deep ink or porcelain, bundled Outfit typeface, hand-drawn `OrbIcons`):
 
-Three tabs in the bespoke Orb theme (warm coral / magenta / violet over deep ink in dark mode and porcelain in light mode, bundled **Outfit** typeface, hand-drawn `OrbIcons` — no third-party icon packs):
-
-- **Home** — live setup checklist (microphone permission, enable Orb keyboard, switch to Orb, get a model), a "Start with English" card that downloads the 33.4 MB `en-ru-uk` pack when nothing is pinned, an on-device practice field, and a privacy card. The four steps open the relevant system screen / permission prompt / Models tab.
-- **Models** — installed count, on-device storage total, search, VAD status card, and pack cards with install state and a detail sheet for pinning/unpinning languages.
-- **Settings** — language fan (pin/unpin, max 5, choose active), auto-stop (30/60/120 s), haptic feedback toggle, theme (System / Light / Dark), on-device models (size, remove all), privacy statement, and **About Orb** (version, source/upstream links, **Licenses & notices** showing the GPL-3.0, Silero VAD MIT and Outfit OFL texts).
+- **Home** — live setup checklist, "Start with English" card, practice field (voice or typing), privacy card.
+- **Models** — installed count/storage, search, VAD status, pack cards with install state, detail sheet for pinning/unpinning languages.
+- **Settings** — language fan, auto-stop, haptics, **Keyboard appearance** (6 themes, 7 accent colors, theme/gradient/photo background via Android Photo Picker, 3 key fonts, Compact/Standard/Tall height, key click sound, reset), **Keyboard typing** (word suggestions, autocorrect, swipe typing, double-space period, typing-language override), on-device models, privacy, About, licenses & notices.
 
 ## Install and first run (sideload)
 
-**Requirements:** an Android phone with `arm64-v8a` or `armeabi-v7a` on **Android 8.0 (API 26) or newer**, a microphone, and internet access for the initial model download. The APK contains both `arm64-v8a` and `armeabi-v7a` native libraries. Budget about 14 MB for the app, plus ~33.4 MB compressed / ~38.3 MB unpacked for the English pack and ~2.2 MB unpacked for the VAD helper.
+**Requirements:** Android phone with `arm64-v8a` or `armeabi-v7a` on **Android 8.0 (API 26)+**, a microphone, and internet for the initial model download. Budget ~7 MB for the v0.2 release APK (or ~17 MB for the debuggable test build), plus ~33.4 MB compressed / ~38.3 MB unpacked per model pack and ~2.2 MB unpacked for the VAD helper.
 
-1. Download `orb-voice-v0.1.1-debug.apk` from the [v0.1.1 release](https://github.com/coding-parsa/orb-voice/releases/tag/v0.1.1) and check its SHA-256 (above).
-2. On the phone, allow installing unknown apps for the browser/file manager you use, open the APK, and install **Orb**. Android may warn that the build is debug-signed — that is expected for this pre-release.
-3. Open **Orb**. On **Home**, tap **Start with English** (or pick packs in **Models**). This downloads `en-ru-uk` and the Silero VAD helper, verifies them and pins English.
-4. Follow the **Set up Orb** checklist:
-   - **Microphone permission** → tap **Grant** and allow.
-   - **Enable Orb keyboard** → enable **Orb Voice** in the system Input method screen.
-   - **Switch to Orb keyboard** → choose **Orb Voice** in the keyboard picker.
-5. Open any text field (for example Orb's **Practice field**), switch to **Orb Voice**, tap the orb and speak: *"Hello, this is Orb typing for me."* Tap the orb again to finish.
-6. Tap the **EN** chip beside the orb to try the language fan, and visit **Settings → About Orb → Licenses & notices** for the bundled license texts.
+1. Install `app/build/outputs/apk/release/app-release.apk` (or the CI artifact `app-release.apk`) on the phone. Allow installing unknown apps for your browser/file manager; the pre-release is signed with the public pre-release key (not production-signed).
+2. Open **Orb**. On **Home**, tap **Start with English** (or pick any pack in **Models** — all 38 now download and verify). This downloads the pack + Silero VAD, verifies them and pins the language.
+3. Follow the **Set up Orb** checklist: grant **Microphone**, **Enable Orb keyboard**, **Switch to Orb keyboard**.
+4. Open any text field (or Orb's **Practice field**):
+   - **Hold the voice bubble** and speak, then release; or **tap** it for hands-free start/stop.
+   - **Type** with the touch keys, switch languages with the globe key, open **?123** for numbers/symbols, open **☺** for emoji (including search and recents), and use the clipboard/cursor keys.
+   - While recording, type a word/URL/emoji with the touch keys — Orb commits the voice segment, inserts your text, and resumes listening.
+5. Try **Settings → Keyboard appearance / Keyboard typing** to change theme, accent, background (including a photo from the gallery), font, height, sound, suggestions/autocorrect/swipe and typing language.
+6. See **Settings → About Orb → Licenses & notices** for third-party notices (including keyboard data sources).
 
-Real-device testing steps and expected results are listed in [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md). Please report failures with device/Android version and reproduction steps via [GitHub Issues](https://github.com/coding-parsa/orb-voice/issues).
+Real-device testing steps are in [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md). Report failures with device/Android version and steps via [GitHub Issues](https://github.com/coding-parsa/orb-voice/issues).
 
 ## Privacy
 
@@ -99,13 +104,14 @@ Orb is built so your voice stays yours.
 
 - **Audio is captured only while you are dictating**, through Android's `RECORD_AUDIO` permission (`AudioRecord`, 16 kHz mono PCM16, `VOICE_RECOGNITION` source with `MIC` fallback). Audio is processed in memory as normalized floats and is never written to app storage, shared storage, MediaStore or external folders. There is no audio-file transcription.
 - **All speech recognition runs locally** in TinyASR on the phone's CPU. There is no cloud service, account, sync, telemetry, analytics, crash reporter or advertising SDK.
-- **The network is used only to download official model archives** from the catalog URLs (GitHub raw files pinned to the upstream commit), verified against the SHA-256 and size bundled in `catalog.json`. Cleartext HTTP traffic is disabled (`usesCleartextTraffic="false"`). All other features work offline once a model and the VAD helper are installed.
+- **The network is used only to download official model archives** from the catalog URLs (GitHub raw files pinned to the upstream commit), verified against the SHA-256 and size bundled in `catalog.json`. Cleartext HTTP traffic is disabled (`usesCleartextTraffic="false"`). Touch typing, layouts, emoji, dictionaries, themes and suggestion/swipe/CJK processing work **fully offline** with no network requests.
 - **No overlay and no accessibility service.** Orb is a standard `InputMethodService`. It requests only:
   - `RECORD_AUDIO` — voice capture while dictating;
   - `INTERNET` — download user-chosen model packs and the VAD helper;
   - `ACCESS_NETWORK_STATE` — let `DownloadManager` report download state.
   AndroidX adds its internal signature-level `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; there are no storage, location, contacts or "display over other apps" permissions, and there is no `AccessibilityService`, `SYSTEM_ALERT_WINDOW` or overlay service.
-- **Data stays on-device.** Settings and download state live in a private `SharedPreferences` file; installed models live under app-private `files/models/` and `files/vad/`. Android backup is disabled (`allowBackup="false"`). Uninstalling the app or choosing **Remove all models** deletes the downloaded files.
+- **Data stays on-device.** Settings, download state and emoji recents live in private `SharedPreferences` files; installed models live under app-private `files/models/` and `files/vad/`; a custom keyboard background photo is read only from the URI you choose with Android Photo Picker. Android backup is disabled (`allowBackup="false"`). Uninstalling the app or choosing **Remove all models** deletes the downloaded files.
+- **Keyboard data is bundled offline** under `assets/keyboard/` (emoji metadata ~0.3 MB, 71 dictionaries ~6 MB, CJK candidate data ~2.5 MB; ~8.2 MB uncompressed before APK compression). No keystrokes or suggestions leave the device; password fields disable suggestions/autocorrect/emoji recents.
 - In the keyboard, text is inserted only through the focused field's `InputConnection` while Orb is the active keyboard. If that field disappears mid-dictation, the final text is copied to the clipboard (user-visible `Copied` banner) instead of being sent elsewhere.
 
 The same statement appears in the app under **Settings → Privacy**.
@@ -117,7 +123,8 @@ Orb is a single `:app` module: Kotlin + Jetpack Compose Material 3 UI, a standar
 ```text
 app/src/main/
 ├── AndroidManifest.xml          # 3 permissions, OrbImeService bound by BIND_INPUT_METHOD
-├── assets/catalog.json          # generated: 38 packs + VAD, sizes, SHA-256, pinned URLs
+├── assets/catalog.json          # generated: 38 packs + VAD, sizes/SHA-256 from the pinned GitHub bytes
+├── assets/keyboard/             # offline emoji.json, cjk_zh/ja.json, dicts/*.json (71 languages)
 ├── cpp/
 │   ├── CMakeLists.txt           # builds liborb_tinyasr_jni.so from tinyasr_jni.c + prebuilt libtinyasr.a
 │   ├── tinyasr.h                # copied from upstream at the pinned commit
@@ -128,8 +135,9 @@ app/src/main/
     ├── data/                             # Catalog, DownloadMessages, ModelInstaller, ModelManager, Settings*
     ├── download/DownloadBackend.kt       # seam over Android DownloadManager
     ├── engine/                           # NativeBridge, EngineController, TranscriptAssembler, SeparatorRules
-    ├── ime/                              # OrbImeService, ImeController, DictationStateMachine, OrbEditor, SatelliteLayout
-    └── ui/                               # OrbVisuals, OrbIcons, theme/, app/ (Home/Models/Settings), ime/ (keyboard Compose UI)
+    ├── keyboard/                         # pure JVM-testable keyboard brain: layouts, comp., emoji, dictionaries, controller
+    ├── ime/                              # OrbImeService, ImeController, DictationStateMachine, OrbEditor, AndroidKeyboardEditor, SatelliteLayout
+    └── ui/                               # OrbVisuals, OrbIcons, KeyboardColors, theme/, app/ (Home/Models/Settings), ime/ (keyboard Compose UI)
 ```
 
 ### Key flows and contracts
@@ -142,7 +150,11 @@ app/src/main/
 - **JNI bridge.** `tinyasr_jni.c` exposes `nativeVersion`, `nativeLoad(asrPath, vadPath)`, `nativeFree`, `nativeLangs`, `nativeSessionNew`, `nativeSessionPush`, `nativeSessionFinish`, `nativeSessionFree` and `nativeLastError`. JSON crosses JNI as UTF-8 `byte[]` (never modified UTF-8) so every script and non-BMP character survives. Model loading enforces regular-file and size-limit checks (256 MB model / 64 MB VAD), rejects empty paths and unknown language codes, and tolerates null/zero/double-freed handles.
 - **Native build.** `scripts/build-native.sh` fetches the pinned TinyASR commit sparse (no upstream models), checks the checked-out commit hash, cross-compiles `libtinyasr.a` for `aarch64-linux-android` (`arm64-v8a`) and `armv7-linux-androideabi` (`armeabi-v7a`, with NEON explicitly enabled because TinyASR's ARM kernels require it) using NDK r27 clang, and copies the archives to the git-ignored `app/src/main/cpp/prebuilt/<abi>/`. CMake sets `ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES` and `-Wl,-z,max-page-size=16384` on the JNI library for both ABIs, and links `tinyasr_jni.c` + `libtinyasr.a` into `liborb_tinyasr_jni.so`. The optional `--host` mode builds the same static library for x86_64 to test the exact bridge against the real engine.
 - **Downloads and installs.** `ModelManager` drives `DownloadManager` through `DownloadBackend`, persists download IDs and installed state in `SharedPreferences`, reconciles on launch/resume, and runs `ModelInstaller` (size + SHA-256 check → bounded gzip unpack → TZF magic check → temp file → atomic rename → cleanup on any failure). `ModelInstaller` is pure JVM code and is unit-tested on the host.
-- **Catalog generation.** `scripts/gen_catalog.py` generates `catalog.json` from the pinned upstream revision and Hugging Face LFS metadata (sizes/SHA-256); `--check` verifies the committed catalog is current. The catalog has 38 packs, 94 distinct language codes (99 pack-language entries) and the VAD helper.
+- **Catalog generation.** `scripts/gen_catalog.py` downloads (cached in `~/.cache/orb-build/models`) and validates the actual pinned GitHub raw `.gz` files, then computes and writes their exact sizes and SHA-256; `--check` verifies the committed catalog matches those bytes. The catalog has 38 packs, 94 distinct language codes (99 pack-language entries) and the VAD helper. `scripts/test_gen_catalog.py` covers cache/download/validation/catalog building.
+- **Touch keyboard core.** `keyboard/KeyboardController` is a pure JVM-tested state machine (keys, shift/caps, secondary pages, popups, composing, suggestions/autocorrect/swipe, emoji, clipboard/cursor, language cycling, password privacy). `KeyboardLayouts` maps every catalog language to 25 layouts; `Composition.kt` implements Hangul, romaji→kana and pinyin helpers; `DictionaryEngine.kt` implements per-language suggestions, autocorrect and swipe decoding; `EmojiCatalog.kt` parses the generated emoji asset. `AndroidKeyboardEditor` adapts `InputConnection`/`EditorInfo`.
+- **Typing while dictating.** Touch-key actions go through `ImeController.enqueueKeyboardAction`: during `Recording` the current voice segment is stopped/finalized, the typed action is queued and applied, then dictation automatically restarts in the same language. Any pending touch-keyboard composing word is committed before voice starts.
+- **Keyboard assets.** `scripts/gen_emoji.py` builds `emoji.json` from Unicode emoji-test + CLDR en/fa annotations (with per-emoji version for device filtering); `scripts/gen_keyboard_data.py` builds the 71 word dictionaries (wordfreq / wooorm dictionaries / all-words / LibreOffice fallbacks) and CC-CEDICT/JMdict candidate maps. `scripts/test_keyboard_data.py` validates them.
+- **Release build.** `release` is non-debuggable, R8-minified and resource-shrunk, signed with the committed pre-release key (`keystore/orb-prerelease.jks`, password in `app/build.gradle.kts`; explicitly not a production key). `debug` stays debuggable for CI instrumentation/run-as seeding. `scripts/verify-apk.sh` accepts either APK and verifies package/version, permissions, dual ABI, 16 KB alignment, signatures, assets and license resources.
 
 ### Dependencies and versions
 
@@ -150,7 +162,7 @@ app/src/main/
 - `minSdk 26`, `compileSdk`/`targetSdk 36`, build-tools **36.0.0**, NDK **27.0.12077973**, CMake **3.22.1**.
 - Only AndroidX / Compose dependencies at runtime; JSON via `org.json`; downloads via `DownloadManager`. No third-party ASR, analytics, UI or icon libraries.
 - TinyASR pinned at commit `fcb04d3b46fde69a6f73461a75567f94d613f0f9` (C API version 9).
-- No bundled models, no bundled icon packs; Outfit fonts are bundled under OFL-1.1.
+- No bundled ASR models, no bundled icon packs; Outfit fonts are bundled under OFL-1.1, and offline keyboard JSON assets (emoji, dictionaries, CJK candidates) are bundled with the attributions in [`NOTICE`](NOTICE).
 
 ## Build from source
 
@@ -161,12 +173,14 @@ Prerequisites: JDK 17, Android SDK with platform 36 / build-tools 36.0.0 / NDK 2
 rustup target add aarch64-linux-android armv7-linux-androideabi
 scripts/build-native.sh --host
 
-# 2. Build the debug APK and run lint/unit tests
-./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
+# 2. Build debug + release APKs, run unit tests and lint
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+# APKs: app/build/outputs/apk/debug/app-debug.apk
+#       app/build/outputs/apk/release/app-release.apk
 
-# 3. Verify the APK statically (permissions, ABI, no bundled models, licenses)
-scripts/verify-apk.sh
+# 3. Verify both APKs statically (permissions, ABI, assets, no models, licenses)
+scripts/verify-apk.sh app/build/outputs/apk/debug/app-debug.apk
+scripts/verify-apk.sh app/build/outputs/apk/release/app-release.apk
 ```
 
 `ANDROID_HOME` defaults to `~/Android/Sdk`; set `ANDROID_NDK_HOME` if your NDK is elsewhere. For throttled networks, pass a Google Maven mirror with `-PorbGoogleMaven=https://your.mirror/google` (used for local verification here; CI uses the default repositories).
@@ -188,56 +202,65 @@ scripts/test-host-engine.sh
 ### Catalog, assets and CI
 
 ```bash
-python3 scripts/gen_catalog.py --check   # verify committed catalog against pinned upstream metadata
-python3 scripts/gen_catalog.py           # regenerate catalog.json (needs network + pinned upstream metadata)
+python3 scripts/gen_catalog.py --check   # verify committed catalog against pinned GitHub bytes (cached)
+python3 scripts/gen_catalog.py           # regenerate catalog.json (downloads/caches/validates pinned files)
+python3 scripts/test_gen_catalog.py      # generator unit tests (no network)
+python3 scripts/test_keyboard_data.py    # validate 71 dictionaries + emoji/CJK assets
+python3 scripts/gen_emoji.py --check     # verify emoji.json matches Unicode/CLDR sources
+python3 -m venv .venv && .venv/bin/pip install wordfreq  # optional frequency source
+.venv/bin/python scripts/gen_keyboard_data.py            # rebuild dictionaries/CJK
 
 # Regenerate README assets (needs Pillow, rsvg-convert and Outfit installed for fontconfig,
 # or pass ORB_FONT_DIR=/path/to/outfit-ttfs)
 python3 scripts/gen-assets.py
 ```
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pushes to `main`, pull requests and manual dispatch: JDK 17, Android SDK packages (platform 36, build-tools 36.0.0, NDK r27, CMake 3.22.1), Rust with the `aarch64-linux-android` and `armv7-linux-androideabi` targets, cached + verified test models, native libraries for both ABIs + host, `scripts/test-host-engine.sh`, `lintDebug`, `assembleDebug`, `assembleDebugAndroidTest`, `scripts/verify-apk.sh`, and uploads the debug APK as a workflow artifact. A second job matrix boots Android emulators (API 35 `arm64-v8a` 4 KB, API 36 `arm64-v8a` 16 KB, API 30 `armeabi-v7a` 4 KB), installs that exact APK, seeds the verified model + VAD, checks the Home UI, runs `NativeBridgeDeviceTest` and `ImeFlowDeviceTest`, and uploads device/logcat/UI dumps. No secrets are required.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pushes to `main`, pull requests and manual dispatch: JDK 17, Android SDK packages (platform 36, build-tools 36.0.0, NDK r27, CMake 3.22.1), Rust with the `aarch64-linux-android` and `armv7-linux-androideabi` targets, cached + verified test models, native libraries for both ABIs + host, `scripts/test-host-engine.sh`, script unit tests, `lintDebug`, `assembleDebug`, `assembleDebugAndroidTest`, `assembleRelease`, static verification of both APKs, and uploads debug/release/test APKs as workflow artifacts. A second job matrix boots Android emulators (API 35 `arm64-v8a` 4 KB, API 36 `arm64-v8a` 16 KB, API 30 `armeabi-v7a` 4 KB), installs the debug APK, seeds the verified model + VAD, checks the Home UI, runs `NativeBridgeDeviceTest` and the updated `ImeFlowDeviceTest` (fan, language switch, typing, symbols, emoji, dictation), and uploads device/logcat/UI dumps. No secrets are required.
 
 ## Verification
 
-Recorded on **2026-12-21** (local Linux x86_64 JDK 17 / NDK 27.0.12077973 / CMake 3.22.1, plus GitHub Actions CI run [`50782504093`](https://github.com/coding-parsa/orb-voice/actions/runs/50782504093) with KVM emulators). These results cover host tests, static/build checks and emulator runtime checks; they do not substitute for physical-phone checks in the checklist.
+Recorded on **2026-12-21** on local Linux x86_64 (JDK 17 / Android SDK 36 / NDK 27.0.12077973 / CMake 3.22.1) and a physical **Redmi Note 10 Pro (Android 13 / API 33, arm64-v8a)** attached over USB. Emulator CI was not re-run locally after the v0.2 changes; the workflow is updated for v0.2.
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Catalog freshness | `python3 scripts/gen_catalog.py --check` | Up to date: 38 packs |
-| JVM unit tests + host test (no native lib) | `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` | **120 tests, 0 failures, 0 errors, 9 skipped** (the 9 `NativeBridgeHostTest` cases, which require the host library) |
-| Real TinyASR engine host test | `scripts/test-host-engine.sh` | **120 tests, 0 failures, 0 errors, 0 skipped**; `NativeBridgeHostTest: tests=9 skipped=0 failures=0 errors=0` |
-| Reference transcription through host JNI + `TranscriptAssembler` | part of `NativeBridgeHostTest` | `"Hello, this is a test of the voice keyboard. How are you doing today? I would like to order to large pizzas..."` |
-| 16 KB ELF/ZIP checks | `python3 -m unittest scripts/test_check_apk_16k.py` | **15 tests, 0 failures** (ELF64 + ELF32 `PT_LOAD` alignment, ZIP alignment, uncompressed `.so`) |
-| Android lint | `./gradlew :app:lintDebug` | Passes: **0 errors**, 28 warnings (e.g. intentional synchronous `SharedPreferences.commit()` for download/install reconciliation, version-update notices) |
-| Debug APK | CI `assembleDebug` (run 50782504093) | `app-debug.apk`, **13,976,293 bytes**, SHA-256 `ce216d84e9c181f4f1589bc7d0ff7835adddc03254a84db1e0c3c150a3249475` |
-| APK badging | `aapt2 dump badging` | package `io.github.codingparsa.orb.debug`, versionCode 2, versionName `0.1.1-debug`, minSdk 26, targetSdk 36, native-code `arm64-v8a` + `armeabi-v7a` |
-| Static APK checks | `scripts/verify-apk.sh` | Passes: only `RECORD_AUDIO`, `INTERNET`, `ACCESS_NETWORK_STATE` (+ AndroidX internal receiver permission); no accessibility/overlay/backup/cleartext; `lib/arm64-v8a/liborb_tinyasr_jni.so` and `lib/armeabi-v7a/liborb_tinyasr_jni.so` present, no other ABIs; 16 KB aligned for both ELF classes; v1+v2+v3 signatures verified; `assets/catalog.json` only, no model/archive assets; GPL/NOTICE/OFL raw texts bundled |
-| Emulator runtime — API 35, `arm64-v8a`, 4 KB pages | CI job `Emulator runtime tests (api35-4k-arm64)` | **Passed**: APK installed (`primaryCpuAbi=arm64-v8a`), Home UI verified, `NativeBridgeDeviceTest` transcribed the reference WAV via the packaged JNI, `ImeFlowDeviceTest` passed the fan open/collapse, language switch and real dictation start/stop cycle (15.9 s / 38.5 s) |
-| Emulator runtime — API 36, `arm64-v8a`, 16 KB pages | CI job `Emulator runtime tests (api36-16k-arm64)` | **Passed** with `pageSize=16384`: APK installed, Home UI verified, `NativeBridgeDeviceTest` transcription, `ImeFlowDeviceTest` full IME flow (17.6 s / 52.0 s) |
-| Emulator runtime — API 30, `armeabi-v7a`, 4 KB pages | CI job `Emulator runtime tests (api30-4k-armeabi-v7a)` | **Passed**: APK installed with `primaryCpuAbi=armeabi-v7a` (on an x86_64 emulator's `lib/arm` translation), Home UI verified (Compose host fix), `NativeBridgeDeviceTest` transcription, `ImeFlowDeviceTest` full IME flow (23.5 s / 33.8 s) |
+| Catalog freshness | `python3 scripts/gen_catalog.py --check` | Up to date: 38 packs; all sizes/SHA-256 recomputed from pinned GitHub bytes (15 packs corrected vs v0.1.1) |
+| Script unit tests | `python3 scripts/test_gen_catalog.py; python3 scripts/test_keyboard_data.py; python3 scripts/test_check_apk_16k.py` | **13 + 3 + 15 tests, 0 failures** |
+| JVM unit tests (no native lib) | `./gradlew :app:testDebugUnitTest` | **185 tests, 0 failures, 0 errors, 9 skipped** (the 9 `NativeBridgeHostTest` cases need the host library) |
+| Real TinyASR engine host test | `scripts/test-host-engine.sh` | **185 tests, 0 failures, 0 errors, 0 skipped**; `NativeBridgeHostTest: tests=9 skipped=0 failures=0 errors=0` |
+| Android lint | `./gradlew :app:lintDebug` | Passes: **0 errors**, 31 warnings |
+| Release APK | `./gradlew :app:assembleRelease` | `app-release.apk`, **7,095,334 bytes**, SHA-256 `ba5e884cdd7b3741b26d466cf9394aee0ab1247dc16454c41ffdbb0f07a14db0` |
+| Debug APK | `./gradlew :app:assembleDebug` | `app-debug.apk`, **17,372,423 bytes**, SHA-256 `05e9334b24090fe83b0cd578d2770634ec4d18accb45e9d89ffce38c0b1b9e99` |
+| APK badging | `aapt2 dump badging` / `scripts/verify-apk.sh` | release package `io.github.codingparsa.orb` version `0.2.0` code 3; debug `io.github.codingparsa.orb.debug` `0.2.0-debug` code 3; minSdk 26, targetSdk 36, `arm64-v8a` + `armeabi-v7a` |
+| Static APK checks | `scripts/verify-apk.sh app/build/outputs/apk/{debug,release}/...apk` | Both pass: only `RECORD_AUDIO`, `INTERNET`, `ACCESS_NETWORK_STATE` (+ AndroidX receiver permission); no accessibility/overlay/cleartext/backup; dual ABI 16 KB aligned; v1+v2+v3 signatures; `assets/catalog.json` + 71 dictionaries + emoji/CJK assets, no model archives; license notices bundled |
+| Physical phone — fixed model download | Release APK on Redmi Note 10 Pro (Android 13) | Persian `fa` pack (35.8 MB; previously failed at 100%) downloaded and became **Installed**; VAD installed; detail sheet shows updated 35.8 MB size; storage total 40.5 MB |
+| Physical phone — touch keyboard | Release APK on Redmi Note 10 Pro | Auto-capitalized typing (`Hello` from taps), suggestions (`hell`, `hello`), `?123`/symbols, emoji panel (categories, search mode), backspace, emoji insert/delete, language layouts (EN Latin / FA Arabic-script RTL), swiping on the Persian layout decoded `صف `, long-press/popup logic unit-tested |
+| Physical phone — voice + mixed typing | Release APK on Redmi Note 10 Pro | Hold/tap bubble recording, live transcript, release/stop, final text inserted (`To me, it's not. A short moment.`), JNI engine loaded from release APK; pressing a key during recording committed the voice segment, inserted the key, and automatically restarted listening |
+| Physical phone — customization | Release APK on Redmi Note 10 Pro | Settings → Keyboard appearance renders all themes/accents/background/font/height controls; switching to **Midnight Blue** applied live to the keyboard; Home header status-bar overlap fixed |
+| Physical phone — performance | `adb shell dumpsys gfxinfo` (release build, 6 flings per tab) | Home: 2.67% janky, 90th pct 22 ms; Models: 2.05% janky, 90th 13 ms; Settings: 3.52% janky, 90th 17 ms. The old debuggable build measured 14.29% janky / 90th 36 ms on Models — shipping the minified non-debuggable release build removed the lag |
+| Emulator CI v0.2 | `.github/workflows/ci.yml` | Workflow updated to build/verify both APKs and run updated `ImeFlowDeviceTest` (typing/symbols/emoji + dictation) on API 35/36/30; **not yet run in this workspace** |
 
-> **Not verified here:** installing or running the APK on a physical phone, real microphone capture with speech into other apps, IME lifecycle/insertion in other apps, haptics, rotation/split-screen, airplane-mode dictation after reboot. Emulator runs used `-no-audio` (dictation start/stop and error-free idle transition were verified, not spoken transcription through the phone microphone). Those are listed as owner checks in [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md). The unit tests for the IME state machine, editor/separators, transcript assembler, installer, settings, catalog and satellite layout run on the host JVM, not on Android.
-
-The `v0.1.1` release APK attached to GitHub Releases is the exact file with the size and SHA-256 above (built and runtime-tested in CI run 50782504093).
+> **Not yet verified here:** emulator CI run for v0.2; photo-picker custom background end-to-end; cross-app typing/dictation beyond Orb's practice field; skin-tone long-press picker on device; all 25 layouts on device (layout coverage, composition, dictionary presence and CJK candidates are covered by JVM tests); offline behavior after reboot; split-screen/rotation. Those remain owner checks in [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md). The v0.1.1 CI run 50782504093 remains historical evidence for the earlier release only.
 
 ## Real-device testing
 
-[`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md) is the owner's step-by-step checklist: checksum, install, first pack + VAD download (including cancel/resume/airplane-mode errors), enabling the IME, dictation in at least two apps, cursor/separator cases, auto-stop, haptics, theme, language fan, Back, field switching/keyboard hiding mid-recording, screen lock, revoked permissions, corrupt model handling, offline/reboot persistence and privacy checks. Results can be recorded in the table at the bottom of that file.
+[`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md) is the owner's step-by-step checklist updated for v0.2: fixed catalog downloads, touch typing/emoji/symbols/clipboard/cursor, all-language and CJK layouts, suggestions/autocorrect/swipe, mixed voice+typing, hold/tap bubble, theme/background/font/sound/height customization, performance and the earlier lifecycle/privacy/offline checks. Results can be recorded in the table at the bottom.
 
 ## License and attribution
 
 Orb Voice is free software licensed under the **GNU General Public License, version 3 or later** (`GPL-3.0-or-later`). See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
 
 - **TinyASR** — speech recognition engine and its official model files: Copyright the TinyASR authors ([`dkaraush/tinyasr`](https://github.com/dkaraush/tinyasr)), pinned revision `fcb04d3b46fde69a6f73461a75567f94d613f0f9` (C API version 9), **GPL-3.0-or-later**. Models were trained primarily on [YODAS v3](https://huggingface.co/datasets/espnet/yodas3) (ESPnet, CC BY 3.0); see the upstream README for dataset and contributor attribution. The Uzbek model was trained in collaboration with [kotib.ai](https://kotib.ai/).
+- **Offline keyboard data** — Unicode emoji/CLDR (Unicode License v3), CC-CEDICT and JMdict (CC BY-SA 4.0), wordfreq (Apache-2.0 code; derived data retains upstream open licenses), wooorm/dictionaries (per-language Hunspell licenses), all-words-in-all-languages (compilation CC BY 4.0; lists retain source licenses), LibreOffice dictionaries (upstream open licenses). Full notices are in [`NOTICE`](NOTICE) and bundled in-app.
 - **Silero VAD** — voice activity detector model downloaded on demand: Copyright (c) 2020-present Silero Team ([`snakers4/silero-vad`](https://github.com/snakers4/silero-vad)), **MIT**. Full text: [`assets/licenses/SILERO-VAD-MIT.txt`](assets/licenses/SILERO-VAD-MIT.txt).
 - **Outfit** — bundled app typeface: Copyright 2021 The Outfit Project Authors ([`Outfitio/Outfit-Fonts`](https://github.com/Outfitio/Outfit-Fonts)), **SIL Open Font License 1.1**. Full text: [`assets/licenses/OUTFIT-OFL-1.1.txt`](assets/licenses/OUTFIT-OFL-1.1.txt).
 - **AndroidX / Jetpack Compose / Kotlin** — runtime libraries under the Apache License 2.0.
+- **Pre-release signing key** — `keystore/orb-prerelease.jks` is a public, non-production signing key committed solely so CI pre-release builds can update each other; replace it with a private keystore before any production distribution.
 - Full license texts and notices are bundled in the APK (`res/raw/`) and shown in-app under **Settings → About Orb → Licenses & notices**. Repo copies live in [`assets/licenses/`](assets/licenses/).
 
 ## Documentation
 
 - [`docs/specs/orb-v0.1.md`](docs/specs/orb-v0.1.md) — baseline v0.1.0 spec, contracts and acceptance checks, plus the v0.1.1 addendum
-- [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md) — physical-device owner test checklist (not yet executed on a physical phone)
+- [`docs/specs/orb-v0.2.md`](docs/specs/orb-v0.2.md) — approved v0.2 spec (catalog/download fix, performance, full touch keyboard, emoji, all-language typing/autocorrect/swipe, voice bubble, customization)
+- [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md) — physical-device owner test checklist with v0.2 checks and recorded agent-run results
 - [`CHANGELOG.md`](CHANGELOG.md) — release history
 - [`NOTICE`](NOTICE) — copyright and third-party attributions

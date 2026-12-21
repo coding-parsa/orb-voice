@@ -43,6 +43,15 @@ class CatalogTest {
         assertTrue(enRuUk.url.contains(catalog.engineCommit))
         assertFalse(enRuUk.legacy)
 
+        // Regression: v0.1.1 pinned Hugging Face metadata for some packs while downloading the
+        // different GitHub raw bytes; these values must match the URL the app actually fetches.
+        val fa = catalog.packsById.getValue("fa")
+        assertEquals(35_815_700L, fa.gzBytes)
+        assertEquals("aaec798b1752cac92070a21f76ade1eb5773d118990345006f92891978a81514", fa.gzSha256)
+        val ar = catalog.packsById.getValue("ar")
+        assertEquals(31_288_207L, ar.gzBytes)
+        assertEquals("5fe1ead077de58c3ad899b9ca8f25bf64797872ca8f8a380d41a8ed927e8cbb4", ar.gzSha256)
+
         val legacy = catalog.packs.last()
         assertEquals("en-fa", legacy.id)
         assertTrue(legacy.legacy)
