@@ -1,0 +1,53 @@
+package io.github.codingparsa.orb.keyboard
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class VoiceHintsTest {
+    private val hints = VoiceHintCatalog { path ->
+        File("src/main/assets/$path").takeIf { it.isFile }?.readText(Charsets.UTF_8)
+    }
+
+    @Test
+    fun helperTextIsTranslatedForEveryCuratedLanguageAndUsesNativeScript() {
+        val english = hints.hintFor("en")
+        assertNotNull(english)
+        assertTrue(english!!.hold.contains("%s"))
+        assertTrue(english.tap.contains("Tap"))
+        val persian = hints.hintFor("fa")
+        assertNotNull(persian)
+        assertTrue(persian!!.hold.contains("حرف بزنی"))
+        assertTrue(persian.tap.contains("یه بار بزن") && persian.tap.contains("تموم"))
+        val german = hints.hintFor("de")
+        assertTrue(german!!.hold.contains("sprechen"))
+        // Aliases share the base language hint.
+        assertEquals(hints.hintFor("fa"), hints.hintFor("fa-IR"))
+        assertEquals(hints.hintFor("ar"), hints.hintFor("ar-EG"))
+        assertEquals(hints.hintFor("zh"), hints.hintFor("zh-Hans"))
+        assertEquals(hints.hintFor("ja"), hints.hintFor("ja-Hira"))
+        for (lang in listOf("en", "fa", "ar", "tr", "es", "fr", "de", "ru", "it", "pt", "zh", "ja", "ko", "hi", "ur", "he", "nl", "pl", "uk", "id")) {
+            val h = hints.hintFor(lang)
+            assertNotNull("missing helper hint for $lang", h)
+            assertTrue(h!!.hold.isNotBlank() && h.tap.isNotBlank())
+        }
+        assertNull(hints.hintFor("uz-Latn"))
+        assertNull(hints.hintFor(null))
+    }
+
+    @Test
+    fun helperHintIsAllowedOnlyDuringFirstTwoDaysAfterFirstUse() {
+        val first = 1_700_000_000_000L
+        assertFalse(HelperHintRules.isWithinFirstWindow(0L, first))
+        assertTrue(HelperHintRules.isWithinFirstWindow(first, first))
+        assertTrue(HelperHintRules.isWithinFirstWindow(first, first + 24L * 60 * 60 * 1000))
+        assertTrue(HelperHintRules.isWithinFirstWindow(first, first + HelperHintRules.WINDOW_MS))
+        assertFalse(HelperHintRules.isWithinFirstWindow(first, first + HelperHintRules.WINDOW_MS + 1L))
+        assertFalse(HelperHintRules.isWithinFirstWindow(first, first - 1L))
+        assertEquals(2L * 24L * 60L * 60L * 1000L, HelperHintRules.WINDOW_MS)
+    }
+}

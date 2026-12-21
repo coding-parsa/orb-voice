@@ -1,0 +1,20 @@
+enHold to speak · %sTap for hands-free · release to stop
+faنگه دار تا حرف بزنی · %sیه بار بزن شروع می‌شه، باز بزن تموم می‌شه
+arاضغط مطولًا للتحدث · %sاضغط للأوامر الصوتية الحرة · أفلت للتوقف
+trBasılı tut ve konuş · %sEller serbest için dokun · durdurmak için bırak
+esMantén pulsado y habla · %sToca para manos libres · suelta para parar
+frMaintenez pour parler · %sTouchez pour mains libres · relâchez pour arrêter
+deGedrückt halten und sprechen · %sTippen für Freisprechen · loslassen zum Stoppen
+ruУдерживайте, чтобы говорить · %sНажмите для свободных рук · отпустите, чтобы остановить
+itTieni premuto per parlare · %sTocca per vivavoce · rilascia per fermare
+ptSegure para falar · %sToque para mãos livres · solte para parar
+zh按住说话 · %s点按免提 · 松开结束
+ja長押しで話す · %sタップでハンズフリー · 離して停止
+ko길게 눌러 말하기 · %s탭하여 핸즈프리 · 놓아서 중지
+hiबोलने के लिए दबाए रखें · %sहैंड्स-फ़्री के लिए टैप करें · रोकने के लिए छोड़ें
+urبولنے کے لیے دبائے رکھیں · %sہینڈز فری کے لیے ٹیپ کریں · روکنے کے لیے چھوڑیں
+heהחזיקו כדי לדבר · %sהקישו למצב ידיים חופשיות · שחררו לעצירה
+nlHoud ingedrukt om te praten · %sTik voor handen vrij · laat los om te stoppen
+plPrzytrzymaj, aby mówić · %sDotknij, aby mówić bez rąk · puść, aby zatrzymać
+ukУтримуйте, щоб говорити · %sТоркніться для вільних рук · відпустіть, щоб зупинити
+idTahan untuk berbicara · %sKetuk untuk bebas tangan · lepas untuk berhenti

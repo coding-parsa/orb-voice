@@ -40,9 +40,15 @@ enum class QuoteEffect {
 
 object QuoteTransitionRules {
     const val SUPPORT_EVERY = 50
-    const val QUOTE_INTERVAL_MS = 8000L
-    const val SUPPORT_INTERVAL_MS = 10000L
+    const val MIN_QUOTE_MS = 15_000L
+    const val MAX_QUOTE_MS = 22_000L
+    const val MS_PER_CHAR = 40L
+    const val SUPPORT_INTERVAL_MS = 15_000L
     const val TRANSITION_MS = 900L
+
+    /** Slow, readable dwell time: 15–22 seconds scaling gently with quote length. */
+    fun quoteDurationMs(textLength: Int): Long =
+        (MIN_QUOTE_MS + textLength.coerceAtLeast(0) * MS_PER_CHAR).coerceIn(MIN_QUOTE_MS, MAX_QUOTE_MS)
 
     fun nextEffect(previous: QuoteEffect?, seed: Int): QuoteEffect {
         val all = QuoteEffect.entries

@@ -61,6 +61,7 @@ internal fun IdleQuoteSlideshow(
     supportText: String,
     supportCta: String,
     onSupportTap: () -> Unit,
+    expanded: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val deck = remember(languageCode, catalog) { catalog.quotesFor(languageCode) }
@@ -77,7 +78,7 @@ internal fun IdleQuoteSlideshow(
             val effect = QuoteTransitionRules.nextEffect(previousEffect, count * 131 + quote.id.hashCode())
             previousEffect = effect
             slide = QuoteSlide.QuoteItem(quote, effect, key = count)
-            delay(QuoteTransitionRules.QUOTE_INTERVAL_MS)
+            delay(QuoteTransitionRules.quoteDurationMs(quote.text.length))
             if (QuoteTransitionRules.isSupportAfter(count)) {
                 val supportEffect = QuoteTransitionRules.nextEffect(previousEffect, count * 17 + 3)
                 previousEffect = supportEffect
@@ -104,6 +105,7 @@ internal fun IdleQuoteSlideshow(
             supportText = supportText,
             supportCta = supportCta,
             onSupportTap = onSupportTap,
+            expanded = expanded,
         )
     }
 }
@@ -116,21 +118,40 @@ private fun QuoteSlideContent(
     supportText: String,
     supportCta: String,
     onSupportTap: () -> Unit,
+    expanded: Boolean,
 ) {
     val quoteLength = (slide as? QuoteSlide.QuoteItem)?.quote?.text?.length ?: 0
-    val quoteFontSize = when {
-        quoteLength > 140 -> 10.sp
-        quoteLength > 90 -> 11.sp
-        quoteLength > 60 -> 12.sp
-        else -> 13.sp
+    val quoteFontSize = if (expanded) {
+        when {
+            quoteLength > 140 -> 12.5.sp
+            quoteLength > 90 -> 13.5.sp
+            else -> 14.5.sp
+        }
+    } else {
+        when {
+            quoteLength > 140 -> 10.sp
+            quoteLength > 90 -> 11.sp
+            quoteLength > 60 -> 12.sp
+            else -> 13.sp
+        }
     }
-    val quoteLineHeight = when {
-        quoteLength > 140 -> 11.sp
-        quoteLength > 90 -> 12.2.sp
-        quoteLength > 60 -> 14.sp
-        else -> 15.sp
+    val quoteLineHeight = if (expanded) {
+        (quoteFontSize.value * 1.22f).sp
+    } else {
+        when {
+            quoteLength > 140 -> 11.sp
+            quoteLength > 90 -> 12.2.sp
+            quoteLength > 60 -> 14.sp
+            else -> 15.sp
+        }
     }
-    val quoteMaxLines = if (quoteLength > 90) 3 else 2
+    val quoteMaxLines = if (expanded) {
+        if (quoteLength > 90) 4 else 3
+    } else {
+        if (quoteLength > 90) 3 else 2
+    }
+    val authorFontSize = if (expanded) 11.sp else 10.sp
+    val authorLineHeight = if (expanded) 12.5.sp else 11.sp
     val progress = remember(slide.key) { Animatable(0f) }
     LaunchedEffect(slide.key) {
         progress.snapTo(0f)
@@ -150,7 +171,7 @@ private fun QuoteSlideContent(
     } else {
         Modifier.fillMaxWidth()
     }
-    Box(modifier = Modifier.fillMaxWidth().height(50.dp), contentAlignment = align) {
+    Box(modifier = Modifier.fillMaxWidth().height(if (expanded) 84.dp else 50.dp), contentAlignment = align) {
         Column(
             modifier = contentModifier.graphicsLayer {
                 alpha = (progress.value / 0.28f).coerceIn(0.18f, 1f)
@@ -173,8 +194,8 @@ private fun QuoteSlideContent(
                     Text(
                         text = "— ${slide.quote.author}",
                         color = palette.accent,
-                        fontSize = 10.sp,
-                        lineHeight = 11.sp,
+                        fontSize = authorFontSize,
+                        lineHeight = authorLineHeight,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = textAlign,

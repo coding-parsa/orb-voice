@@ -50,6 +50,16 @@ class KeyboardRecentsStore(context: Context) {
         return snapshot
     }
 
+    /** First-use timestamp for the temporary voice-bar helper hint (shown only first 2 days). */
+    fun helperFirstSeenAt(): Long = prefs.getLong(KEY_HELPER_FIRST_SEEN, 0L)
+
+    fun ensureHelperFirstSeenAt(now: Long): Long {
+        val existing = helperFirstSeenAt()
+        if (existing > 0L) return existing
+        prefs.edit().putLong(KEY_HELPER_FIRST_SEEN, now).apply()
+        return now
+    }
+
     /** Total quote slides shown, used to surface the optional support message every 50 quotes. */
     fun quoteShownCount(): Int = prefs.getInt(KEY_QUOTE_COUNT, 0).coerceAtLeast(0)
 
@@ -83,6 +93,7 @@ class KeyboardRecentsStore(context: Context) {
         const val PREFS_NAME = "orb_keyboard"
         const val KEY_RECENTS = "recent_emoji"
         const val KEY_QUOTE_COUNT = "quote_shown_count"
+        const val KEY_HELPER_FIRST_SEEN = "helper_first_seen_at"
         const val SEPARATOR = "\u001F"
         const val MAX_RECENTS = 30
         const val SAVE_BATCH_MS = 1000L

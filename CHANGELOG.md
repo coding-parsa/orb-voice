@@ -3,6 +3,61 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.9] - 2026-12-22
+
+Localized helper + first-2-days helper hint. Pre-release, ARM Android 8.0+,
+non-debuggable R8-minified build signed with the committed pre-release key.
+Installs as `io.github.codingparsa.orb`, version `0.2.9`, versionCode 12.
+
+Release artifact: `orb-voice-v0.2.9.apk`, **7,404,005 bytes**, SHA-256
+`e49baadceb97ac1fe2dec0e64ee46947a638a60da8d8a938f3af4f89877a8ec9`.
+
+### Changed
+
+- **Voice helper text uses the active dictation language:** added
+  `assets/keyboard/voice_hints.txt` with native-script helper strings for 20
+  languages (en, fa, ar, tr, es, fr, de, ru, it, pt, zh, ja, ko, hi, ur, he,
+  nl, pl, uk, id; aliases ar-*/zh-*/ja-* supported). Fallback is the app UI
+  string for languages without a curated hint.
+- **Helper only during the first 2 days after first use:** `ImeController`
+  stores `helper_first_seen_at` in private prefs on first initialization;
+  `HelperHintRules` allows the 3.2 s helper only when
+  `0 <= now - firstSeenAt <= 48h`. After 48 hours the helper never appears and
+  the quote slideshow (if enabled) starts immediately. On each active language
+  change within the first 2 days, the helper briefly reappears in that
+  language.
+- Natural Persian helper wording: `نگه دار تا حرف بزنی · %s` and
+  `یه بار بزن شروع می‌شه، باز بزن تموم می‌شه` (replacing the awkward
+  “دست‌آزاد / تپ کن” copy; app-UI Persian fallback strings updated too).
+- **No more empty gap above the keys:** keyboard header height is constant at
+  92 dp for keys/symbols. When suggestions/hints/composing are shown, the
+  34 dp suggestion strip + 58 dp voice bar fill it; otherwise the voice bar
+  expands to 92 dp and touches the keys, giving quotes an 84 dp readable block
+  (up to 4 lines, 12.5–14.5 sp) with no app-resize jump.
+- **Slower, readable quote rotation:** dwell time is now **15–22 seconds**
+  scaling with quote length (`15000 + 40 ms/char`, capped at 22000), up from
+  8 s; support slide 15 s.
+- `verify-apk.sh` allows the new `assets/keyboard/voice_hints.txt` asset.
+
+### Verification
+
+- Local: **220 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **220 tests, 0 failures, 0 errors, 0 skipped** with host engine; lint
+  **0 errors, 35 warnings**; script tests pass; `verify-apk.sh` passes for
+  debug (17,923,874 bytes, SHA-256
+  `34bc8cf6886fd6305dc3ffca91a42fc3297e589f8863d18039e3d8be9ff2f09f`) and
+  release APKs.
+- New coverage: helper translations for all 20 languages/aliases, malformed
+  hint lines ignored, and 2-day window boundaries (0, 24 h, 48 h, 48 h + 1 ms,
+  clock rollback).
+- **Physical Redmi Note 10 Pro (Android 13):** English helper copy in English;
+  Persian keyboard with English app UI shows natural Persian helper copy
+  (`نگه دار تا حرف بزنی · فارسی` / `یه بار بزن شروع می‌شه، باز بزن تموم می‌شه`);
+  idle voice/quote bar fills the old strip gap with larger 4-line quotes;
+  typing shows suggestions strip while total keyboard height stays stable;
+  quote rotation with longer dwell observed. 48-hour expiry was unit-tested,
+  not physically waited.
+
 ## [0.2.8] - 2026-12-22
 
 Toolbar cleanup + heavy quote decks. Pre-release, ARM Android 8.0+,

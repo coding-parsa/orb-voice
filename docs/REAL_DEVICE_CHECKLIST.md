@@ -1,4 +1,4 @@
-# Orb v0.2.8 — real-device test checklist
+# Orb v0.2.9 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
@@ -317,6 +317,14 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
+## v0.2.9 localized-helper checks (agent pass completed 2026-12-22, Redmi Note 10 Pro, Android 13)
+
+- [x] English keyboard helper is in English (`Hold to speak · English` / `Tap for hands-free · release to stop`).
+- [x] Switching to Persian with app UI in English shows natural Persian helper copy (`نگه دار تا حرف بزنی · فارسی` / `یه بار بزن شروع می‌شه، باز بزن تموم می‌شه`), then slides into Persian quotes.
+- [x] No empty 34 dp gap: idle voice/quote bar expands to 92 dp and touches keys with larger 4-line quotes; typing shows suggestions strip while total height stays stable (1 px rounding difference).
+- [x] Quote dwell time raised to adaptive 15–22 s (rotations observed slower; unit-tested scaling/cap).
+- [ ] After 48 hours from first use helper no longer appears and quotes start immediately (unit-tested boundaries; not physically waited).
+
 ## v0.2.8 quote/toolbar checks (agent pass completed 2026-12-22, Redmi Note 10 Pro, Android 13)
 
 - [x] Cursor left/right, clipboard icon and in-keyboard clipboard strip are gone; quote text uses full voice-bar width.
@@ -391,7 +399,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.2.8: 480de4bc…) |
+| APK SHA-256 verified | yes / no (v0.2.9: e49baadc…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 

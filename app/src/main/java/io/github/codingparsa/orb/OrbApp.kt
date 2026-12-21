@@ -11,6 +11,7 @@ import io.github.codingparsa.orb.engine.EngineController
 import io.github.codingparsa.orb.keyboard.EmojiCatalog
 import io.github.codingparsa.orb.keyboard.KeyboardData
 import io.github.codingparsa.orb.keyboard.QuoteCatalog
+import io.github.codingparsa.orb.keyboard.VoiceHintCatalog
 
 class OrbApp : Application() {
     lateinit var graph: AppGraph
@@ -46,6 +47,17 @@ class AppGraph(context: Context) {
     val quoteCatalog: QuoteCatalog by lazy {
         val app = context.applicationContext
         QuoteCatalog { path ->
+            try {
+                app.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() }
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
+
+    val voiceHintCatalog: VoiceHintCatalog by lazy {
+        val app = context.applicationContext
+        VoiceHintCatalog { path ->
             try {
                 app.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() }
             } catch (_: Exception) {

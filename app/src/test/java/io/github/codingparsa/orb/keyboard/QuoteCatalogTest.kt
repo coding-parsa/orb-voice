@@ -72,7 +72,12 @@ class QuoteCatalogTest {
         assertFalse(QuoteTransitionRules.isSupportAfter(51))
         assertTrue(QuoteTransitionRules.isSupportAfter(100))
         assertEquals(50, QuoteTransitionRules.SUPPORT_EVERY)
-        assertTrue(QuoteTransitionRules.QUOTE_INTERVAL_MS >= 5000L)
+        assertEquals(15_000L, QuoteTransitionRules.quoteDurationMs(0))
+        assertEquals(17_400L, QuoteTransitionRules.quoteDurationMs(60))
+        assertEquals(20_600L, QuoteTransitionRules.quoteDurationMs(140))
+        assertEquals(QuoteTransitionRules.MAX_QUOTE_MS, QuoteTransitionRules.quoteDurationMs(500))
+        assertTrue(QuoteTransitionRules.quoteDurationMs(80) > QuoteTransitionRules.quoteDurationMs(20))
+        assertTrue(QuoteTransitionRules.SUPPORT_INTERVAL_MS >= 10_000L)
         assertTrue(QuoteTransitionRules.TRANSITION_MS in 400L..1500L)
     }
 

@@ -91,6 +91,7 @@ class OrbImeService : InputMethodService() {
                             controller = controller,
                             emojiCatalog = graph.emojiCatalog,
                             quoteCatalog = graph.quoteCatalog,
+                            voiceHintCatalog = graph.voiceHintCatalog,
                             state = state,
                             keyboardState = keyboardState,
                             settings = settings,

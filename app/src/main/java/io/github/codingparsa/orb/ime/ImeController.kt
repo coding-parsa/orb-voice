@@ -21,6 +21,7 @@ import io.github.codingparsa.orb.i18n.OrbStrings
 import io.github.codingparsa.orb.keyboard.ClipboardAction
 import io.github.codingparsa.orb.keyboard.KeySpec
 import io.github.codingparsa.orb.keyboard.KeyboardController
+import io.github.codingparsa.orb.keyboard.HelperHintRules
 import io.github.codingparsa.orb.keyboard.KeyboardLayouts
 import io.github.codingparsa.orb.keyboard.SwipePoint
 import java.io.File
@@ -146,6 +147,7 @@ class ImeController(context: Context, private val graph: AppGraph) {
     private data class LocalError(val message: String, val kind: ErrorKind)
 
     init {
+        graph.keyboardRecents.ensureHelperFirstSeenAt(System.currentTimeMillis())
         refreshAvailability()
         scope.launch {
             combine(settings.settings, models.installedPackIds) { _, _ -> Unit }
@@ -312,6 +314,9 @@ class ImeController(context: Context, private val graph: AppGraph) {
     }
 
     fun onSpellFixApply() = enqueueKeyboardAction { keyboard.applySpellFix() }
+
+    fun helperHintAllowed(nowMs: Long = System.currentTimeMillis()): Boolean =
+        HelperHintRules.isWithinFirstWindow(graph.keyboardRecents.helperFirstSeenAt(), nowMs)
 
     fun quoteShownCount(): Int = graph.keyboardRecents.quoteShownCount()
 

@@ -113,6 +113,7 @@ import io.github.codingparsa.orb.keyboard.KeyboardLayouts
 import io.github.codingparsa.orb.keyboard.KeyboardPanel
 import io.github.codingparsa.orb.keyboard.KeyboardUiState
 import io.github.codingparsa.orb.keyboard.QuoteCatalog
+import io.github.codingparsa.orb.keyboard.VoiceHintCatalog
 import io.github.codingparsa.orb.keyboard.ShiftMode
 import io.github.codingparsa.orb.keyboard.SwipePoint
 import io.github.codingparsa.orb.keyboard.TouchGestureRules
@@ -245,6 +246,7 @@ fun OrbKeyboardScreen(
     controller: ImeController,
     emojiCatalog: io.github.codingparsa.orb.keyboard.EmojiCatalog,
     quoteCatalog: QuoteCatalog,
+    voiceHintCatalog: VoiceHintCatalog,
     state: ImeUiState,
     keyboardState: KeyboardUiState,
     settings: AppSettings,
@@ -254,6 +256,13 @@ fun OrbKeyboardScreen(
     val context = LocalContext.current
     val rowHeightDp = rowHeightFor(settings.keyboardHeight)
     val font = keyFont(settings.keyboardFont)
+    val hasSuggestionStrip = keyboardState.panel != KeyboardPanel.EMOJI && (
+        keyboardState.spellHint != null ||
+            keyboardState.candidates.isNotEmpty() ||
+            (settings.suggestionsEnabled && keyboardState.suggestions.isNotEmpty() && !keyboardState.passwordField) ||
+            keyboardState.composing.isNotEmpty()
+        )
+    val voiceBarHeightDp = if (keyboardState.panel == KeyboardPanel.EMOJI || hasSuggestionStrip) 58f else 92f
 
     var background by remember(settings.keyboardBackgroundUri) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(settings.keyboardBackgroundMode, settings.keyboardBackgroundUri) {
@@ -328,8 +337,10 @@ fun OrbKeyboardScreen(
                 voiceMode = settings.keyboardVoiceMode,
                 palette = palette,
                 quoteCatalog = quoteCatalog,
+                voiceHintCatalog = voiceHintCatalog,
                 quotesEnabled = settings.quotesEnabled,
                 quoteLanguage = keyboardState.languageCode,
+                barHeightDp = voiceBarHeightDp,
             )
             if (state.card !is ImeCard.None) {
                 CompactCardBanner(card = state.card, controller = controller, palette = palette)
@@ -347,12 +358,14 @@ fun OrbKeyboardScreen(
                     )
                 }
                 KeyboardPanel.SYMBOLS, KeyboardPanel.KEYS -> {
-                    SuggestionStrip(
-                        controller = controller,
-                        keyboard = keyboardState,
-                        settings = settings,
-                        palette = palette,
-                    )
+                    if (hasSuggestionStrip) {
+                        SuggestionStrip(
+                            controller = controller,
+                            keyboard = keyboardState,
+                            settings = settings,
+                            palette = palette,
+                        )
+                    }
                     TouchKeys(
                         rows = touchRows,
                         layout = keyboardState.layout,
@@ -498,8 +511,10 @@ private fun VoiceBar(
     voiceMode: KeyboardVoiceMode,
     palette: KeyboardPalette,
     quoteCatalog: QuoteCatalog,
+    voiceHintCatalog: VoiceHintCatalog,
     quotesEnabled: Boolean,
     quoteLanguage: String,
+    barHeightDp: Float,
 ) {
     val strings = LocalOrbStrings.current
     val phase = state.phase
@@ -553,28 +568,37 @@ private fun VoiceBar(
     }
     val textBlock: @Composable RowScope.() -> Unit = {
         val idleHint = phase is DictationPhase.Idle && active != null
-        var idleHintVisible by remember { mutableStateOf(true) }
-        LaunchedEffect(active?.code, voiceOnRight) {
+        val helperAllowed = remember { controller.helperHintAllowed() }
+        var idleHintVisible by remember { mutableStateOf(helperAllowed) }
+        LaunchedEffect(active?.code, voiceOnRight, helperAllowed) {
             if (active != null) {
-                idleHintVisible = true
-                delay(3200)
-                idleHintVisible = false
+                if (helperAllowed) {
+                    idleHintVisible = true
+                    delay(3200)
+                    idleHintVisible = false
+                } else {
+                    idleHintVisible = false
+                }
             }
         }
+        val localizedHint = active?.let { voiceHintCatalog.hintFor(it.code) }
+        val holdText = localizedHint?.hold?.replace("%s", active?.nativeName.orEmpty())
+            ?: strings.f("Hold to speak · %s", if (strings.locale == io.github.codingparsa.orb.i18n.AppLocale.ENGLISH) active?.name.orEmpty() else active?.nativeName.orEmpty())
+        val tapText = localizedHint?.tap ?: strings["Tap for hands-free · release to stop"]
         Column(Modifier.weight(1f)) {
             if (idleHint) {
-                Box(Modifier.fillMaxWidth().height(50.dp), contentAlignment = Alignment.CenterStart) {
+                Box(Modifier.fillMaxWidth().height((barHeightDp - 8f).dp), contentAlignment = Alignment.CenterStart) {
                     if (idleHintVisible) {
                         Column {
                             Text(
-                                text = strings.f("Hold to speak · %s", if (strings.locale == io.github.codingparsa.orb.i18n.AppLocale.ENGLISH) active.name else active.nativeName),
+                                text = holdText,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = palette.keyText,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = strings["Tap for hands-free · release to stop"],
+                                text = tapText,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = palette.hint,
                                 maxLines = 1,
@@ -591,6 +615,7 @@ private fun VoiceBar(
                             supportText = strings["Orb is free and private. If it helps you, buy me a coffee ☕"],
                             supportCta = strings["Tap to support Orb"],
                             onSupportTap = { controller.onSupportTap() },
+                            expanded = barHeightDp > 60f,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -657,7 +682,7 @@ private fun VoiceBar(
         }
     }
     Row(
-        modifier = Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 8.dp),
+        modifier = Modifier.fillMaxWidth().height(barHeightDp.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (voiceOnRight) {
