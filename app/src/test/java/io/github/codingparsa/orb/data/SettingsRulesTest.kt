@@ -157,6 +157,7 @@ class SettingsRulesTest {
         assertNull(d.keyboardBackgroundUri)
         assertEquals(OrbKeyboardFont.ROUNDED, d.keyboardFont)
         assertEquals(OrbKeyboardHeight.STANDARD, d.keyboardHeight)
+        assertEquals(OrbKeyboardVoiceSide.RIGHT, d.keyboardVoiceSide)
         assertFalse(d.keyClickSound)
         assertTrue(d.suggestionsEnabled)
         assertTrue(d.autocorrectEnabled)
@@ -175,6 +176,23 @@ class SettingsRulesTest {
         assertEquals(KeyboardBackgroundMode.THEME, KeyboardBackgroundMode.fromKey("x"))
         assertEquals(OrbKeyboardFont.ROUNDED, OrbKeyboardFont.fromKey("x"))
         assertEquals(OrbKeyboardHeight.STANDARD, OrbKeyboardHeight.fromKey("x"))
+        assertEquals(OrbKeyboardVoiceSide.RIGHT, OrbKeyboardVoiceSide.fromKey(null))
+        assertEquals(OrbKeyboardVoiceSide.LEFT, OrbKeyboardVoiceSide.fromKey("left"))
+    }
+
+    @Test
+    fun ensureActivePinsFirstAvailableLanguageOnlyWhenNothingPinned() {
+        val empty = AppSettings()
+        val pinned = SettingsRules.ensureActive(empty, listOf("fa", "ar"))
+        assertEquals(listOf("fa"), pinned.pinnedLanguages)
+        assertEquals("fa", pinned.activeLanguage)
+
+        val already = AppSettings(pinnedLanguages = listOf("en"), activeLanguage = "en")
+        assertEquals(already, SettingsRules.ensureActive(already, listOf("fa")))
+
+        val none = SettingsRules.ensureActive(empty, emptyList())
+        assertNull(none.activeLanguage)
+        assertTrue(none.pinnedLanguages.isEmpty())
     }
 
     @Test
@@ -185,6 +203,7 @@ class SettingsRulesTest {
         s = SettingsRules.setKeyboardBackground(s, KeyboardBackgroundMode.IMAGE, uri = "content://photo/1")
         s = SettingsRules.setKeyboardFont(s, OrbKeyboardFont.MONO)
         s = SettingsRules.setKeyboardHeight(s, OrbKeyboardHeight.TALL)
+        s = SettingsRules.setKeyboardVoiceSide(s, OrbKeyboardVoiceSide.LEFT)
         s = SettingsRules.setKeyClickSound(s, true)
         s = SettingsRules.setSuggestions(s, false)
         s = SettingsRules.setAutocorrect(s, false)
@@ -198,6 +217,7 @@ class SettingsRulesTest {
         assertEquals("content://photo/1", s.keyboardBackgroundUri)
         assertEquals(OrbKeyboardFont.MONO, s.keyboardFont)
         assertEquals(OrbKeyboardHeight.TALL, s.keyboardHeight)
+        assertEquals(OrbKeyboardVoiceSide.LEFT, s.keyboardVoiceSide)
         assertTrue(s.keyClickSound)
         assertFalse(s.suggestionsEnabled)
         assertFalse(s.autocorrectEnabled)
@@ -217,6 +237,7 @@ class SettingsRulesTest {
         assertNull(reset.keyboardBackgroundUri)
         assertEquals(OrbKeyboardFont.ROUNDED, reset.keyboardFont)
         assertEquals(OrbKeyboardHeight.STANDARD, reset.keyboardHeight)
+        assertEquals(OrbKeyboardVoiceSide.RIGHT, reset.keyboardVoiceSide)
         assertFalse(reset.keyClickSound)
         assertTrue(reset.suggestionsEnabled)
         assertTrue(reset.autocorrectEnabled)
@@ -225,6 +246,14 @@ class SettingsRulesTest {
         // Reset appearance leaves language pins and manual language untouched.
         assertEquals("fa", reset.keyboardLanguage)
         assertEquals(s.pinnedLanguages, reset.pinnedLanguages)
+    }
+
+    @Test
+    fun appLanguageDefaultsToSystemAndNormalizes() {
+        assertEquals("system", AppSettings().appLanguage)
+        assertEquals("fa", SettingsRules.setAppLanguage(AppSettings(), " FA ").appLanguage)
+        assertEquals("system", SettingsRules.normalize(AppSettings(appLanguage = " ")).appLanguage)
+        assertEquals("de", SettingsRules.normalize(AppSettings(appLanguage = "DE")).appLanguage)
     }
 
     @Test

@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -47,10 +48,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -59,6 +62,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.codingparsa.orb.AppGraph
 import io.github.codingparsa.orb.MainActivity
+import io.github.codingparsa.orb.i18n.LocalOrbStrings
+import io.github.codingparsa.orb.i18n.OrbStrings
 import io.github.codingparsa.orb.ime.OrbImeService
 import io.github.codingparsa.orb.ui.GradientEyebrow
 import io.github.codingparsa.orb.ui.OrbIcons
@@ -116,41 +121,52 @@ fun OrbAppRoot(
         keyboardSelected = isOrbImeSelected(context)
     }
 
+    val configuration = LocalConfiguration.current
+    val deviceLocale = configuration.locales[0]
+    val strings = remember(settings.appLanguage, deviceLocale) {
+        OrbStrings.forSetting(settings.appLanguage, deviceLocale)
+    }
     OrbTheme(settings.theme) {
         val dark = LocalOrbDark.current
         SystemBarStyling(dark)
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+        CompositionLocalProvider(
+            LocalOrbStrings provides strings,
+            androidx.compose.ui.platform.LocalLayoutDirection provides
+                if (strings.locale.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
         ) {
-            Column(Modifier.fillMaxSize().imePadding()) {
-                Box(Modifier.weight(1f).fillMaxWidth()) {
-                    when (tab) {
-                        MainActivity.TAB_MODELS -> ModelsScreen(graph)
-                        MainActivity.TAB_SETTINGS -> SettingsScreen(
-                            graph = graph,
-                            onBrowseModels = { tab = MainActivity.TAB_MODELS },
-                        )
-                        else -> HomeScreen(
-                            graph = graph,
-                            micGranted = micGranted,
-                            keyboardEnabled = keyboardEnabled,
-                            keyboardSelected = keyboardSelected,
-                            onRequestMic = { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) },
-                            onEnableKeyboard = {
-                                openInputMethodSettings(context)
-                                refreshSystemStatus()
-                            },
-                            onSwitchKeyboard = {
-                                showKeyboardPicker(context)
-                                refreshSystemStatus()
-                            },
-                            onOpenModels = { tab = MainActivity.TAB_MODELS },
-                        )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+            ) {
+                Column(Modifier.fillMaxSize().imePadding()) {
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        when (tab) {
+                            MainActivity.TAB_MODELS -> ModelsScreen(graph)
+                            MainActivity.TAB_SETTINGS -> SettingsScreen(
+                                graph = graph,
+                                onBrowseModels = { tab = MainActivity.TAB_MODELS },
+                            )
+                            else -> HomeScreen(
+                                graph = graph,
+                                micGranted = micGranted,
+                                keyboardEnabled = keyboardEnabled,
+                                keyboardSelected = keyboardSelected,
+                                onRequestMic = { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) },
+                                onEnableKeyboard = {
+                                    openInputMethodSettings(context)
+                                    refreshSystemStatus()
+                                },
+                                onSwitchKeyboard = {
+                                    showKeyboardPicker(context)
+                                    refreshSystemStatus()
+                                },
+                                onOpenModels = { tab = MainActivity.TAB_MODELS },
+                            )
+                        }
                     }
+                    OrbBottomBar(selected = tab, onSelect = { tab = it })
                 }
-                OrbBottomBar(selected = tab, onSelect = { tab = it })
             }
         }
     }
@@ -187,13 +203,14 @@ private fun OrbBottomBar(selected: String, onSelect: (String) -> Unit) {
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            BottomBarItem("Home", OrbIcons.Home, selected == MainActivity.TAB_HOME, Modifier.weight(1f)) {
+            val s = LocalOrbStrings.current
+            BottomBarItem(s["Home"], OrbIcons.Home, selected == MainActivity.TAB_HOME, Modifier.weight(1f)) {
                 onSelect(MainActivity.TAB_HOME)
             }
-            BottomBarItem("Models", OrbIcons.Layers, selected == MainActivity.TAB_MODELS, Modifier.weight(1f)) {
+            BottomBarItem(s["Models"], OrbIcons.Layers, selected == MainActivity.TAB_MODELS, Modifier.weight(1f)) {
                 onSelect(MainActivity.TAB_MODELS)
             }
-            BottomBarItem("Settings", OrbIcons.Settings, selected == MainActivity.TAB_SETTINGS, Modifier.weight(1f)) {
+            BottomBarItem(s["Settings"], OrbIcons.Settings, selected == MainActivity.TAB_SETTINGS, Modifier.weight(1f)) {
                 onSelect(MainActivity.TAB_SETTINGS)
             }
         }

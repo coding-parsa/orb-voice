@@ -3,6 +3,71 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-21
+
+Bug-fix release for the v0.2.0 keyboard. Pre-release, ARM Android 8.0+, non-debuggable
+R8-minified build signed with the committed pre-release key. Installs as
+`io.github.codingparsa.orb`, version `0.2.1`, versionCode 4.
+
+Release artifact: `orb-voice-v0.2.1.apk`, **7,144,492 bytes**, SHA-256
+`91a8047abd0f208f882334c54ef1e4098b213a5739215648e0713b1759a507fa`.
+
+### Fixed
+
+- **Typing/emoji could write nothing in the field.** When an app delivered the
+  `InputConnection`/`EditorInfo` only in `onStartInputView` (or after a keyboard
+  view restart), the keyboard editor was never attached and key/emoji actions were
+  silently ignored. `OrbImeService`/`ImeController` now pass and re-attach the
+  current connection and `EditorInfo` on both `onStartInputView` and
+  `onWindowShown` (verified on the physical Redmi Note 10 Pro: Persian taps now
+  insert `سیب`, emoji inserts/deletes, etc.).
+- **Downloaded model not recognised as active.** Downloading the first pack from
+  **Models** only stored the file without pinning a language, so the keyboard
+  stayed on "No active language / No voice model yet" even though the pack was
+  installed. First-pack installs now auto-pin the pack's first language, and the
+  same repair runs once on launch for existing installs with installed packs but
+  no pinned language (`SettingsRules.ensureActive` + tests).
+- **Layout label said "Arabic / Persian".** The space bar/hint now show the active
+  language's native name (`فارسی`, `العربية`, …) and the hint shows the native
+  language name in non-English UI copy.
+- **Voice bubble position.** The bubble is now on the **right** by default
+  (right-thumb friendly) and can be moved left in
+  **Settings → Keyboard appearance → Voice bubble side**.
+
+### Added
+
+- **App UI localization (7 UI languages):** English, فارسی, العربية, Türkçe,
+  Español, Français, Deutsch. Follows the phone language by default (`System`) and
+  can be changed live in **Settings → App language** (RTL layouts for Persian and
+  Arabic, LTR physical keyboard keys). Human-written, conversational copy
+  (e.g. Persian: «حرف بزن. خودش تایپ می‌کنه.»، «کادر تمرین»، «صدات مال خودته»).
+  `OrbStringsTest` verifies every locale map has the same key set and resolves
+  device/override locales. The keyboard screen, Home, Models, Settings, dialogs
+  and voice/card hints are localized; model-pack names from the official catalog
+  remain in English.
+- **Physical/knowledge polish:** settings for `Voice bubble side`, App language
+  dialog with native names, localized enum labels (themes, accents, gradient
+  presets, heights, fonts), and localized ImeController card/banner messages.
+
+### Verification
+
+- Local: **190 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **190 tests, 0 failures, 0 errors, 0 skipped** through
+  `scripts/test-host-engine.sh` (`NativeBridgeHostTest: tests=9 skipped=0
+  failures=0 errors=0`); lint **0 errors, 31 warnings**; script tests
+  (`test_gen_catalog.py` 13, `test_keyboard_data.py` 3, `test_check_apk_16k.py`
+  15) pass; `verify-apk.sh` passes for both debug (17,277,776 bytes, SHA-256
+  `4a050fd975bb5d4d7dc18df8eaa25b4913155171c049252da6163a66c1edae8c`) and
+  release APKs.
+- Physical **Redmi Note 10 Pro (Android 13)**: fresh install from GitHub release
+  + Persian pack; auto-pin repaired existing install to 4/4 setup ready; Persian
+  layout taps insert text (`سیب`), Persian string/keyboard hints/RTL app UI
+  verified live, voice bubble on right recorded with Persian live label, voice
+  JNI engine still loads, release-build scroll performance remains smooth.
+- Pending owner checks remain in [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md)
+  (v0.2.1 emulator CI run, Photo Picker background on device, cross-app/reboot/
+  rotation, all 25 layouts on device, skin-tone picker on device).
+
 ## [0.2.0] - 2026-12-21
 
 Voice-first full keyboard release + model download and performance fixes.

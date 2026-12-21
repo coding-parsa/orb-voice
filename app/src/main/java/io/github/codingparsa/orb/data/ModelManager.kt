@@ -122,6 +122,12 @@ class ModelManager(
         _states.value = states
         _installedPackIds.value = validInstalled
         if (validInstalled != storedInstalled) persistInstalled(validInstalled)
+        if (validInstalled.isNotEmpty() && settings.settings.value.pinnedLanguages.isEmpty()) {
+            val ordered = catalog.packs.filter { it.id in validInstalled }
+                .flatMap { pack -> pack.languages.map { it.code } }
+                .distinct()
+            settings.update { SettingsRules.ensureActive(it, ordered) }
+        }
 
         val storedVad = prefs.getBoolean(KEY_INSTALLED_VAD, false)
         val vadOk = storedVad && vadFile().let { it.isFile && it.length() > 0L }
@@ -462,6 +468,10 @@ class ModelManager(
                     if (!pending.isNullOrBlank()) {
                         prefs.edit().remove(pendingPinKey(packId)).apply()
                         settings.pinLanguage(pending)
+                    } else {
+                        // Downloading the first pack straight from Models makes it active right away.
+                        val packCodes = catalog.packsById[packId]?.languages?.map { it.code }.orEmpty()
+                        settings.update { SettingsRules.ensureActive(it, packCodes) }
                     }
                 }
                 updateStorage()

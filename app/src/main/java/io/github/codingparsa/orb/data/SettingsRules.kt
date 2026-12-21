@@ -69,6 +69,15 @@ enum class OrbKeyboardHeight(val key: String, val label: String) {
     }
 }
 
+enum class OrbKeyboardVoiceSide(val key: String, val label: String) {
+    RIGHT("right", "Right"),
+    LEFT("left", "Left");
+
+    companion object {
+        fun fromKey(key: String?): OrbKeyboardVoiceSide = entries.firstOrNull { it.key == key } ?: RIGHT
+    }
+}
+
 /** Everything the user can tune. Kept immutable so every change is an explicit, testable transition. */
 @Immutable
 data class AppSettings(
@@ -85,12 +94,15 @@ data class AppSettings(
     val keyboardBackgroundUri: String? = null,
     val keyboardFont: OrbKeyboardFont = OrbKeyboardFont.ROUNDED,
     val keyboardHeight: OrbKeyboardHeight = OrbKeyboardHeight.STANDARD,
+    val keyboardVoiceSide: OrbKeyboardVoiceSide = OrbKeyboardVoiceSide.RIGHT,
     val keyClickSound: Boolean = false,
     val suggestionsEnabled: Boolean = true,
     val autocorrectEnabled: Boolean = true,
     val swipeEnabled: Boolean = true,
     val doubleSpacePeriod: Boolean = true,
     val keyboardLanguage: String? = null,
+    /** App UI language: "system" follows the phone language; otherwise an [AppLocale] key. */
+    val appLanguage: String = "system",
 )
 
 /** Pure rules for pinned languages and settings; shared by the app UI, keyboard and tests. */
@@ -109,7 +121,19 @@ object SettingsRules {
             keyboardBackgroundPreset = s.keyboardBackgroundPreset.trim().ifBlank { "aurora" },
             keyboardBackgroundUri = s.keyboardBackgroundUri?.trim()?.takeIf { it.isNotEmpty() },
             keyboardLanguage = s.keyboardLanguage?.trim()?.takeIf { it.isNotEmpty() },
+            appLanguage = s.appLanguage.trim().lowercase().ifBlank { "system" },
         )
+    }
+
+    /**
+     * Auto-pins the first available language when a model pack was installed but nothing is
+     * pinned yet, so a fresh download from Models works immediately with the voice bubble.
+     */
+    fun ensureActive(s: AppSettings, availableCodesInOrder: List<String>): AppSettings {
+        val n = normalize(s)
+        if (n.pinnedLanguages.isNotEmpty()) return n
+        val first = availableCodesInOrder.firstOrNull { it.isNotBlank() } ?: return n
+        return pin(n, first)
     }
 
     fun canPin(s: AppSettings, code: String): Boolean =
@@ -173,6 +197,8 @@ object SettingsRules {
 
     fun setKeyboardHeight(s: AppSettings, height: OrbKeyboardHeight): AppSettings = s.copy(keyboardHeight = height)
 
+    fun setKeyboardVoiceSide(s: AppSettings, side: OrbKeyboardVoiceSide): AppSettings = s.copy(keyboardVoiceSide = side)
+
     fun setKeyClickSound(s: AppSettings, enabled: Boolean): AppSettings = s.copy(keyClickSound = enabled)
 
     fun setSuggestions(s: AppSettings, enabled: Boolean): AppSettings = s.copy(suggestionsEnabled = enabled)
@@ -186,6 +212,9 @@ object SettingsRules {
     fun setKeyboardLanguage(s: AppSettings, code: String?): AppSettings =
         s.copy(keyboardLanguage = code?.trim()?.takeIf { it.isNotEmpty() })
 
+    fun setAppLanguage(s: AppSettings, localeKey: String): AppSettings =
+        normalize(s.copy(appLanguage = localeKey))
+
     fun resetKeyboardAppearance(s: AppSettings): AppSettings = s.copy(
         keyboardTheme = OrbKeyboardTheme.ORB,
         keyboardAccent = OrbKeyboardAccent.CORAL,
@@ -194,6 +223,7 @@ object SettingsRules {
         keyboardBackgroundUri = null,
         keyboardFont = OrbKeyboardFont.ROUNDED,
         keyboardHeight = OrbKeyboardHeight.STANDARD,
+        keyboardVoiceSide = OrbKeyboardVoiceSide.RIGHT,
         keyClickSound = false,
         suggestionsEnabled = true,
         autocorrectEnabled = true,

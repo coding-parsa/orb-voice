@@ -59,6 +59,7 @@ import io.github.codingparsa.orb.data.InstallState
 import io.github.codingparsa.orb.data.CatalogLanguage
 import io.github.codingparsa.orb.data.CatalogPack
 import io.github.codingparsa.orb.data.SettingsRules
+import io.github.codingparsa.orb.i18n.LocalOrbStrings
 import io.github.codingparsa.orb.ui.CompactButtonPadding
 import io.github.codingparsa.orb.ui.LanguageBadge
 import io.github.codingparsa.orb.ui.OrbCard
@@ -72,6 +73,7 @@ import kotlin.math.roundToInt
 @Composable
 fun ModelsScreen(graph: AppGraph) {
     val colors = MaterialTheme.colorScheme
+    val strings = LocalOrbStrings.current
     val catalog = graph.catalog
     val states by graph.models.states.collectAsState()
     val installed by graph.models.installedPackIds.collectAsState()
@@ -100,9 +102,9 @@ fun ModelsScreen(graph: AppGraph) {
     ) {
         item(key = "header") {
             ScreenHeader(
-                eyebrow = "Model library",
-                title = "Models",
-                subtitle = "${packs.size} official TinyASR packs, downloaded on demand and verified on your device. No model is bundled in the app.",
+                eyebrow = strings["Model library"],
+                title = strings["Models"],
+                subtitle = strings.f("%d official TinyASR packs, downloaded on demand and verified on your device. No model is bundled in the app.", packs.size),
             )
         }
         item(key = "stats") {
@@ -111,13 +113,13 @@ fun ModelsScreen(graph: AppGraph) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 StatCard(
-                    title = "Installed",
-                    value = "${installed.size} of ${packs.size}",
+                    title = strings["Installed"],
+                    value = strings.f("%d of %d", installed.size, packs.size),
                     icon = OrbIcons.Layers,
                     modifier = Modifier.weight(1f),
                 )
                 StatCard(
-                    title = "On-device storage",
+                    title = strings["On-device storage"],
                     value = DownloadMessages.formatBytes(storage),
                     icon = OrbIcons.Shield,
                     modifier = Modifier.weight(1f),
@@ -130,12 +132,12 @@ fun ModelsScreen(graph: AppGraph) {
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("Search packs, languages or codes", style = MaterialTheme.typography.bodyMedium) },
+                placeholder = { Text(strings["Search packs, languages or codes"], style = MaterialTheme.typography.bodyMedium) },
                 leadingIcon = { Icon(OrbIcons.Search, contentDescription = null, tint = colors.onSurfaceVariant) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { query = "" }) {
-                            Icon(OrbIcons.Close, contentDescription = "Clear search", tint = colors.onSurfaceVariant)
+                            Icon(OrbIcons.Close, contentDescription = strings["Clear search"], tint = colors.onSurfaceVariant)
                         }
                     }
                 },
@@ -174,9 +176,9 @@ fun ModelsScreen(graph: AppGraph) {
         item(key = "footer") {
             Text(
                 text = if (query.isBlank()) {
-                    "All packs come from the pinned TinyASR commit and are checked against catalog SHA-256 before use."
+                    strings["All packs come from the pinned TinyASR commit and are checked against catalog SHA-256 before use."]
                 } else {
-                    "${filtered.size} of ${packs.size} packs match “${query.trim()}”."
+                    strings.f("%d of %d packs match “%s”.", filtered.size, packs.size, query.trim())
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
@@ -262,6 +264,7 @@ private fun StatCard(title: String, value: String, icon: ImageVector, modifier: 
 @Composable
 private fun VadStatusCard(vadState: InstallState, sizeLabel: String, onDownload: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val strings = LocalOrbStrings.current
     OrbCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -278,21 +281,21 @@ private fun VadStatusCard(vadState: InstallState, sizeLabel: String, onDownload:
                 Icon(OrbIcons.Timer, contentDescription = null, tint = colors.onTertiaryContainer, modifier = Modifier.size(19.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text("Silero voice activity detector · $sizeLabel", style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
+                Text(strings.f("Silero voice activity detector · %s", sizeLabel), style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
                 Spacer(Modifier.height(2.dp))
                 when (vadState) {
-                    is InstallState.Installed -> Text("Ready for offline dictation.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                    is InstallState.NotInstalled -> Text("Auto-downloads with your first model.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    is InstallState.Installed -> Text(strings["Ready for offline dictation."], style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    is InstallState.NotInstalled -> Text(strings["Auto-downloads with your first model."], style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                     is InstallState.Downloading -> {
                         val p = vadState.progress
                         Text(
-                            if (p != null) "Downloading… ${(p * 100).roundToInt()}% · ${DownloadMessages.formatBytes(vadState.downloadedBytes)}" else "Starting download…",
+                            if (p != null) strings.f("Downloading… %d%% · %s", (p * 100).roundToInt(), DownloadMessages.formatBytes(vadState.downloadedBytes)) else strings["Starting download…"],
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant,
                         )
                     }
-                    is InstallState.Verifying -> Text("Verifying checksum and unpacking…", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                    is InstallState.Failed -> Text("Download failed: ${vadState.reason}", style = MaterialTheme.typography.bodySmall, color = colors.error, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    is InstallState.Verifying -> Text(strings["Verifying checksum and unpacking…"], style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    is InstallState.Failed -> Text(strings.f("Download failed: %s", vadState.reason), style = MaterialTheme.typography.bodySmall, color = colors.error, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 if (vadState is InstallState.Downloading) {
                     Spacer(Modifier.height(6.dp))
@@ -310,7 +313,7 @@ private fun VadStatusCard(vadState: InstallState, sizeLabel: String, onDownload:
                     onClick = onDownload,
                     contentPadding = CompactButtonPadding,
                 ) {
-                    Text(if (vadState is InstallState.Failed) "Retry" else "Download", style = MaterialTheme.typography.labelMedium)
+                    Text(if (vadState is InstallState.Failed) strings["Retry"] else strings["Download"], style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
@@ -320,6 +323,7 @@ private fun VadStatusCard(vadState: InstallState, sizeLabel: String, onDownload:
 @Composable
 private fun EmptySearch(query: String, onClear: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val strings = LocalOrbStrings.current
     OrbCard {
         Column(
             modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp),
@@ -327,9 +331,9 @@ private fun EmptySearch(query: String, onClear: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(OrbIcons.Search, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(30.dp))
-            Text("No models match “${query.trim()}”", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
-            Text("Try a language name, a code like “uk”, or a pack name.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            TextButton(onClick = onClear) { Text("Clear search") }
+            Text(strings.f("No models match “%s”", query.trim()), style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+            Text(strings["Try a language name, a code like “uk”, or a pack name."], style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            TextButton(onClick = onClear) { Text(strings["Clear search"]) }
         }
     }
 }
@@ -344,6 +348,7 @@ private fun CatalogPackCard(
     onRemove: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val strings = LocalOrbStrings.current
     OrbCard(onClick = onOpenDetails) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -360,7 +365,7 @@ private fun CatalogPackCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (pack.legacy) {
-                        OrbPill("Legacy", container = colors.tertiaryContainer, content = colors.onTertiaryContainer)
+                        OrbPill(strings["Legacy"], container = colors.tertiaryContainer, content = colors.onTertiaryContainer)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -398,7 +403,7 @@ private fun CatalogPackCard(
                     color = colors.onSurface,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Text("download", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                Text(strings["download"], style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             }
         }
 
@@ -406,7 +411,7 @@ private fun CatalogPackCard(
         when (state) {
             is InstallState.NotInstalled -> {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Not installed", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Text(strings["Not installed"], style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
                     Button(
                         onClick = onDownload,
                         shape = RoundedCornerShape(50),
@@ -414,7 +419,7 @@ private fun CatalogPackCard(
                     ) {
                         Icon(OrbIcons.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Download", style = MaterialTheme.typography.labelMedium)
+                        Text(strings["Download"], style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -424,8 +429,8 @@ private fun CatalogPackCard(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         when {
-                            total <= 0L -> "Preparing download…"
-                            progress != null -> "${(progress * 100).roundToInt()}% · ${DownloadMessages.formatBytes(state.downloadedBytes)} of ${DownloadMessages.formatBytes(total)}"
+                            total <= 0L -> strings["Preparing download…"]
+                            progress != null -> strings.f("%d%% · %s of %s", (progress * 100).roundToInt(), DownloadMessages.formatBytes(state.downloadedBytes), DownloadMessages.formatBytes(total))
                             else -> DownloadMessages.formatBytes(state.downloadedBytes)
                         },
                         style = MaterialTheme.typography.bodySmall,
@@ -435,7 +440,7 @@ private fun CatalogPackCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     TextButton(onClick = onCancel, contentPadding = CompactButtonPadding) {
-                        Text("Cancel", style = MaterialTheme.typography.labelMedium, color = colors.error)
+                        Text(strings["Cancel"], style = MaterialTheme.typography.labelMedium, color = colors.error)
                     }
                 }
                 Spacer(Modifier.height(4.dp))
@@ -444,17 +449,17 @@ private fun CatalogPackCard(
             is InstallState.Verifying -> {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OrbThinProgress(null, Modifier.weight(1f))
-                    Text("Verifying & unpacking…", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    Text(strings["Verifying & unpacking…"], style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
             }
             is InstallState.Installed -> {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Icon(OrbIcons.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.size(17.dp))
-                        Text("Installed", style = MaterialTheme.typography.labelLarge, color = colors.primary)
+                        Text(strings["Installed"], style = MaterialTheme.typography.labelLarge, color = colors.primary)
                     }
                     TextButton(onClick = onRemove, contentPadding = CompactButtonPadding) {
-                        Text("Remove", style = MaterialTheme.typography.labelMedium, color = colors.error)
+                        Text(strings["Remove"], style = MaterialTheme.typography.labelMedium, color = colors.error)
                     }
                 }
             }
@@ -485,7 +490,7 @@ private fun CatalogPackCard(
                     ) {
                         Icon(OrbIcons.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Retry", style = MaterialTheme.typography.labelMedium)
+                        Text(strings["Retry"], style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -495,24 +500,25 @@ private fun CatalogPackCard(
 
 @Composable
 private fun RemoveModelDialog(packName: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val strings = LocalOrbStrings.current
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("Remove $packName?", style = MaterialTheme.typography.titleLarge) },
+        title = { Text(strings.f("Remove %s?", packName), style = MaterialTheme.typography.titleLarge) },
         text = {
             Text(
-                "This deletes the downloaded model file and unpins its languages. You can download it again from Models at any time.",
+                strings["This deletes the downloaded model file and unpins its languages. You can download it again from Models at any time."],
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("Remove", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+                Text(strings["Remove"], color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(strings["Cancel"]) }
         },
     )
 }
@@ -530,6 +536,7 @@ private fun PackDetailSheet(
     onUnpin: (String) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val strings = LocalOrbStrings.current
     val installed = state is InstallState.Installed
     val pinnedCodes = settings.pinnedLanguages
     val activeCode = settings.activeLanguage?.takeIf { it in pinnedCodes } ?: pinnedCodes.firstOrNull()
@@ -547,7 +554,7 @@ private fun PackDetailSheet(
             Column(Modifier.weight(1f)) {
                 Text(pack.name, style = MaterialTheme.typography.headlineSmall, color = colors.onSurface)
                 Text(
-                    "${DownloadMessages.formatBytes(pack.gzBytes)} download · ${pack.languages.size} language${if (pack.languages.size == 1) "" else "s"} in one shared model",
+                    strings.f("Download %s · %d languages in one shared model", DownloadMessages.formatBytes(pack.gzBytes), pack.languages.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
@@ -560,17 +567,17 @@ private fun PackDetailSheet(
         if (pack.legacy) {
             Spacer(Modifier.height(8.dp))
             Text(
-                "Legacy pack, kept for compatibility with older TinyASR setups.",
+                strings["Legacy pack, kept for compatibility with older TinyASR setups."],
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
         }
 
         Spacer(Modifier.height(16.dp))
-        Text("Languages", style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
+        Text(strings["Languages"], style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
         Spacer(Modifier.height(2.dp))
         Text(
-            if (installed) "Pin up to ${SettingsRules.MAX_PINNED} languages to show them in the fan around the orb." else "Download this pack to pin its languages for the keyboard fan.",
+            if (installed) strings.f("Pin up to %d languages to show them in the fan around the orb.", SettingsRules.MAX_PINNED) else strings["Download this pack to pin its languages for the keyboard fan."],
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )
@@ -592,7 +599,7 @@ private fun PackDetailSheet(
         if (installed && pinnedCodes.size >= SettingsRules.MAX_PINNED) {
             Spacer(Modifier.height(6.dp))
             Text(
-                "${SettingsRules.MAX_PINNED} languages are pinned. Unpin one in Settings before adding another.",
+                strings.f("%d languages are pinned. Unpin one in Settings before adding another.", SettingsRules.MAX_PINNED),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -604,7 +611,7 @@ private fun PackDetailSheet(
         when (state) {
             is InstallState.NotInstalled -> {
                 OrbGradientButton(
-                    text = "Download · ${DownloadMessages.formatBytes(pack.gzBytes)}",
+                    text = strings.f("Download · %s", DownloadMessages.formatBytes(pack.gzBytes)),
                     onClick = onDownload,
                     modifier = Modifier.fillMaxWidth(),
                     icon = OrbIcons.Download,
@@ -615,9 +622,9 @@ private fun PackDetailSheet(
                 val total = state.totalBytes
                 Text(
                     if (total > 0 && progress != null) {
-                        "Downloading… ${(progress * 100).roundToInt()}% · ${DownloadMessages.formatBytes(state.downloadedBytes)} of ${DownloadMessages.formatBytes(total)}"
+                        strings.f("Downloading… %d%% · %s of %s", (progress * 100).roundToInt(), DownloadMessages.formatBytes(state.downloadedBytes), DownloadMessages.formatBytes(total))
                     } else {
-                        "Starting download…"
+                        strings["Starting download…"]
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
@@ -626,13 +633,13 @@ private fun PackDetailSheet(
                 OrbThinProgress(if (total > 0) progress else null, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(50)) {
-                    Text("Cancel download")
+                    Text(strings["Cancel download"])
                 }
             }
             is InstallState.Verifying -> {
                 OrbThinProgress(null, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
-                Text("Verifying checksum and unpacking…", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Text(strings["Verifying checksum and unpacking…"], style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
             is InstallState.Installed -> {
                 Row(
@@ -641,10 +648,10 @@ private fun PackDetailSheet(
                 ) {
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Icon(OrbIcons.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
-                        Text("Installed and ready offline", style = MaterialTheme.typography.labelLarge, color = colors.primary)
+                        Text(strings["Installed and ready offline"], style = MaterialTheme.typography.labelLarge, color = colors.primary)
                     }
                     TextButton(onClick = onRemove) {
-                        Text("Remove model", color = colors.error, style = MaterialTheme.typography.labelMedium)
+                        Text(strings["Remove model"], color = colors.error, style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -657,7 +664,7 @@ private fun PackDetailSheet(
                 }
                 Spacer(Modifier.height(12.dp))
                 OrbGradientButton(
-                    text = "Retry download",
+                    text = strings["Retry download"],
                     onClick = onDownload,
                     modifier = Modifier.fillMaxWidth(),
                     icon = OrbIcons.Refresh,
@@ -666,7 +673,7 @@ private fun PackDetailSheet(
         }
         Spacer(Modifier.height(6.dp))
         TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-            Text("Close", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            Text(strings["Close"], style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
         }
     }
 }
@@ -682,6 +689,7 @@ private fun DetailLanguageRow(
     onUnpin: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val strings = LocalOrbStrings.current
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -692,9 +700,9 @@ private fun DetailLanguageRow(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(lang.name, style = MaterialTheme.typography.titleSmall, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (active) {
-                    OrbPill("Active", container = colors.primaryContainer, content = colors.onPrimaryContainer)
+                    OrbPill(strings["Active"], container = colors.primaryContainer, content = colors.onPrimaryContainer)
                 } else if (pinned) {
-                    OrbPill("Pinned", container = colors.secondaryContainer, content = colors.onSecondaryContainer)
+                    OrbPill(strings["Pinned"], container = colors.secondaryContainer, content = colors.onSecondaryContainer)
                 }
             }
             Text(
@@ -713,7 +721,7 @@ private fun DetailLanguageRow(
                     contentPadding = CompactButtonPadding,
                     border = BorderStroke(1.dp, colors.outline),
                 ) {
-                    Text("Unpin", style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
+                    Text(strings["Unpin"], style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
                 }
             } else {
                 Button(
@@ -723,7 +731,7 @@ private fun DetailLanguageRow(
                     contentPadding = CompactButtonPadding,
                     colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
                 ) {
-                    Text("Pin", style = MaterialTheme.typography.labelMedium)
+                    Text(strings["Pin"], style = MaterialTheme.typography.labelMedium)
                 }
             }
         }

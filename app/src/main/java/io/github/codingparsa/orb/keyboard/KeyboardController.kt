@@ -34,6 +34,7 @@ interface KeyboardEditor {
 @Immutable
 data class KeyboardUiState(
     val languageCode: String = "en",
+    val languageLabel: String = "English",
     val layout: KeyboardLayout = KeyboardLayouts.latin,
     val panel: KeyboardPanel = KeyboardPanel.KEYS,
     val shift: ShiftMode = ShiftMode.OFF,
@@ -63,6 +64,7 @@ class KeyboardController(
     private val readSettings: () -> AppSettings,
     private val availableLanguages: () -> List<String>,
     private val onKeyboardLanguageSelected: (String?) -> Unit = {},
+    private val languageLabelFor: (String) -> String = { it },
     private val loadRecents: () -> List<String> = { emptyList() },
     private val saveRecents: (List<String>) -> Unit = {},
     private val loadUserWords: (String) -> List<String> = { emptyList() },
@@ -777,6 +779,7 @@ class KeyboardController(
 
     private fun buildState(): KeyboardUiState = KeyboardUiState(
         languageCode = languageCode,
+        languageLabel = languageLabelFor(languageCode),
         layout = layout,
         panel = panel,
         shift = shift,

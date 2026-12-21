@@ -28,12 +28,14 @@ class SettingsStore(context: Context) {
             .putString(KEY_KB_BG_URI, next.keyboardBackgroundUri.orEmpty())
             .putString(KEY_KB_FONT, next.keyboardFont.key)
             .putString(KEY_KB_HEIGHT, next.keyboardHeight.key)
+            .putString(KEY_KB_VOICE_SIDE, next.keyboardVoiceSide.key)
             .putBoolean(KEY_KB_SOUND, next.keyClickSound)
             .putBoolean(KEY_KB_SUGGESTIONS, next.suggestionsEnabled)
             .putBoolean(KEY_KB_AUTOCORRECT, next.autocorrectEnabled)
             .putBoolean(KEY_KB_SWIPE, next.swipeEnabled)
             .putBoolean(KEY_KB_DOUBLE_SPACE, next.doubleSpacePeriod)
             .putString(KEY_KB_LANGUAGE, next.keyboardLanguage.orEmpty())
+            .putString(KEY_APP_LANGUAGE, next.appLanguage)
             .apply()
         return next
     }
@@ -66,6 +68,8 @@ class SettingsStore(context: Context) {
 
     fun setKeyboardHeight(height: OrbKeyboardHeight) = update { SettingsRules.setKeyboardHeight(it, height) }
 
+    fun setKeyboardVoiceSide(side: OrbKeyboardVoiceSide) = update { SettingsRules.setKeyboardVoiceSide(it, side) }
+
     fun setKeyClickSound(enabled: Boolean) = update { SettingsRules.setKeyClickSound(it, enabled) }
 
     fun setSuggestions(enabled: Boolean) = update { SettingsRules.setSuggestions(it, enabled) }
@@ -77,6 +81,8 @@ class SettingsStore(context: Context) {
     fun setDoubleSpacePeriod(enabled: Boolean) = update { SettingsRules.setDoubleSpacePeriod(it, enabled) }
 
     fun setKeyboardLanguage(code: String?) = update { SettingsRules.setKeyboardLanguage(it, code) }
+
+    fun setAppLanguage(localeKey: String) = update { SettingsRules.setAppLanguage(it, localeKey) }
 
     fun resetKeyboardAppearance() = update { SettingsRules.resetKeyboardAppearance(it) }
 
@@ -97,12 +103,14 @@ class SettingsStore(context: Context) {
                 keyboardBackgroundUri = prefs.getString(KEY_KB_BG_URI, null)?.takeIf { it.isNotBlank() },
                 keyboardFont = OrbKeyboardFont.fromKey(prefs.getString(KEY_KB_FONT, OrbKeyboardFont.ROUNDED.key)),
                 keyboardHeight = OrbKeyboardHeight.fromKey(prefs.getString(KEY_KB_HEIGHT, OrbKeyboardHeight.STANDARD.key)),
+                keyboardVoiceSide = OrbKeyboardVoiceSide.fromKey(prefs.getString(KEY_KB_VOICE_SIDE, OrbKeyboardVoiceSide.RIGHT.key)),
                 keyClickSound = prefs.getBoolean(KEY_KB_SOUND, false),
                 suggestionsEnabled = prefs.getBoolean(KEY_KB_SUGGESTIONS, true),
                 autocorrectEnabled = prefs.getBoolean(KEY_KB_AUTOCORRECT, true),
                 swipeEnabled = prefs.getBoolean(KEY_KB_SWIPE, true),
                 doubleSpacePeriod = prefs.getBoolean(KEY_KB_DOUBLE_SPACE, true),
                 keyboardLanguage = prefs.getString(KEY_KB_LANGUAGE, null)?.takeIf { it.isNotBlank() },
+                appLanguage = prefs.getString(KEY_APP_LANGUAGE, null) ?: "system",
             )
         )
     }
@@ -121,11 +129,13 @@ class SettingsStore(context: Context) {
         const val KEY_KB_BG_URI = "keyboard_bg_uri"
         const val KEY_KB_FONT = "keyboard_font"
         const val KEY_KB_HEIGHT = "keyboard_height"
+        const val KEY_KB_VOICE_SIDE = "keyboard_voice_side"
         const val KEY_KB_SOUND = "keyboard_sound"
         const val KEY_KB_SUGGESTIONS = "keyboard_suggestions"
         const val KEY_KB_AUTOCORRECT = "keyboard_autocorrect"
         const val KEY_KB_SWIPE = "keyboard_swipe"
         const val KEY_KB_DOUBLE_SPACE = "keyboard_double_space"
         const val KEY_KB_LANGUAGE = "keyboard_language"
+        const val KEY_APP_LANGUAGE = "app_language"
     }
 }

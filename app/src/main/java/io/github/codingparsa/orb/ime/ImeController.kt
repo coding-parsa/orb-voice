@@ -16,6 +16,7 @@ import io.github.codingparsa.orb.data.InstallState
 import io.github.codingparsa.orb.data.SettingsRules
 import io.github.codingparsa.orb.engine.EngineCallbacks
 import io.github.codingparsa.orb.engine.TranscriptAssembler
+import io.github.codingparsa.orb.i18n.OrbStrings
 import io.github.codingparsa.orb.keyboard.ClipboardAction
 import io.github.codingparsa.orb.keyboard.KeySpec
 import io.github.codingparsa.orb.keyboard.KeyboardController
@@ -37,7 +38,7 @@ import org.json.JSONException
 
 /** A pinned language as the keyboard shows it. */
 @androidx.compose.runtime.Immutable
-data class LanguageOption(val code: String, val short: String, val name: String)
+data class LanguageOption(val code: String, val short: String, val name: String, val nativeName: String = name)
 
 enum class ErrorKind { ENGINE, MODEL, PERMISSION }
 
@@ -101,6 +102,9 @@ class ImeController(context: Context, private val graph: AppGraph) {
     private var active: LanguageOption? = null
     private var activePackId: String? = null
 
+    private fun strings(): OrbStrings =
+        OrbStrings.forSetting(settings.settings.value.appLanguage, java.util.Locale.getDefault())
+
     private val _state = MutableStateFlow(ImeUiState())
     val state: StateFlow<ImeUiState> = _state.asStateFlow()
 
@@ -111,6 +115,7 @@ class ImeController(context: Context, private val graph: AppGraph) {
         readSettings = { settings.settings.value },
         availableLanguages = { availableKeyboardLanguages() },
         onKeyboardLanguageSelected = { code -> settings.setKeyboardLanguage(code) },
+        languageLabelFor = { code -> catalog.languagesByCode[code]?.nativeName ?: code },
         loadRecents = { graph.keyboardRecents.recents() },
         saveRecents = { graph.keyboardRecents.saveRecents(it) },
         loadUserWords = { dictId -> graph.keyboardRecents.userWords(dictId) },
@@ -163,8 +168,9 @@ class ImeController(context: Context, private val graph: AppGraph) {
         publish()
     }
 
-    /** Some apps deliver EditorInfo only in onStartInputView; attach/refresh then. */
-    fun onStartInputView(info: EditorInfo?) {
+    /** Some apps deliver the connection/EditorInfo only in onStartInputView; attach/refresh then. */
+    fun onStartInputView(connection: InputConnection?, info: EditorInfo?) {
+        if (connection != null) rawConnection = connection
         if (info != null) editorInfo = info
         attachKeyboardEditor()
         keyboard.sync(active?.code)
@@ -196,7 +202,9 @@ class ImeController(context: Context, private val graph: AppGraph) {
         publish()
     }
 
-    fun onWindowShown() {
+    fun onWindowShown(connection: InputConnection? = null) {
+        if (connection != null) rawConnection = connection
+        attachKeyboardEditor()
         if (permissionCard && hasMicPermission()) permissionCard = false
         refreshAvailability()
         keyboard.sync(active?.code)
@@ -373,10 +381,10 @@ class ImeController(context: Context, private val graph: AppGraph) {
 
         if (!File(models.modelPath(packId)).isFile) {
             haptic()
-            models.markDamaged(packId, "The voice model file was missing, so it was removed. Download it again.")
+            models.markDamaged(packId, strings()["The voice model file was missing, so it was removed. Download it again."])
             if (machine.phase is DictationPhase.Error) machine.dismissError()
             errorKind = null
-            localError = LocalError("The voice model file is missing. Download it again to continue.", ErrorKind.MODEL)
+            localError = LocalError(strings()["The voice model file is missing. Download it again to continue."], ErrorKind.MODEL)
             publish()
             return
         }
@@ -390,7 +398,7 @@ class ImeController(context: Context, private val graph: AppGraph) {
             errorKind = null
             val detail = (vadState as? InstallState.Failed)?.let { " (${it.reason})" }.orEmpty()
             localError = LocalError(
-                "The voice activity detector isn't ready yet. It downloads automatically with your first model.$detail",
+                strings().f("The voice activity detector isn't ready yet. It downloads automatically with your first model.%s", detail),
                 ErrorKind.ENGINE,
             )
             publish()
@@ -512,7 +520,7 @@ class ImeController(context: Context, private val graph: AppGraph) {
             val changed = try {
                 assembler.apply(json)
             } catch (_: JSONException) {
-                failDictation(token, ErrorKind.ENGINE, "The voice engine sent an unreadable result.")
+                failDictation(token, ErrorKind.ENGINE, strings()["The voice engine sent an unreadable result."])
                 return
             }
             if (!changed) return
@@ -543,10 +551,10 @@ class ImeController(context: Context, private val graph: AppGraph) {
             val hadPending = pendingKeyboardActions.isNotEmpty() || resumeAfterTyping
             var bannerText: String? = null
             when (outcome) {
-                FinishOutcome.INSERTED -> if (!hadPending) bannerText = "Inserted"
+                FinishOutcome.INSERTED -> if (!hadPending) bannerText = strings()["Inserted"]
                 FinishOutcome.COPIED -> {
                     if (transcript.isNotBlank()) {
-                        bannerText = if (copyToClipboard(transcript)) "Copied" else "Clipboard unavailable"
+                        bannerText = if (copyToClipboard(transcript)) strings()["Copied"] else strings()["Clipboard unavailable"]
                     }
                 }
                 FinishOutcome.EMPTY -> Unit
@@ -588,7 +596,7 @@ class ImeController(context: Context, private val graph: AppGraph) {
             .distinct()
             .take(SettingsRules.MAX_PINNED)
         pinned = pinnedCodes.mapNotNull { code ->
-            catalog.languagesByCode[code]?.let { LanguageOption(code, it.short, it.name) }
+            catalog.languagesByCode[code]?.let { LanguageOption(code, it.short, it.name, it.nativeName) }
         }
         val activeCode = snapshot.activeLanguage?.takeIf { it in pinnedCodes } ?: pinnedCodes.firstOrNull()
         active = pinned.firstOrNull { it.code == activeCode }

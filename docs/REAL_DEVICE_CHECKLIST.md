@@ -1,15 +1,16 @@
-# Orb v0.2.0 — real-device test checklist
+# Orb v0.2.1 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
-> Local verification on 2026-12-21: v0.2 release APK installed on the physical
-> Redmi Note 10 Pro (Android 13, API 33, arm64-v8a); Persian `fa` model download
-> installed (previously failed at 100%); touch typing/suggestions/backspace,
-> symbols, emoji panel + search mode, Latin/Persian layouts, swipe decoding,
-> hold/tap voice recording + transcription from the release APK, mixed
-> voice+typing auto-resume, language fan, Midnight theme live update and release
-> scroll performance were exercised. See the "Agent-run physical checks" table at
-> the bottom. The v0.1.1 emulator CI run
+> Local verification on 2026-12-21: v0.2.1 release APK installed on the physical
+> Redmi Note 10 Pro (Android 13, API 33, arm64-v8a); Persian `fa` model downloaded
+> and auto-pinned (4/4 ready); Persian layout taps insert text (`سیب`) after the
+> InputConnection fix; touch typing/suggestions/backspace, symbols, emoji panel +
+> search mode, Latin/Persian layouts, swipe decoding, hold/tap voice recording
+> from the release APK, mixed voice+typing auto-resume, language fan, Midnight
+> theme live update, App language → فارسی live RTL UI, voice bubble on right and
+> release scroll performance were exercised. See the "Agent-run physical checks"
+> table at the bottom. The v0.1.1 emulator CI run
 > [`50782504093`](https://github.com/coding-parsa/orb-voice/actions/runs/50782504093)
 > is historical; the updated v0.2 emulator workflow has not been run here yet.
 > Remaining items (photo picker background, other apps, skin-tone picker on
@@ -316,6 +317,17 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
+## Agent-run physical checks (v0.2.1, 2026-12-21, Redmi Note 10 Pro, Android 13)
+
+| Check | Result |
+| --- | --- |
+| Persian typing in practice field after opening keyboard | Passed — taps produced `سیب` (previously wrote nothing) |
+| Installed Persian pack auto-recognised as active voice model | Passed — 4/4 setup ready, hint `نگه دار و حرف بزن · فارسی`, no No-model banner |
+| App language switch to فارسی (RTL) | Passed — Home/Models/Settings/keyboard hints live-translated; keys stay LTR; space bar shows `فارسی` |
+| Voice bubble default side right (and Left option in Keyboard appearance) | Passed — bubble rendered at right edge; `Voice bubble side` setting added |
+| Hold/tap voice recording from release APK | Passed — Persian live label `دارم گوش می‌دم…`, stop square, no crash |
+| APK install/update from v0.2.0 to v0.2.1 over USB | Passed (`Success`) |
+
 ## Results
 
 | Field | Value |
@@ -324,7 +336,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.2: ba5e884c…) |
+| APK SHA-256 verified | yes / no (v0.2.1: 91a8047a…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 

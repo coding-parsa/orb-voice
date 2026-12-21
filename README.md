@@ -7,24 +7,24 @@
 <p align="center"><strong>Speak. Or type.</strong> A deliberately simple, open-source Android keyboard (IME) powered by <a href="https://github.com/dkaraush/tinyasr">TinyASR</a> — a voice-first bubble, a complete touch keyboard with emoji, offline suggestions/autocorrect/swipe, 90+ languages and app-configured themes, all on-device with no account, no cloud, no analytics and no overlay.</p>
 
 > [!IMPORTANT]
-> **`v0.2.0` is a pre-release for ARM phones (`arm64-v8a` and `armeabi-v7a`) running Android 8.0+ (API 26+).**
-> The v0.2 release artifact is a non-debuggable, R8-minified build signed with the committed `keystore/orb-prerelease.jks` pre-release key (not a production key). It installs as `io.github.codingparsa.orb` (label **Orb**, IME label **Orb Voice**, version `0.2.0`, versionCode 3). The older v0.1.x debug build used the `.debug` package id; uninstall it if you want to replace it with v0.2.0.
-> Automated checks in this workspace: **185 JVM tests pass** (0 failures, 0 errors; the 9 native-engine cases run when the host TinyASR library is built), lint **0 errors / 31 warnings**, catalog/keyboard-data/16 KB script tests pass, both debug and release APKs pass `scripts/verify-apk.sh` (dual ABI, 16 KB alignment, v1+v2+v3), and a physical **Redmi Note 10 Pro (Android 13)** run verified the fixed Persian model download, typing, emoji, swipe, theme switching, language fan, voice dictation and mixed voice+typing. Emulator CI is configured in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the updated flows; remaining physical checks are listed in [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md).
+> **`v0.2.1` is a pre-release for ARM phones (`arm64-v8a` and `armeabi-v7a`) running Android 8.0+ (API 26+).**
+> The v0.2 release artifact is a non-debuggable, R8-minified build signed with the committed `keystore/orb-prerelease.jks` pre-release key (not a production key). It installs as `io.github.codingparsa.orb` (label **Orb**, IME label **Orb Voice**, version `0.2.1`, versionCode 4). The older v0.1.x debug build used the `.debug` package id; uninstall it if you want to replace it with v0.2.1.
+> Automated checks in this workspace: **190 JVM tests pass** (0 failures, 0 errors; the 9 native-engine cases run when the host TinyASR library is built), lint **0 errors / 31 warnings**, catalog/keyboard-data/16 KB script tests pass, both debug and release APKs pass `scripts/verify-apk.sh` (dual ABI, 16 KB alignment, v1+v2+v3), and a physical **Redmi Note 10 Pro (Android 13)** run verified the fixed Persian model download, typing, emoji, swipe, theme switching, language fan, voice dictation and mixed voice+typing. Emulator CI is configured in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the updated flows; remaining physical checks are listed in [`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md).
 
-## v0.2.0 build artifact
+## v0.2.1 build artifact
 
 Built locally from this tree with `./gradlew :app:assembleRelease` (offline with the cached Android dependencies):
 
-- **Release APK:** `app/build/outputs/apk/release/app-release.apk` — **7,095,334 bytes** (about 7.1 MB)
-- **SHA-256:** `ba5e884cdd7b3741b26d466cf9394aee0ab1247dc16454c41ffdbb0f07a14db0`
-- **Debug APK (for adb/CI tests):** `app/build/outputs/apk/debug/app-debug.apk` — 17,372,423 bytes, package `io.github.codingparsa.orb.debug`, version `0.2.0-debug`, versionCode 3
+- **Release APK:** `app/build/outputs/apk/release/app-release.apk` — **7,144,492 bytes** (about 7.1 MB)
+- **SHA-256:** `91a8047abd0f208f882334c54ef1e4098b213a5739215648e0713b1759a507fa`
+- **Debug APK (for adb/CI tests):** `app/build/outputs/apk/debug/app-debug.apk` — 17,277,776 bytes, package `io.github.codingparsa.orb.debug`, version `0.2.1-debug`, versionCode 4
 
 ```bash
 sha256sum app/build/outputs/apk/release/app-release.apk
-# ba5e884cdd7b3741b26d466cf9394aee0ab1247dc16454c41ffdbb0f07a14db0  app-release.apk
+# 91a8047abd0f208f882334c54ef1e4098b213a5739215648e0713b1759a507fa  app-release.apk
 ```
 
-The previous `v0.1.1` release (`orb-voice-v0.1.1-debug.apk`, 13,976,293 bytes, SHA-256 `ce216d84e9c181f4f1589bc7d0ff7835adddc03254a84db1e0c3c150a3249475`) and `v0.1.0` remain on [GitHub Releases](https://github.com/coding-parsa/orb-voice/releases). A public v0.2.0 GitHub release can be produced by tagging this tree; the CI workflow now uploads both `app-debug.apk` and `app-release.apk` as workflow artifacts.
+The `v0.2.1` release is published at <https://github.com/coding-parsa/orb-voice/releases/tag/v0.2.1> as a pre-release with asset `orb-voice-v0.2.1.apk` and the checksum above. Previous releases (`v0.2.0`, `v0.1.1`, `v0.1.0`) remain on [GitHub Releases](https://github.com/coding-parsa/orb-voice/releases). CI uploads both `app-debug.apk` and `app-release.apk` as workflow artifacts.
 
 ## UI tour — hand-authored mockups
 
@@ -49,7 +49,7 @@ The app mark (`assets/logo.png`, also the launcher icon source) is shown here:
 Orb is a voice-first keyboard that is also a complete, minimal touch keyboard.
 
 ### Voice bubble
-- **Hold the bubble to speak, release to finish** (Telegram-style), or **tap once for hands-free** start/stop. During recording the bubble glows with your mic level and the live transcript is composed into the focused field; stopping shows `Inserted`.
+- **Hold the bubble to speak, release to finish** (Telegram-style), or **tap once for hands-free** start/stop. The bubble sits on the **right** by default (right-thumb friendly) and can be moved to the left in **Settings → Keyboard appearance → Voice bubble side**. During recording the bubble glows with your mic level and the live transcript is composed into the focused field; stopping shows `Inserted`.
 - **Tap the language chip** (`EN`, `FA`, …) to fan up to **5 pinned language circles** plus a settings circle around the voice bar. The active language has a highlighted ring; tapping a language switches the active voice language and collapses the fan.
 - **Live typing** — partial results update in place; finalized chunks are committed. Leading/trailing spaces follow the surrounding text; `join` words (Chinese/Japanese) attach without spaces.
 - **Mix voice and touch typing** — pressing any touch key/emoji while recording commits the current voice segment, inserts the typed text at the cursor, and automatically resumes dictation so you can speak → type a URL/word/emoji → keep speaking. Backspace during dictation deletes and keeps listening.
@@ -60,10 +60,12 @@ Orb is a voice-first keyboard that is also a complete, minimal touch keyboard.
 
 ### Complete touch keyboard
 - Key rows for letters, **Shift / Caps Lock** (double-tap), auto-capitalization, grapheme-safe **Backspace** with hold-to-repeat, smart **Enter** (Send / Search / Go / Done / Next / Newline), **Space** with double-space period, `?123` numbers/symbols layer, language/globe key, emoji key, clipboard actions (Copy / Cut / Paste / Select all), cursor left/right keys, key previews and long-press alternate-character popups.
+- **Typing immediately after a download:** installing your first pack from Models auto-pins its first language as the active voice language, and existing installs with no pinned language are repaired on launch. The keyboard's space bar shows the active language's native name (e.g. `فارسی`, `العربية`) instead of a script-family label.
 - **All 94 catalog languages (99 entries) map to a touch layout** (25 layouts covering Latin, Cyrillic, Arabic/Persian/Urdu, Hebrew, Greek, Georgian, Armenian, Ethiopic, Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam, Sinhala, Thai, Lao, Khmer, Myanmar, Hangul, Japanese and Chinese). Caseless scripts with many characters (Indic/Brahmic) have a shift/secondary page. RTL layouts are supported.
 - **CJK composition**: algorithmic 2-set **Hangul** composition; **Japanese** romaji→kana + kana→kanji candidates (compact JMdict-derived data); **Chinese** pinyin → simplified/traditional Hanzi candidates (compact CC-CEDICT-derived data), including localized CJK punctuation.
 - **Suggestions, autocorrect and swipe typing for every language**: 71 compact offline word lists are bundled (frequency-ranked where frequency data is available, open word lists for the rest); suggestions appear above the keys, autocorrect runs on space/enter, and swipe gestures are decoded by a generic spatial+frequency scorer.
 - **Emoji picker**: ~1,900 Unicode emojis with categories, English **and Persian** keyword search, persisted recents, skin-tone long-press variants, and version filtering against the device's emoji font so newer emojis do not render as tofu boxes.
+- **App UI language:** English, فارسی, العربية, Türkçe, Español, Français and Deutsch — follows the phone language by default, switchable live in **Settings → App language** (RTL supported; natural human-written copy, including casual Persian).
 - **Password fields** disable suggestions, autocorrect and emoji recents; text is only ever inserted through the focused field's `InputConnection`.
 
 ### Model library — no models bundled
@@ -80,7 +82,7 @@ Three tabs in the bespoke Orb theme (coral / magenta / violet over deep ink or p
 
 - **Home** — live setup checklist, "Start with English" card, practice field (voice or typing), privacy card.
 - **Models** — installed count/storage, search, VAD status, pack cards with install state, detail sheet for pinning/unpinning languages.
-- **Settings** — language fan, auto-stop, haptics, **Keyboard appearance** (6 themes, 7 accent colors, theme/gradient/photo background via Android Photo Picker, 3 key fonts, Compact/Standard/Tall height, key click sound, reset), **Keyboard typing** (word suggestions, autocorrect, swipe typing, double-space period, typing-language override), on-device models, privacy, About, licenses & notices.
+- **Settings** — **App language**, language fan, auto-stop, haptics, **Keyboard appearance** (including **Voice bubble side: Right/Left**) (6 themes, 7 accent colors, theme/gradient/photo background via Android Photo Picker, 3 key fonts, Compact/Standard/Tall height, key click sound, reset), **Keyboard typing** (word suggestions, autocorrect, swipe typing, double-space period, typing-language override), on-device models, privacy, About, licenses & notices.
 
 ## Install and first run (sideload)
 
@@ -225,17 +227,17 @@ Recorded on **2026-12-21** on local Linux x86_64 (JDK 17 / Android SDK 36 / NDK 
 | --- | --- | --- |
 | Catalog freshness | `python3 scripts/gen_catalog.py --check` | Up to date: 38 packs; all sizes/SHA-256 recomputed from pinned GitHub bytes (15 packs corrected vs v0.1.1) |
 | Script unit tests | `python3 scripts/test_gen_catalog.py; python3 scripts/test_keyboard_data.py; python3 scripts/test_check_apk_16k.py` | **13 + 3 + 15 tests, 0 failures** |
-| JVM unit tests (no native lib) | `./gradlew :app:testDebugUnitTest` | **185 tests, 0 failures, 0 errors, 9 skipped** (the 9 `NativeBridgeHostTest` cases need the host library) |
-| Real TinyASR engine host test | `scripts/test-host-engine.sh` | **185 tests, 0 failures, 0 errors, 0 skipped**; `NativeBridgeHostTest: tests=9 skipped=0 failures=0 errors=0` |
+| JVM unit tests (no native lib) | `./gradlew :app:testDebugUnitTest` | **190 tests, 0 failures, 0 errors, 9 skipped** (the 9 `NativeBridgeHostTest` cases need the host library) |
+| Real TinyASR engine host test | `scripts/test-host-engine.sh` | **190 tests, 0 failures, 0 errors, 0 skipped**; `NativeBridgeHostTest: tests=9 skipped=0 failures=0 errors=0` |
 | Android lint | `./gradlew :app:lintDebug` | Passes: **0 errors**, 31 warnings |
-| Release APK | `./gradlew :app:assembleRelease` | `app-release.apk`, **7,095,334 bytes**, SHA-256 `ba5e884cdd7b3741b26d466cf9394aee0ab1247dc16454c41ffdbb0f07a14db0` |
+| Release APK | `./gradlew :app:assembleRelease` | `app-release.apk`, **7,144,492 bytes**, SHA-256 `91a8047abd0f208f882334c54ef1e4098b213a5739215648e0713b1759a507fa` |
 | Debug APK | `./gradlew :app:assembleDebug` | `app-debug.apk`, **17,372,423 bytes**, SHA-256 `05e9334b24090fe83b0cd578d2770634ec4d18accb45e9d89ffce38c0b1b9e99` |
-| APK badging | `aapt2 dump badging` / `scripts/verify-apk.sh` | release package `io.github.codingparsa.orb` version `0.2.0` code 3; debug `io.github.codingparsa.orb.debug` `0.2.0-debug` code 3; minSdk 26, targetSdk 36, `arm64-v8a` + `armeabi-v7a` |
+| APK badging | `aapt2 dump badging` / `scripts/verify-apk.sh` | release package `io.github.codingparsa.orb` version `0.2.1` code 4; debug `io.github.codingparsa.orb.debug` `0.2.1-debug` code 4; minSdk 26, targetSdk 36, `arm64-v8a` + `armeabi-v7a` |
 | Static APK checks | `scripts/verify-apk.sh app/build/outputs/apk/{debug,release}/...apk` | Both pass: only `RECORD_AUDIO`, `INTERNET`, `ACCESS_NETWORK_STATE` (+ AndroidX receiver permission); no accessibility/overlay/cleartext/backup; dual ABI 16 KB aligned; v1+v2+v3 signatures; `assets/catalog.json` + 71 dictionaries + emoji/CJK assets, no model archives; license notices bundled |
-| Physical phone — fixed model download | Release APK on Redmi Note 10 Pro (Android 13) | Persian `fa` pack (35.8 MB; previously failed at 100%) downloaded and became **Installed**; VAD installed; detail sheet shows updated 35.8 MB size; storage total 40.5 MB |
-| Physical phone — touch keyboard | Release APK on Redmi Note 10 Pro | Auto-capitalized typing (`Hello` from taps), suggestions (`hell`, `hello`), `?123`/symbols, emoji panel (categories, search mode), backspace, emoji insert/delete, language layouts (EN Latin / FA Arabic-script RTL), swiping on the Persian layout decoded `صف `, long-press/popup logic unit-tested |
-| Physical phone — voice + mixed typing | Release APK on Redmi Note 10 Pro | Hold/tap bubble recording, live transcript, release/stop, final text inserted (`To me, it's not. A short moment.`), JNI engine loaded from release APK; pressing a key during recording committed the voice segment, inserted the key, and automatically restarted listening |
-| Physical phone — customization | Release APK on Redmi Note 10 Pro | Settings → Keyboard appearance renders all themes/accents/background/font/height controls; switching to **Midnight Blue** applied live to the keyboard; Home header status-bar overlap fixed |
+| Physical phone — fixed model download | Release APK on Redmi Note 10 Pro (Android 13) | Persian `fa` pack (35.8 MB; previously failed at 100%) downloaded and became **Installed**; VAD installed; detail sheet shows updated 35.8 MB size; storage total 40.5 MB. On v0.2.1 the first downloaded pack auto-pins its language (4/4 setup ready instead of stuck on "No active language"). |
+| Physical phone — touch keyboard | Release APK on Redmi Note 10 Pro | Auto-capitalized typing (`Hello` from taps), suggestions (`hell`, `hello`), `?123`/symbols, emoji panel (categories, search mode), backspace, emoji insert/delete, language layouts (EN Latin / FA Persian with RTL UI), swiping on the Persian layout decoded `صف `, proof that Persian taps insert text (`سیب`) after the v0.2.1 InputConnection fix, long-press/popup logic unit-tested |
+| Physical phone — voice + mixed typing | Release APK on Redmi Note 10 Pro | Hold/tap bubble recording (bubble on the right by default), live Persian transcript label `دارم گوش می‌دم…`, release/stop, final text inserted (`To me, it's not. A short moment.`), JNI engine loaded from release APK; pressing a key during recording committed the voice segment, inserted the key, and automatically restarted listening |
+| Physical phone — customization & languages | Release APK on Redmi Note 10 Pro | Settings → Keyboard appearance renders all themes/accents/background/font/height/voice-side controls; switching to **Midnight Blue** applied live to the keyboard; **App language → فارسی** switched the whole app live to RTL Persian (Home, Models, Settings, keyboard hints/cards) while keeping keyboard keys LTR with the voice bubble on the right; native language name `فارسی` shown on the space bar/hint; 6 non-English locale maps validated by unit tests |
 | Physical phone — performance | `adb shell dumpsys gfxinfo` (release build, 6 flings per tab) | Home: 2.67% janky, 90th pct 22 ms; Models: 2.05% janky, 90th 13 ms; Settings: 3.52% janky, 90th 17 ms. The old debuggable build measured 14.29% janky / 90th 36 ms on Models — shipping the minified non-debuggable release build removed the lag |
 | Emulator CI v0.2 | `.github/workflows/ci.yml` | Workflow updated to build/verify both APKs and run updated `ImeFlowDeviceTest` (typing/symbols/emoji + dictation) on API 35/36/30; **not yet run in this workspace** |
 

@@ -8,9 +8,14 @@ import android.view.SoundEffectConstants
 import android.view.View
 import android.inputmethodservice.InputMethodService
 import android.view.inputmethod.EditorInfo
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -23,6 +28,8 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import io.github.codingparsa.orb.OrbApp
+import io.github.codingparsa.orb.i18n.LocalOrbStrings
+import io.github.codingparsa.orb.i18n.OrbStrings
 import io.github.codingparsa.orb.ui.ime.OrbKeyboardScreen
 import io.github.codingparsa.orb.ui.theme.OrbTheme
 
@@ -68,14 +75,26 @@ class OrbImeService : InputMethodService() {
                 val state by controller.state.collectAsState()
                 val keyboardState by controller.keyboard.state.collectAsState()
                 val settings by graph.settings.settings.collectAsState()
+                val configuration = LocalConfiguration.current
+                val deviceLocale = configuration.locales[0]
+                val strings = remember(settings.appLanguage, deviceLocale) {
+                    OrbStrings.forSetting(settings.appLanguage, deviceLocale)
+                }
                 OrbTheme(settings.theme) {
-                    OrbKeyboardScreen(
-                        controller = controller,
-                        emojiCatalog = graph.emojiCatalog,
-                        state = state,
-                        keyboardState = keyboardState,
-                        settings = settings,
-                    )
+                    CompositionLocalProvider(
+                        LocalOrbStrings provides strings,
+                        // Keys and the voice bubble keep physical left-to-right positions even
+                        // when the UI copy is Persian/Arabic.
+                        LocalLayoutDirection provides LayoutDirection.Ltr,
+                    ) {
+                        OrbKeyboardScreen(
+                            controller = controller,
+                            emojiCatalog = graph.emojiCatalog,
+                            state = state,
+                            keyboardState = keyboardState,
+                            settings = settings,
+                        )
+                    }
                 }
             }
         }
@@ -96,8 +115,8 @@ class OrbImeService : InputMethodService() {
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         viewOwner.resume()
-        controller.onStartInputView(info)
-        controller.onWindowShown()
+        controller.onStartInputView(currentInputConnection, info)
+        controller.onWindowShown(currentInputConnection)
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -108,7 +127,7 @@ class OrbImeService : InputMethodService() {
 
     override fun onWindowShown() {
         super.onWindowShown()
-        controller.onWindowShown()
+        controller.onWindowShown(currentInputConnection)
     }
 
     override fun onWindowHidden() {

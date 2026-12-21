@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import io.github.codingparsa.orb.AppGraph
 import io.github.codingparsa.orb.data.DownloadMessages
 import io.github.codingparsa.orb.data.InstallState
+import io.github.codingparsa.orb.i18n.LocalOrbStrings
 import io.github.codingparsa.orb.ui.CompactButtonPadding
 import io.github.codingparsa.orb.ui.GradientEyebrow
 import io.github.codingparsa.orb.ui.LanguageBadge
@@ -67,6 +68,7 @@ fun HomeScreen(
     onOpenModels: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val strings = LocalOrbStrings.current
     val settings by graph.settings.settings.collectAsState()
     val states by graph.models.states.collectAsState()
     val installed by graph.models.installedPackIds.collectAsState()
@@ -96,10 +98,10 @@ fun HomeScreen(
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text("Orb", style = MaterialTheme.typography.titleLarge, color = colors.onBackground, fontWeight = FontWeight.Bold)
-                Text("Voice keyboard", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                Text(strings["Voice keyboard"], style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             }
             OrbPill(
-                text = "On-device",
+                text = strings["On-device"],
                 icon = OrbIcons.Shield,
                 container = colors.secondaryContainer,
                 content = colors.onSecondaryContainer,
@@ -107,17 +109,17 @@ fun HomeScreen(
         }
 
         Spacer(Modifier.height(22.dp))
-        GradientEyebrow("Private voice typing")
+        GradientEyebrow(strings["Private voice typing"])
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Speak.\nIt types.",
+            text = strings["Speak.\nIt types."],
             style = MaterialTheme.typography.displaySmall,
             color = colors.onBackground,
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            "A tiny voice-first keyboard that types with your voice or your fingers inside any app, fully on your device. No account, no cloud, no tracking.",
+            strings["A tiny voice-first keyboard that types with your voice or your fingers inside any app, fully on your device. No account, no cloud, no tracking."],
             style = MaterialTheme.typography.bodyLarge,
             color = colors.onSurfaceVariant,
         )
@@ -129,46 +131,46 @@ fun HomeScreen(
         Spacer(Modifier.height(18.dp))
         OrbCard {
             OrbCardHeader(
-                title = "Set up Orb",
-                subtitle = "$stepsDone of 4 ready",
+                title = strings["Set up Orb"],
+                subtitle = strings.f("%d of 4 ready", stepsDone),
                 icon = OrbIcons.Check,
             )
             Spacer(Modifier.height(8.dp))
             SetupStep(
                 number = 1,
-                title = "Microphone permission",
-                subtitle = if (micGranted) "Allowed. Audio is processed in memory and never saved." else "Needed to hear your voice while you dictate.",
+                title = strings["Microphone permission"],
+                subtitle = if (micGranted) strings["Allowed. Audio is processed in memory and never saved."] else strings["Needed to hear your voice while you dictate."],
                 done = micGranted,
-                actionLabel = if (micGranted) null else "Grant",
+                actionLabel = if (micGranted) null else strings["Grant"],
                 onAction = onRequestMic,
             )
             SetupStep(
                 number = 2,
-                title = "Enable Orb keyboard",
-                subtitle = if (keyboardEnabled) "Orb Voice is enabled in system settings." else "Turn on Orb Voice in the system Input method screen.",
+                title = strings["Enable Orb keyboard"],
+                subtitle = if (keyboardEnabled) strings["Orb Voice is enabled in system settings."] else strings["Turn on Orb Voice in the system Input method screen."],
                 done = keyboardEnabled,
-                actionLabel = if (keyboardEnabled) null else "Enable",
+                actionLabel = if (keyboardEnabled) null else strings["Enable"],
                 onAction = onEnableKeyboard,
             )
             SetupStep(
                 number = 3,
-                title = "Switch to Orb keyboard",
+                title = strings["Switch to Orb keyboard"],
                 subtitle = when {
-                    keyboardSelected -> "Orb Voice is your current keyboard."
-                    keyboardEnabled -> "Pick Orb Voice from the keyboard switcher."
-                    else -> "Enable Orb Voice first."
+                    keyboardSelected -> strings["Orb Voice is your current keyboard."]
+                    keyboardEnabled -> strings["Pick Orb Voice from the keyboard switcher."]
+                    else -> strings["Enable Orb Voice first."]
                 },
                 done = keyboardSelected,
-                actionLabel = if (keyboardSelected) null else "Switch",
+                actionLabel = if (keyboardSelected) null else strings["Switch"],
                 actionEnabled = keyboardEnabled,
                 onAction = onSwitchKeyboard,
             )
             SetupStep(
                 number = 4,
-                title = "Get a voice model",
-                subtitle = if (installedCount > 0) "$installedCount model pack${if (installedCount == 1) "" else "s"} installed." else "Download an official TinyASR pack from Models.",
+                title = strings["Get a voice model"],
+                subtitle = if (installedCount > 0) strings.f("Model packs installed: %d", installedCount) else strings["Download an official TinyASR pack from Models."],
                 done = installedCount > 0,
-                actionLabel = if (installedCount > 0) null else "Models",
+                actionLabel = if (installedCount > 0) null else strings["Models"],
                 onAction = onOpenModels,
                 showDivider = false,
             )
@@ -193,8 +195,8 @@ fun HomeScreen(
         Spacer(Modifier.height(16.dp))
         OrbCard {
             OrbCardHeader(
-                title = "Practice field",
-                subtitle = "Open any text field, switch to Orb Voice, hold the bubble to speak — or just type.",
+                title = strings["Practice field"],
+                subtitle = strings["Open any text field, switch to Orb Voice, hold the bubble to speak — or just type."],
                 icon = OrbIcons.Keyboard,
                 trailing = {
                     if (activeLanguage != null) {
@@ -205,7 +207,7 @@ fun HomeScreen(
                             icon = OrbIcons.Mic,
                         )
                     } else {
-                        OrbPill("No active language")
+                        OrbPill(strings["No active language"])
                     }
                 },
             )
@@ -216,7 +218,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = {
                     Text(
-                        "Tap here, switch to Orb Voice, then hold the bubble to speak — or type and add emoji…",
+                        strings["Tap here, switch to Orb Voice, then hold the bubble to speak — or type and add emoji…"],
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 },
@@ -234,9 +236,14 @@ fun HomeScreen(
             Spacer(Modifier.height(8.dp))
             Text(
                 text = if (activeLanguage != null) {
-                    "Active voice language: ${activeLanguage.name} (${activeLanguage.short}) · auto-stops after ${settings.maxRecordingSeconds} s · touch typing works offline too"
+                    strings.f(
+                        "Active voice language: %s (%s) · auto-stops after %d s · touch typing works offline too",
+                        activeLanguage.name,
+                        activeLanguage.short,
+                        settings.maxRecordingSeconds,
+                    )
                 } else {
-                    "Touch typing works now. Pin a language in Models or start with English to add voice."
+                    strings["Touch typing works now. Pin a language in Models or start with English to add voice."]
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
@@ -256,10 +263,10 @@ fun HomeScreen(
         ) {
             Icon(OrbIcons.Shield, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
             Column(Modifier.weight(1f)) {
-                Text("Your voice stays yours", style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
+                Text(strings["Your voice stays yours"], style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    "Orb listens only while you dictate. Audio is processed in memory by TinyASR and is never stored or uploaded. The only network requests are official model downloads, verified by SHA-256.",
+                    strings["Orb listens only while you dictate. Audio is processed in memory by TinyASR and is never stored or uploaded. The only network requests are official model downloads, verified by SHA-256."],
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
@@ -271,15 +278,16 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Open source · GPL-3.0", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            Text(strings["Open source · GPL-3.0"], style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             Spacer(Modifier.width(10.dp))
-            LinkText("Source on GitHub", OrbLinks.REPO)
+            LinkText(strings["Source on GitHub"], OrbLinks.REPO)
         }
     }
 }
 
 @Composable
 private fun EngineBanner() {
+    val strings = LocalOrbStrings.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(26.dp),
@@ -308,7 +316,7 @@ private fun EngineBanner() {
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    "Streaming speech recognition from a ${"~"}33 MB pack, plus offline touch typing, emoji and 90+ languages on your phone's CPU.",
+                    strings["Streaming speech recognition from a ~33 MB pack, plus offline touch typing, emoji and 90+ languages on your phone's CPU."],
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.72f),
                 )
@@ -328,6 +336,7 @@ private fun SetupStep(
     actionEnabled: Boolean = true,
     showDivider: Boolean = true,
 ) {
+    val strings = LocalOrbStrings.current
     val colors = MaterialTheme.colorScheme
     Column {
         Row(
@@ -343,7 +352,7 @@ private fun SetupStep(
                 contentAlignment = Alignment.Center,
             ) {
                 if (done) {
-                    Icon(OrbIcons.Check, contentDescription = "Done", tint = colors.onPrimaryContainer, modifier = Modifier.size(16.dp))
+                    Icon(OrbIcons.Check, contentDescription = strings["Done"], tint = colors.onPrimaryContainer, modifier = Modifier.size(16.dp))
                 } else {
                     Text(
                         "$number",
@@ -380,7 +389,7 @@ private fun SetupStep(
                 }
             } else {
                 Text(
-                    "Ready",
+                    strings["Ready"],
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.primary,
                     fontWeight = FontWeight.SemiBold,
@@ -401,15 +410,16 @@ private fun StartWithEnglishCard(
     onChooseAnother: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val strings = LocalOrbStrings.current
     val id = "en-ru-uk"
     OrbCard {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LanguageBadge("EN", highlighted = true)
             Column(Modifier.weight(1f)) {
-                Text("Start with English", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+                Text(strings["Start with English"], style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    "One shared pack recognizes English, Russian and Ukrainian. The 1.9 MB voice activity detector downloads automatically with it.",
+                    strings["One shared pack recognizes English, Russian and Ukrainian. The 1.9 MB voice activity detector downloads automatically with it."],
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
@@ -419,7 +429,7 @@ private fun StartWithEnglishCard(
         when (state) {
             is InstallState.NotInstalled -> {
                 OrbGradientButton(
-                    text = "Start with English · $sizeLabel",
+                    text = strings.f("Start with English · %s", sizeLabel),
                     onClick = { graph.models.installAndPin(id, "en") },
                     modifier = Modifier.fillMaxWidth(),
                     icon = OrbIcons.Download,
@@ -429,14 +439,14 @@ private fun StartWithEnglishCard(
                 val total = state.totalBytes
                 val progress = state.progress
                 val headline = if (progress != null) {
-                    "Downloading English model… ${(progress * 100).roundToInt()}%"
+                    strings.f("Downloading English model… %d%%", (progress * 100).roundToInt())
                 } else {
-                    "Starting download…"
+                    strings["Starting download…"]
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(headline, style = MaterialTheme.typography.labelMedium, color = colors.onSurface, modifier = Modifier.weight(1f))
                     TextButton(onClick = { graph.models.cancel(id) }, contentPadding = CompactButtonPadding) {
-                        Text("Cancel", style = MaterialTheme.typography.labelMedium, color = colors.error)
+                        Text(strings["Cancel"], style = MaterialTheme.typography.labelMedium, color = colors.error)
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -444,7 +454,7 @@ private fun StartWithEnglishCard(
                 if (total > 0) {
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "${DownloadMessages.formatBytes(state.downloadedBytes)} of ${DownloadMessages.formatBytes(total)}",
+                        strings.f("%s of %s", DownloadMessages.formatBytes(state.downloadedBytes), DownloadMessages.formatBytes(total)),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                     )
@@ -453,7 +463,7 @@ private fun StartWithEnglishCard(
             is InstallState.Verifying -> {
                 OrbThinProgress(null, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
-                Text("Verifying checksum and unpacking…", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Text(strings["Verifying checksum and unpacking…"], style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
             is InstallState.Failed -> {
                 Surface(shape = RoundedCornerShape(14.dp), color = colors.errorContainer) {
@@ -464,7 +474,7 @@ private fun StartWithEnglishCard(
                 }
                 Spacer(Modifier.height(10.dp))
                 OrbGradientButton(
-                    text = "Retry download",
+                    text = strings["Retry download"],
                     onClick = { graph.models.installAndPin(id, "en") },
                     modifier = Modifier.fillMaxWidth(),
                     icon = OrbIcons.Refresh,
@@ -472,7 +482,7 @@ private fun StartWithEnglishCard(
             }
             is InstallState.Installed -> {
                 OrbGradientButton(
-                    text = "Use English",
+                    text = strings["Use English"],
                     onClick = { graph.settings.pinLanguage("en") },
                     modifier = Modifier.fillMaxWidth(),
                     icon = OrbIcons.Check,
@@ -484,7 +494,7 @@ private fun StartWithEnglishCard(
             onClick = onChooseAnother,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Choose another language", style = MaterialTheme.typography.labelMedium, color = colors.primary)
+            Text(strings["Choose another language"], style = MaterialTheme.typography.labelMedium, color = colors.primary)
         }
     }
 }
