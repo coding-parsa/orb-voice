@@ -103,7 +103,6 @@ import io.github.codingparsa.orb.ime.ImeController
 import io.github.codingparsa.orb.ime.ImeUiState
 import io.github.codingparsa.orb.keyboard.BackspaceRepeat
 import io.github.codingparsa.orb.keyboard.HitBox
-import io.github.codingparsa.orb.keyboard.ClipboardAction
 import io.github.codingparsa.orb.keyboard.Emoji
 import io.github.codingparsa.orb.keyboard.EmojiCategory
 import io.github.codingparsa.orb.keyboard.KeyAction
@@ -255,15 +254,6 @@ fun OrbKeyboardScreen(
     val context = LocalContext.current
     val rowHeightDp = rowHeightFor(settings.keyboardHeight)
     val font = keyFont(settings.keyboardFont)
-    var clipboardOpen by remember { mutableStateOf(false) }
-    val showTypingTools = keyboardState.panel != KeyboardPanel.EMOJI &&
-        (state.phase is DictationPhase.Idle || state.phase is DictationPhase.Error)
-    LaunchedEffect(keyboardState.panel, showTypingTools) {
-        if (keyboardState.panel == KeyboardPanel.EMOJI || !showTypingTools) clipboardOpen = false
-    }
-    LaunchedEffect(keyboardState.composing, state.arcExpanded) {
-        if (keyboardState.composing.isNotEmpty() || state.arcExpanded) clipboardOpen = false
-    }
 
     var background by remember(settings.keyboardBackgroundUri) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(settings.keyboardBackgroundMode, settings.keyboardBackgroundUri) {
@@ -337,9 +327,6 @@ fun OrbKeyboardScreen(
                 voiceOnRight = settings.keyboardVoiceSide == OrbKeyboardVoiceSide.RIGHT,
                 voiceMode = settings.keyboardVoiceMode,
                 palette = palette,
-                showTypingTools = showTypingTools,
-                clipboardOpen = clipboardOpen,
-                onClipboardToggle = { clipboardOpen = !clipboardOpen },
                 quoteCatalog = quoteCatalog,
                 quotesEnabled = settings.quotesEnabled,
                 quoteLanguage = keyboardState.languageCode,
@@ -365,8 +352,6 @@ fun OrbKeyboardScreen(
                         keyboard = keyboardState,
                         settings = settings,
                         palette = palette,
-                        clipboardOpen = clipboardOpen,
-                        onClipboardOpenChange = { clipboardOpen = it },
                     )
                     TouchKeys(
                         rows = touchRows,
@@ -512,9 +497,6 @@ private fun VoiceBar(
     voiceOnRight: Boolean,
     voiceMode: KeyboardVoiceMode,
     palette: KeyboardPalette,
-    showTypingTools: Boolean,
-    clipboardOpen: Boolean,
-    onClipboardToggle: () -> Unit,
     quoteCatalog: QuoteCatalog,
     quotesEnabled: Boolean,
     quoteLanguage: String,
@@ -569,20 +551,6 @@ private fun VoiceBar(
             }
         }
     }
-    val typingTools: @Composable () -> Unit = {
-        if (showTypingTools) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconAction(OrbIcons.ArrowBack, strings["Move cursor left"], palette) { controller.onMoveCursor(-1) }
-                IconAction(OrbIcons.ArrowForward, strings["Move cursor right"], palette) { controller.onMoveCursor(1) }
-                IconAction(
-                    OrbIcons.Clipboard,
-                    strings["Clipboard actions"],
-                    palette,
-                    tint = if (clipboardOpen) palette.accent else palette.hint,
-                ) { onClipboardToggle() }
-            }
-        }
-    }
     val textBlock: @Composable RowScope.() -> Unit = {
         val idleHint = phase is DictationPhase.Idle && active != null
         var idleHintVisible by remember { mutableStateOf(true) }
@@ -595,7 +563,7 @@ private fun VoiceBar(
         }
         Column(Modifier.weight(1f)) {
             if (idleHint) {
-                Box(Modifier.fillMaxWidth().height(46.dp), contentAlignment = Alignment.CenterStart) {
+                Box(Modifier.fillMaxWidth().height(50.dp), contentAlignment = Alignment.CenterStart) {
                     if (idleHintVisible) {
                         Column {
                             Text(
@@ -693,7 +661,6 @@ private fun VoiceBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (voiceOnRight) {
-            typingTools()
             textBlock()
             quickVoiceBubbles()
             Spacer(Modifier.width(2.dp))
@@ -707,7 +674,6 @@ private fun VoiceBar(
             Spacer(Modifier.width(2.dp))
             quickVoiceBubbles()
             textBlock()
-            typingTools()
         }
     }
 }
@@ -880,22 +846,13 @@ private fun SuggestionStrip(
     keyboard: KeyboardUiState,
     settings: AppSettings,
     palette: KeyboardPalette,
-    clipboardOpen: Boolean,
-    onClipboardOpenChange: (Boolean) -> Unit,
 ) {
     val strings = LocalOrbStrings.current
     Row(
         modifier = Modifier.fillMaxWidth().height(34.dp).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (clipboardOpen) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                ClipAction(strings["Copy"], palette) { controller.onClipboardAction(ClipboardAction.COPY); onClipboardOpenChange(false) }
-                ClipAction(strings["Cut"], palette) { controller.onClipboardAction(ClipboardAction.CUT); onClipboardOpenChange(false) }
-                ClipAction(strings["Paste"], palette) { controller.onClipboardAction(ClipboardAction.PASTE); onClipboardOpenChange(false) }
-                ClipAction(strings["Select all"], palette) { controller.onClipboardAction(ClipboardAction.SELECT_ALL); onClipboardOpenChange(false) }
-            }
-        } else if (keyboard.spellHint != null) {
+        if (keyboard.spellHint != null) {
             val hint = keyboard.spellHint
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 Surface(
@@ -980,20 +937,6 @@ private fun SuggestionStrip(
             }
         }
     }
-}
-
-@Composable
-private fun ClipAction(label: String, palette: KeyboardPalette, onClick: () -> Unit) {
-    Text(
-        text = label,
-        color = palette.accent,
-        style = MaterialTheme.typography.labelSmall,
-        maxLines = 1,
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 7.dp, vertical = 5.dp),
-    )
 }
 
 @Composable

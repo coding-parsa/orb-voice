@@ -47,6 +47,19 @@ Keyboard data (offline keyboard layouts, emoji and dictionaries)
   - LibreOffice dictionaries (https://github.com/LibreOffice/dictionaries):
     bundled word lists retain their upstream open licenses.
 
+Quote decks (assets/keyboard/quotes/*.txt)
+  - English quote deck: selected and filtered (length <= 170 chars, deduplicated,
+    shuffled) from "Sagius Philosopher Quotes"
+    (https://github.com/gmalmeida/philosopher-quotes, https://sagius.app),
+    licensed CC BY 4.0; quote texts are from public-domain authors who died in
+    or before 1955. Curation/compilation attribution: Sagius.
+  - Persian quote deck: selected and filtered from
+    "nassimjp/pashto-quotes-dataset" (https://huggingface.co/datasets/nassimjp/pashto-quotes-dataset,
+    MIT License); short Persian aphorisms/translations, with poetry/unknown
+    attribution entries removed.
+  - Other language decks are short original-language proverbs/aphorisms.
+  The quote text is bundled offline; no runtime network access is used.
+
 Silero VAD MIT license
 ----------------------
 

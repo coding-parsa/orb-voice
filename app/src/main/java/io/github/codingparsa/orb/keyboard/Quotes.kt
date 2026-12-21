@@ -1,7 +1,6 @@
 package io.github.codingparsa.orb.keyboard
 
 import androidx.compose.runtime.Immutable
-import org.json.JSONObject
 
 @Immutable
 data class Quote(
@@ -58,22 +57,23 @@ object QuoteTransitionRules {
         sequenceCount > 0 && sequenceCount % SUPPORT_EVERY == 0
 }
 
-/** Offline, original-language quote catalog loaded from assets/keyboard/quotes.json. */
-class QuoteCatalog private constructor(private val byLanguage: Map<String, List<Quote>>) {
-    fun languages(): Set<String> = byLanguage.keys
+/** Offline quote catalog loaded lazily from per-language assets/keyboard/quotes/<lang>.txt. */
+class QuoteCatalog(private val loadAsset: (String) -> String?) {
+    private val cache = HashMap<String, List<Quote>>()
 
     fun quotesFor(languageCode: String?): List<Quote> {
         val canonical = canonicalLanguage(languageCode) ?: return emptyList()
-        return byLanguage[canonical] ?: emptyList()
+        return cache.getOrPut(canonical) {
+            parseLines(canonical, loadAsset("keyboard/quotes/$canonical.txt"))
+        }
     }
 
     fun isRtl(languageCode: String?): Boolean =
         canonicalLanguage(languageCode) in RTL_LANGUAGES
 
-    fun totalQuotes(): Int = byLanguage.values.sumOf { it.size }
-
     companion object {
         private val RTL_LANGUAGES = setOf("fa", "ar", "ur", "he")
+        private const val SEP = '\u001F'
 
         fun canonicalLanguage(languageCode: String?): String? {
             val code = languageCode?.trim()?.lowercase() ?: return null
@@ -86,29 +86,25 @@ class QuoteCatalog private constructor(private val byLanguage: Map<String, List<
             }
         }
 
-        fun parse(json: String): QuoteCatalog {
-            return try {
-                val root = JSONObject(json)
-                val languages = root.optJSONObject("languages") ?: return QuoteCatalog(emptyMap())
-                val out = LinkedHashMap<String, List<Quote>>()
-                val keys = languages.keys()
-                while (keys.hasNext()) {
-                    val lang = keys.next().trim().lowercase()
-                    val arr = languages.optJSONArray(lang) ?: continue
-                    val list = ArrayList<Quote>(arr.length())
-                    for (i in 0 until arr.length()) {
-                        val obj = arr.optJSONObject(i) ?: continue
-                        val text = obj.optString("text").trim()
-                        val author = obj.optString("author").trim()
-                        if (text.isEmpty() || author.isEmpty()) continue
-                        list.add(Quote("$lang-${i + 1}", lang, text, author))
-                    }
-                    if (list.isNotEmpty()) out[lang] = list
-                }
-                QuoteCatalog(out)
-            } catch (_: Exception) {
-                QuoteCatalog(emptyMap())
+        /** Parses one asset file: each line is `quote text<US>author` (blank/malformed lines skipped). */
+        fun parseLines(language: String, text: String?): List<Quote> {
+            if (text.isNullOrBlank()) return emptyList()
+            val out = ArrayList<Quote>()
+            var index = 0
+            for (raw in text.lineSequence()) {
+                val line = raw.trim()
+                if (line.isEmpty()) continue
+                val sep = line.indexOf(SEP)
+                if (sep <= 0 || sep >= line.length - 1) continue
+                val quote = line.substring(0, sep).trim()
+                val author = line.substring(sep + 1).trim()
+                if (quote.isEmpty() || author.isEmpty()) continue
+                index++
+                out.add(Quote("$language-$index", language, quote, author))
             }
+            return out
         }
+
+        fun empty(): QuoteCatalog = QuoteCatalog { null }
     }
 }

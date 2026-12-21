@@ -1,4 +1,4 @@
-# Orb v0.2.7 — real-device test checklist
+# Orb v0.2.8 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
@@ -317,6 +317,13 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
+## v0.2.8 quote/toolbar checks (agent pass completed 2026-12-22, Redmi Note 10 Pro, Android 13)
+
+- [x] Cursor left/right, clipboard icon and in-keyboard clipboard strip are gone; quote text uses full voice-bar width.
+- [x] Persian deck shows heavy prose/translations (Nietzsche/Schopenhauer/etc.) with no Hafez/Saadi/Rumi poetry and fits 2–3 lines.
+- [x] English deck shows verified philosopher quotes (Porphyry/Einstein etc.) from the 4,222-quote dataset and rotates without overlap.
+- [ ] Optional owner spot-check: more quote rotations in EN/FA and Support flow after 50 quotes.
+
 ## v0.2.6/0.2.7 quote/support checks (agent pass completed 2026-12-22 on Redmi Note 10 Pro, Android 13)
 
 - [x] In English keyboard, after the helper tip, quotes with author names appear and rotate (~8 s) with a procedural transition observed (bubbles); text fits beside tools/mic without overlap.
@@ -384,7 +391,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.2.7: 1f73350e…) |
+| APK SHA-256 verified | yes / no (v0.2.8: 480de4bc…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 

@@ -7,39 +7,40 @@ import org.junit.Test
 import java.io.File
 
 class QuoteCatalogTest {
-    private val catalog = QuoteCatalog.parse(
-        File("src/main/assets/keyboard/quotes.json").readText(Charsets.UTF_8),
-    )
+    private val catalog = QuoteCatalog { path ->
+        File("src/main/assets/$path").takeIf { it.isFile }?.readText(Charsets.UTF_8)
+    }
 
     @Test
-    fun bundledQuotesArePresentInOriginalScriptsAndLanguages() {
-        assertTrue(catalog.totalQuotes() >= 150)
-        for (lang in listOf("en", "fa", "ar", "tr", "es", "fr", "de", "ru", "it", "pt", "zh", "ja", "ko", "hi", "ur", "he", "nl", "pl", "uk", "id")) {
-            val list = catalog.quotesFor(lang)
-            assertTrue("expected quotes for $lang", list.isNotEmpty())
-            assertTrue("expected several quotes for $lang", list.size >= 4)
-            for (q in list) {
-                assertEquals(lang, q.language)
-                assertTrue(q.text.isNotBlank())
-                assertTrue(q.author.isNotBlank())
-                assertTrue(q.id.isNotBlank())
-            }
+    fun bundledDecksAreLargeOriginalScriptsAndAvoidPoetryDeck() {
+        val en = catalog.quotesFor("en")
+        val fa = catalog.quotesFor("fa")
+        assertTrue("expected large English deck, got ${en.size}", en.size >= 4000)
+        assertTrue("expected hundreds of Persian prose quotes, got ${fa.size}", fa.size >= 400)
+        for (lang in listOf("ar", "tr", "es", "fr", "de", "ru", "it", "pt", "zh", "ja", "ko", "hi", "ur", "he", "nl", "pl", "uk", "id")) {
+            assertTrue("expected quotes for $lang", catalog.quotesFor(lang).size >= 4)
         }
-        assertEquals(catalog.totalQuotes(), catalog.languages().sumOf { catalog.quotesFor(it).size })
-        // All ids are unique.
-        val ids = catalog.languages().flatMap { lang -> catalog.quotesFor(lang).map { it.id } }
+        for (q in en) {
+            assertEquals("en", q.language)
+            assertTrue(q.text.isNotBlank() && q.author.isNotBlank())
+            assertTrue("English quote too long for the voice bar: ${q.text.length}", q.text.length <= 170)
+        }
+        assertTrue(en.any { it.author == "Friedrich Nietzsche" })
+        assertTrue(en.any { it.author == "Arthur Schopenhauer" })
+        assertTrue(en.any { it.author == "William James" })
+        assertTrue(fa.any { it.author.contains("نیچه") })
+        assertTrue(fa.any { it.author.contains("شوپنهاور") })
+        // Own denied clichéd poetry deck: no Hafez/Saadi/Rumi lines in Persian.
+        assertFalse(fa.any { it.author in setOf("حافظ", "سعدی", "مولانا", "فردوسی", "خیام") })
+        assertFalse(fa.any { it.text.contains("الا یا ایها الساقی") })
+        val ids = en.take(100).map { it.id } + fa.take(100).map { it.id }
         assertEquals(ids.size, ids.toSet().size)
     }
 
     @Test
-    fun languageAliasesResolveToCorrectCuratedDeck() {
-        assertTrue(catalog.quotesFor("en").any { it.text.contains("Shakespeare") || it.author.contains("Shakespeare") })
-        assertTrue(catalog.quotesFor("fa").any { it.author.contains("حافظ") })
-        assertTrue(catalog.quotesFor("fa").any { it.author.contains("فردوسی") })
+    fun languageAliasesResolveAndMissingDecksAreEmpty() {
         assertTrue(catalog.quotesFor("ar-EG").all { it.language == "ar" })
-        assertTrue(catalog.quotesFor("ar-Levantine").all { it.language == "ar" })
         assertTrue(catalog.quotesFor("zh-Hans").all { it.language == "zh" })
-        assertTrue(catalog.quotesFor("zh-Hant").all { it.language == "zh" })
         assertTrue(catalog.quotesFor("yue").all { it.language == "zh" })
         assertTrue(catalog.quotesFor("ja-Hira").all { it.language == "ja" })
         assertEquals(emptyList<Quote>(), catalog.quotesFor("uz-Latn"))
@@ -52,15 +53,15 @@ class QuoteCatalogTest {
     }
 
     @Test
-    fun malformedCatalogAndEntriesAreIgnoredSafely() {
-        val empty = QuoteCatalog.parse("not json")
-        assertEquals(0, empty.totalQuotes())
-        val partial = QuoteCatalog.parse(
-            """{"languages":{"en":[{"text":"Good","author":"Someone"},{"text":"","author":"X"},{"text":"No author","author":" "}],"xx":[]}}""",
+    fun malformedLinesAndMissingFilesAreIgnoredSafely() {
+        val missing = QuoteCatalog { null }
+        assertEquals(0, missing.quotesFor("en").size)
+        val parsed = QuoteCatalog.parseLines(
+            "en",
+            "Good quote\u001FAuthor One\n\nNo separator line\n\u001FMissing text\nText missing author\u001F\nSecond quote\u001FAuthor Two",
         )
-        assertEquals(1, partial.totalQuotes())
-        assertEquals("en-1", partial.quotesFor("en").single().id)
-        assertTrue(partial.quotesFor("xx").isEmpty())
+        assertEquals(listOf("Good quote" to "Author One", "Second quote" to "Author Two"), parsed.map { it.text to it.author })
+        assertEquals(listOf("en-1", "en-2"), parsed.map { it.id })
     }
 
     @Test

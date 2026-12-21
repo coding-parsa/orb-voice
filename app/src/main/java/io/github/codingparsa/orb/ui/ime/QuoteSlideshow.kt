@@ -117,6 +117,20 @@ private fun QuoteSlideContent(
     supportCta: String,
     onSupportTap: () -> Unit,
 ) {
+    val quoteLength = (slide as? QuoteSlide.QuoteItem)?.quote?.text?.length ?: 0
+    val quoteFontSize = when {
+        quoteLength > 140 -> 10.sp
+        quoteLength > 90 -> 11.sp
+        quoteLength > 60 -> 12.sp
+        else -> 13.sp
+    }
+    val quoteLineHeight = when {
+        quoteLength > 140 -> 11.sp
+        quoteLength > 90 -> 12.2.sp
+        quoteLength > 60 -> 14.sp
+        else -> 15.sp
+    }
+    val quoteMaxLines = if (quoteLength > 90) 3 else 2
     val progress = remember(slide.key) { Animatable(0f) }
     LaunchedEffect(slide.key) {
         progress.snapTo(0f)
@@ -136,7 +150,7 @@ private fun QuoteSlideContent(
     } else {
         Modifier.fillMaxWidth()
     }
-    Box(modifier = Modifier.fillMaxWidth().height(46.dp), contentAlignment = align) {
+    Box(modifier = Modifier.fillMaxWidth().height(50.dp), contentAlignment = align) {
         Column(
             modifier = contentModifier.graphicsLayer {
                 alpha = (progress.value / 0.28f).coerceIn(0.18f, 1f)
@@ -148,10 +162,10 @@ private fun QuoteSlideContent(
                     Text(
                         text = slide.quote.text,
                         color = palette.keyText,
-                        fontSize = 12.5.sp,
-                        lineHeight = 15.sp,
+                        fontSize = quoteFontSize,
+                        lineHeight = quoteLineHeight,
                         fontWeight = FontWeight.Medium,
-                        maxLines = 2,
+                        maxLines = quoteMaxLines,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = textAlign,
                         modifier = Modifier.fillMaxWidth(),
@@ -159,8 +173,8 @@ private fun QuoteSlideContent(
                     Text(
                         text = "— ${slide.quote.author}",
                         color = palette.accent,
-                        fontSize = 10.5.sp,
-                        lineHeight = 12.sp,
+                        fontSize = 10.sp,
+                        lineHeight = 11.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = textAlign,

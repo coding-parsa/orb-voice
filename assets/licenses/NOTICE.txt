@@ -71,6 +71,19 @@ Keyboard data (bundled offline in assets/keyboard/)
   These datasets are transformed (normalized, trimmed, ranked) into compact
   offline JSON assets; no runtime network access is used for the keyboard.
 
+Quote decks (assets/keyboard/quotes/*.txt)
+  - English quote deck: selected and filtered (length <= 170 chars, deduplicated,
+    shuffled) from "Sagius Philosopher Quotes"
+    (https://github.com/gmalmeida/philosopher-quotes, https://sagius.app),
+    licensed CC BY 4.0; quote texts are from public-domain authors who died in
+    or before 1955. Curation/compilation attribution: Sagius.
+  - Persian quote deck: selected and filtered from
+    "nassimjp/pashto-quotes-dataset" (https://huggingface.co/datasets/nassimjp/pashto-quotes-dataset,
+    MIT License); short Persian aphorisms/translations, with poetry/unknown
+    attribution entries removed.
+  - Other language decks are short original-language proverbs/aphorisms.
+  The quote text is bundled offline; no runtime network access is used.
+
 Full license texts:
   LICENSE (GNU GPL v3.0, also assets/licenses/GPL-3.0.txt)
   assets/licenses/SILERO-VAD-MIT.txt

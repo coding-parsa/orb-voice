@@ -45,11 +45,12 @@ class AppGraph(context: Context) {
 
     val quoteCatalog: QuoteCatalog by lazy {
         val app = context.applicationContext
-        try {
-            val json = app.assets.open("keyboard/quotes.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
-            QuoteCatalog.parse(json)
-        } catch (_: Exception) {
-            QuoteCatalog.parse("{}")
+        QuoteCatalog { path ->
+            try {
+                app.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() }
+            } catch (_: Exception) {
+                null
+            }
         }
     }
 

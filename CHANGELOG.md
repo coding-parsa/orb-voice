@@ -3,6 +3,60 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.8] - 2026-12-22
+
+Toolbar cleanup + heavy quote decks. Pre-release, ARM Android 8.0+,
+non-debuggable R8-minified build signed with the committed pre-release key.
+Installs as `io.github.codingparsa.orb`, version `0.2.8`, versionCode 11.
+
+Release artifact: `orb-voice-v0.2.8.apk`, **7,402,544 bytes**, SHA-256
+`480de4bc3258f7ae307af838db5d82bf78bea864969f63a7bc6007136d4e5ec1`.
+
+### Removed
+
+- **Cursor arrows, clipboard button and in-keyboard clipboard action strip.**
+  System text selection/copy/paste and finger cursor dragging already cover
+  this; removing them frees the whole voice-bar width for quotes.
+
+### Changed
+
+- **Quote decks rebuilt as heavy prose/aphorism collections (no poetry):**
+  - English: **4,222** quotes from *Sagius Philosopher Quotes*
+    (`gmalmeida/philosopher-quotes`, CC BY 4.0), public-domain authors who
+    died ≤1955 (Nietzsche, Schopenhauer, William James, Emerson, Thoreau,
+    Seneca, Plato, Schopenhauer, Freud, etc.), filtered to ≤170 chars,
+    deduplicated and shuffled.
+  - Persian: **490** prose/translation aphorisms from
+    `nassimjp/pashto-quotes-dataset` (MIT), filtered to remove classical
+    poetry (Hafez, Saadi, Rumi, Khayyam, Ferdowsi…), Pashto text, unknown
+    authors and self-help/business clichés; keeps Nietzsche, Schopenhauer,
+    Goethe, Tolstoy, Dostoevsky, Camus, Sartre, Freud, Jung, Yalom, Rollo May,
+    Marcus Aurelius, Seneca, Socrates, Plato, Spinoza, Bacon, Montaigne, etc.
+  - Other language decks trimmed to prose/proverbs/aphorisms only (no
+    classical poems/haiku/ghazals).
+- **Per-language `.txt` quote assets** under `assets/keyboard/quotes/<lang>.txt`
+  with lazy loading per active keyboard language; adaptive 2–3 line typography
+  (10–13 sp) in a 50 dp block.
+- Attribution added to `NOTICE`, `assets/licenses/NOTICE.txt` and bundled
+  `res/raw/notices.txt`.
+
+### Verification
+
+- Local: **218 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **218 tests, 0 failures, 0 errors, 0 skipped** with host engine; lint
+  **0 errors, 33 warnings**; script tests pass; `verify-apk.sh` passes for
+  debug (17,578,836 bytes, SHA-256
+  `49d3cfea6af7bf1ee892b150c327564a6ebde85bc738d5992d4263dfce0dd8d7`) and
+  release APKs (now checks 20 quote decks).
+- **Physical Redmi Note 10 Pro (Android 13):** toolbar gone; Persian deck shows
+  heavy prose (`نیچه`/`شوپنهاور` etc.) instead of Hafez; English deck shows
+  Porphyry/Einstein/etc from the large dataset; adaptive 2–3 line quotes fit
+  without overlapping the chip/mic.
+- **Honest limit:** 5,000–10,000 genuinely high-quality, non-duplicate,
+  properly attributed quotes per language are not available from clean
+  public-domain sources; English is near 5k and Persian is 490 heavy prose
+  lines (27× the previous 18), without machine-generated filler.
+
 ## [0.2.7] - 2026-12-22
 
 Physical-pass + Support screen inset fix. Pre-release, ARM Android 8.0+,
