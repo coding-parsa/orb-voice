@@ -56,7 +56,7 @@ class KeyboardControllerTest {
 
     @Test
     fun englishTypingUsesComposingAndAutocorrectsOnSpace() {
-        val h = Harness()
+        val h = Harness(settings = AppSettings(autocorrectEnabled = true))
         val c = controller(h)
         type(c, "teh")
         assertEquals("teh", h.editor.composingValue())
@@ -329,14 +329,38 @@ class KeyboardControllerTest {
     }
 
     @Test
+    fun voiceModeSyncFollowsKeyboardWhileSeparateKeepsTypingLanguage() {
+        val h = Harness(settings = AppSettings(keyboardVoiceMode = io.github.codingparsa.orb.data.KeyboardVoiceMode.SYNC))
+        val c = controller(h)
+        c.sync("fa")
+        assertEquals("fa", c.state.value.languageCode)
+        assertEquals("arabic", c.state.value.layout.id)
+        c.sync("en")
+        assertEquals("en", c.state.value.languageCode)
+        assertEquals("latin", c.state.value.layout.id)
+
+        // Separate mode allows a manual typing language while voice stays on another language.
+        h.settings = h.settings.copy(
+            keyboardVoiceMode = io.github.codingparsa.orb.data.KeyboardVoiceMode.SEPARATE,
+            keyboardLanguage = "en",
+        )
+        c.sync("fa")
+        assertEquals("en", c.state.value.languageCode)
+        assertEquals("latin", c.state.value.layout.id)
+    }
+
+    @Test
     fun syncFollowsActiveVoiceLanguageWhenNoManualOverride() {
         val h = Harness()
         val c = controller(h)
         c.sync("fa")
         assertEquals("fa", c.state.value.languageCode)
         assertEquals("arabic", c.state.value.layout.id)
-        // A manual keyboard language overrides the active voice language.
-        h.settings = h.settings.copy(keyboardLanguage = "en")
+        // In Separate mode a manual keyboard language overrides the active voice language.
+        h.settings = h.settings.copy(
+            keyboardVoiceMode = io.github.codingparsa.orb.data.KeyboardVoiceMode.SEPARATE,
+            keyboardLanguage = "en",
+        )
         c.sync("fa")
         assertEquals("en", c.state.value.languageCode)
     }
@@ -365,6 +389,62 @@ class KeyboardControllerTest {
         // No-op when there is nothing pending.
         c.commitPendingForDictation()
         assertEquals("hi", h.editor.text.toString())
+    }
+
+    @Test
+    fun defaultSettingsNeverRewriteWordsAndOfferNonDestructiveHint() {
+        val h = Harness()
+        val c = controller(h)
+        type(c, "teh")
+        c.onSpace()
+        assertEquals("teh ", h.editor.text.toString())
+        val hint = c.state.value.spellHint
+        assertEquals("teh", hint?.original)
+        assertEquals("the", hint?.suggestion)
+        assertTrue(c.state.value.suggestions.isEmpty())
+        c.applySpellFix()
+        assertEquals("the ", h.editor.text.toString())
+        assertEquals(null, c.state.value.spellHint)
+
+        // Known words never get a hint; a new word clears the hint.
+        type(c, "world")
+        c.onSpace()
+        assertEquals(null, c.state.value.spellHint)
+        type(c, "wrold")
+        c.onSpace()
+        assertEquals("world", c.state.value.spellHint?.suggestion)
+        c.onCharInput("a")
+        assertEquals(null, c.state.value.spellHint)
+    }
+
+    @Test
+    fun spellFixRefusesToTouchTextWhenCursorMoved() {
+        val h = Harness()
+        val c = controller(h)
+        type(c, "teh")
+        c.onSpace()
+        assertTrue(c.state.value.spellHint != null)
+        h.editor.cursor = 0
+        c.applySpellFix()
+        assertEquals("teh ", h.editor.text.toString())
+        assertEquals(null, c.state.value.spellHint)
+    }
+
+    @Test
+    fun learnsColloquialWordsFromVoiceTextAndSuggestionsUseThem() {
+        val h = Harness()
+        val c = controller(h)
+        c.learnFromText("hello zxqvoice good", "en")
+        assertTrue(h.savedUserWords.any { it.first == "en" && it.second == "zxqvoice" })
+        // Common bundled dictionary words are not stored in the small personal list.
+        assertFalse(h.savedUserWords.any { it.second == "hello" })
+        type(c, "zxq")
+        assertTrue(c.state.value.suggestions.any { it == "zxqvoice" })
+        // Password fields never learn speech text.
+        val ph = Harness(editor = FakeKeyboardEditor(password = true))
+        val pc = controller(ph)
+        pc.learnFromText("zxqsecret", "en")
+        assertTrue(ph.savedUserWords.isEmpty())
     }
 
     @Test

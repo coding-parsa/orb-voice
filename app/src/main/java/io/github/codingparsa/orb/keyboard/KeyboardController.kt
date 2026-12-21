@@ -2,6 +2,7 @@ package io.github.codingparsa.orb.keyboard
 
 import androidx.compose.runtime.Immutable
 import io.github.codingparsa.orb.data.AppSettings
+import io.github.codingparsa.orb.data.KeyboardVoiceMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,6 +33,9 @@ interface KeyboardEditor {
 }
 
 @Immutable
+data class SpellHint(val original: String, val suggestion: String)
+
+@Immutable
 data class KeyboardUiState(
     val languageCode: String = "en",
     val languageLabel: String = "English",
@@ -49,6 +53,7 @@ data class KeyboardUiState(
     val enterAction: EnterAction = EnterAction.NEWLINE,
     val uppercase: Boolean = false,
     val passwordField: Boolean = false,
+    val spellHint: SpellHint? = null,
 ) {
     val isRtl: Boolean get() = layout.isRtl
 }
@@ -98,6 +103,7 @@ class KeyboardController(
 
     private var lastSpaceAt: Long = 0L
     private var enterAction: EnterAction = EnterAction.NEWLINE
+    private var pendingSpellFix: SpellHint? = null
 
     private var emojiCategory: String = "smileys"
     private var emojiQuery: String = ""
@@ -146,7 +152,11 @@ class KeyboardController(
             lastSettingsManual = settings.keyboardLanguage
             manualLanguage = settings.keyboardLanguage
         }
-        val desired = manualLanguage ?: activeVoiceLanguage ?: "en"
+        val desired = if (settings.keyboardVoiceMode == KeyboardVoiceMode.SYNC && !activeVoiceLanguage.isNullOrBlank()) {
+            activeVoiceLanguage
+        } else {
+            manualLanguage ?: activeVoiceLanguage ?: "en"
+        }
         if (desired != languageCode) {
             applyLanguage(desired, persist = false)
             resetTransientState(keepPanel = false)
@@ -184,6 +194,7 @@ class KeyboardController(
     fun onCharInput(baseText: String) {
         val ed = editor ?: return
         if (baseText.isEmpty()) return
+        pendingSpellFix = null
         val text = applyCase(baseText)
         when (layout.composition) {
             CompositionMode.HANGUL -> inputHangul(ed, baseText)
@@ -266,6 +277,7 @@ class KeyboardController(
 
     fun onBackspace() {
         val ed = editor ?: return
+        pendingSpellFix = null
         when (layout.composition) {
             CompositionMode.HANGUL -> {
                 if (hangulBuffer.isNotEmpty()) {
@@ -331,6 +343,7 @@ class KeyboardController(
 
     fun onSpace() {
         val ed = editor ?: return
+        pendingSpellFix = null
         when (layout.composition) {
             CompositionMode.HANGUL -> {
                 commitHangul(ed)
@@ -356,9 +369,14 @@ class KeyboardController(
             CompositionMode.NONE -> {
                 if (currentWord.isNotEmpty()) {
                     val word = currentWord
-                    finishCurrentWord(ed, append = " ")
+                    val settings = readSettings()
+                    val committed = finishCurrentWord(ed, append = " ")
                     lastSpaceAt = timeMs()
-                    learnWord(word)
+                    val hint = if (!settings.autocorrectEnabled && !ed.isPasswordField()) {
+                        computeSpellHint(word, layoutLanguage().dictionaryId)
+                    } else null
+                    learnWord(committed)
+                    pendingSpellFix = hint
                     publish()
                     return
                 }
@@ -383,15 +401,15 @@ class KeyboardController(
 
     fun onEnter() {
         val ed = editor ?: return
+        pendingSpellFix = null
         when (layout.composition) {
             CompositionMode.HANGUL -> commitHangul(ed)
             CompositionMode.JAPANESE -> commitJapanese(ed)
             CompositionMode.CHINESE -> commitChinese(ed)
             CompositionMode.NONE -> {
                 if (currentWord.isNotEmpty()) {
-                    val word = currentWord
-                    finishCurrentWord(ed, append = "")
-                    learnWord(word)
+                    val committed = finishCurrentWord(ed, append = "")
+                    learnWord(committed)
                 }
             }
         }
@@ -447,9 +465,60 @@ class KeyboardController(
 
     // ---- Suggestions / candidates / swipe ----
 
+    /** Non-destructive spell hint: replaces the last committed word only when the user taps it. */
+    fun applySpellFix() {
+        val ed = editor ?: return
+        val fix = pendingSpellFix ?: return
+        pendingSpellFix = null
+        val before = ed.textBeforeCursor(fix.original.length + 1)
+        if (before == fix.original + " ") {
+            ed.deleteBackward(fix.original.length + 1)
+            ed.commitText(fix.suggestion + " ")
+            learnWord(fix.suggestion)
+        }
+        suggestions = emptyList()
+        publish()
+    }
+
+    /** Learns words from user speech transcripts; words already in the bundled dictionary are skipped. */
+    fun learnFromText(text: String, languageCode: String? = null) {
+        val ed = editor
+        if (ed?.isPasswordField() == true || text.isBlank()) return
+        val dictId = if (!languageCode.isNullOrBlank()) {
+            KeyboardLayouts.languageFor(languageCode).dictionaryId
+        } else {
+            layoutLanguage().dictionaryId
+        }
+        if (dictId.isNullOrBlank()) return
+        val baseDictionary = data.dictionary(dictId)
+        val userSet = cachedUserWords.getOrPut(dictId) { LinkedHashSet(loadUserWords(dictId)) }
+        val existingNorm = userSet.map { KeyboardData.normalizeWord(it) }.toHashSet()
+        var changed = false
+        for (token in splitWordTokens(text)) {
+            if (token.length < 3) continue
+            if (baseDictionary?.contains(token) == true) continue
+            val norm = KeyboardData.normalizeWord(token)
+            if (norm.length < 2 || norm in existingNorm) continue
+            if (userSet.size >= MAX_USER_WORDS) {
+                val oldest = userSet.firstOrNull() ?: break
+                userSet.remove(oldest)
+                existingNorm.remove(KeyboardData.normalizeWord(oldest))
+            }
+            userSet.add(token)
+            existingNorm.add(norm)
+            saveUserWord(dictId, token)
+            changed = true
+        }
+        if (changed) {
+            refreshSuggestions()
+            publish()
+        }
+    }
+
     fun onSuggestionSelected(word: String) {
         val ed = editor ?: return
         if (word.isEmpty()) return
+        pendingSpellFix = null
         currentWord = ""
         suggestions = emptyList()
         ed.commitText(word + " ")
@@ -483,6 +552,7 @@ class KeyboardController(
     fun onSwipeDecoded(word: String?) {
         val ed = editor ?: return
         if (word.isNullOrBlank()) return
+        pendingSpellFix = null
         if (currentWord.isNotEmpty()) finishCurrentWord(ed, append = "")
         ed.commitText(word + " ")
         lastSpaceAt = timeMs()
@@ -514,6 +584,7 @@ class KeyboardController(
 
     fun onEmojiSelected(emoji: String) {
         val ed = editor ?: return
+        pendingSpellFix = null
         // Commit any pending text first so an emoji never corrupts an active composing span.
         when (layout.composition) {
             CompositionMode.HANGUL -> commitHangul(ed)
@@ -602,6 +673,7 @@ class KeyboardController(
     private fun resetTransientState(keepPanel: Boolean) {
         currentWord = ""
         suggestions = emptyList()
+        pendingSpellFix = null
         pinyinRaw = ""
         pinyinCandidates = emptyList()
         rawRomaji = ""
@@ -616,13 +688,18 @@ class KeyboardController(
         if (layout.hasCase && shift == ShiftMode.SHIFTED) shift = ShiftMode.OFF
     }
 
-    private fun finishCurrentWord(ed: KeyboardEditor, append: String) {
+    private fun finishCurrentWord(ed: KeyboardEditor, append: String): String {
         val settings = readSettings()
         val dictId = layoutLanguage().dictionaryId
         var out = currentWord
         if (settings.autocorrectEnabled && editor?.isPasswordField() != true && dictId != null && out.isNotEmpty()) {
-            val corrected = suggestionEngine.autocorrect(out, dictId)
-            if (corrected.isNotEmpty()) out = corrected
+            val userWords = cachedUserWords.getOrPut(dictId) { LinkedHashSet(loadUserWords(dictId)) }
+            val normalized = KeyboardData.normalizeWord(out)
+            val userKnown = userWords.any { KeyboardData.normalizeWord(it) == normalized }
+            if (!userKnown) {
+                val corrected = suggestionEngine.autocorrect(out, dictId)
+                if (corrected.isNotEmpty()) out = corrected
+            }
         }
         if (out.isNotEmpty()) {
             ed.commitText(out + append)
@@ -631,6 +708,20 @@ class KeyboardController(
         }
         currentWord = ""
         suggestions = emptyList()
+        return out
+    }
+
+    private fun computeSpellHint(word: String, dictId: String?): SpellHint? {
+        if (word.length < 3 || dictId == null) return null
+        val dict = data.dictionary(dictId) ?: return null
+        if (dict.contains(word)) return null
+        val userWords = cachedUserWords.getOrPut(dictId) { LinkedHashSet(loadUserWords(dictId)) }
+        val normalized = KeyboardData.normalizeWord(word)
+        if (userWords.any { KeyboardData.normalizeWord(it) == normalized }) return null
+        val suggestion = suggestionEngine.autocorrect(word, dictId)
+        if (suggestion.equals(word, ignoreCase = true)) return null
+        if (!dict.contains(suggestion)) return null
+        return SpellHint(word, suggestion)
     }
 
     private fun commitHangul(ed: KeyboardEditor) {
@@ -725,18 +816,42 @@ class KeyboardController(
         val settings = readSettings()
         val dictId = layoutLanguage().dictionaryId ?: return
         val clean = word.trim()
-        if (clean.length < 4 || clean.any { !isWordChar(it.toString(), continuation = true) }) return
+        if (clean.length < 3 || clean.any { !isWordChar(it.toString(), continuation = true) }) return
         val ed = editor
         if (!settings.suggestionsEnabled || ed?.isPasswordField() == true) return
-        // Keep words the user typed/accepted; bounded and stored only in private prefs.
+        // Common dictionary words need no storage; keep the 200-word personal list for
+        // colloquial/new words the user actually writes.
+        if (data.dictionary(dictId)?.contains(clean) == true) return
         val set = cachedUserWords.getOrPut(dictId) { LinkedHashSet(loadUserWords(dictId)) }
-        if (clean in set) return
-        if (set.size >= 200) {
+        val normalized = KeyboardData.normalizeWord(clean)
+        if (set.any { KeyboardData.normalizeWord(it) == normalized }) return
+        if (set.size >= MAX_USER_WORDS) {
             val first = set.firstOrNull() ?: return
             set.remove(first)
         }
         set.add(clean)
         saveUserWord(dictId, clean)
+    }
+
+    private fun splitWordTokens(text: String): List<String> {
+        val out = ArrayList<String>()
+        val sb = StringBuilder()
+        fun flush() {
+            if (sb.isNotEmpty()) {
+                out.add(sb.toString())
+                sb.setLength(0)
+            }
+        }
+        for (ch in text) {
+            val type = Character.getType(ch)
+            val wordChar = Character.isLetter(ch) ||
+                type == Character.NON_SPACING_MARK.toInt() ||
+                type == Character.COMBINING_SPACING_MARK.toInt() ||
+                ch == '\'' || ch == '’' || ch == '\u200C'
+            if (wordChar) sb.append(ch) else flush()
+        }
+        flush()
+        return out
     }
 
     private fun consumeShiftAfterCharacter() {
@@ -803,6 +918,7 @@ class KeyboardController(
         enterAction = enterAction,
         uppercase = layout.hasCase && !secondaryPage && (shift == ShiftMode.SHIFTED || shift == ShiftMode.CAPS_LOCK),
         passwordField = editor?.isPasswordField() == true,
+        spellHint = pendingSpellFix,
     )
 
     private fun publish() {
@@ -812,6 +928,7 @@ class KeyboardController(
     companion object {
         const val CATEGORY_RECENT = "recent"
         private const val MAX_RECENTS = 30
+        private const val MAX_USER_WORDS = 200
         private const val DOUBLE_TAP_MS = 400L
         private const val DOUBLE_SPACE_MS = 700L
         private val HANGUL_JAMO: Set<Char> = (

@@ -29,6 +29,7 @@ class SettingsStore(context: Context) {
             .putString(KEY_KB_FONT, next.keyboardFont.key)
             .putString(KEY_KB_HEIGHT, next.keyboardHeight.key)
             .putString(KEY_KB_VOICE_SIDE, next.keyboardVoiceSide.key)
+            .putString(KEY_KB_VOICE_MODE, next.keyboardVoiceMode.key)
             .putBoolean(KEY_KB_SOUND, next.keyClickSound)
             .putBoolean(KEY_KB_SUGGESTIONS, next.suggestionsEnabled)
             .putBoolean(KEY_KB_AUTOCORRECT, next.autocorrectEnabled)
@@ -70,6 +71,8 @@ class SettingsStore(context: Context) {
 
     fun setKeyboardVoiceSide(side: OrbKeyboardVoiceSide) = update { SettingsRules.setKeyboardVoiceSide(it, side) }
 
+    fun setKeyboardVoiceMode(mode: KeyboardVoiceMode) = update { SettingsRules.setKeyboardVoiceMode(it, mode) }
+
     fun setKeyClickSound(enabled: Boolean) = update { SettingsRules.setKeyClickSound(it, enabled) }
 
     fun setSuggestions(enabled: Boolean) = update { SettingsRules.setSuggestions(it, enabled) }
@@ -104,9 +107,11 @@ class SettingsStore(context: Context) {
                 keyboardFont = OrbKeyboardFont.fromKey(prefs.getString(KEY_KB_FONT, OrbKeyboardFont.ROUNDED.key)),
                 keyboardHeight = OrbKeyboardHeight.fromKey(prefs.getString(KEY_KB_HEIGHT, OrbKeyboardHeight.STANDARD.key)),
                 keyboardVoiceSide = OrbKeyboardVoiceSide.fromKey(prefs.getString(KEY_KB_VOICE_SIDE, OrbKeyboardVoiceSide.RIGHT.key)),
+                keyboardVoiceMode = KeyboardVoiceMode.fromKey(prefs.getString(KEY_KB_VOICE_MODE, KeyboardVoiceMode.SYNC.key)),
                 keyClickSound = prefs.getBoolean(KEY_KB_SOUND, false),
                 suggestionsEnabled = prefs.getBoolean(KEY_KB_SUGGESTIONS, true),
-                autocorrectEnabled = prefs.getBoolean(KEY_KB_AUTOCORRECT, true),
+                // v2 key: existing installs default to the safer non-destructive behaviour (off).
+                autocorrectEnabled = prefs.getBoolean(KEY_KB_AUTOCORRECT, false),
                 swipeEnabled = prefs.getBoolean(KEY_KB_SWIPE, true),
                 doubleSpacePeriod = prefs.getBoolean(KEY_KB_DOUBLE_SPACE, true),
                 keyboardLanguage = prefs.getString(KEY_KB_LANGUAGE, null)?.takeIf { it.isNotBlank() },
@@ -130,9 +135,10 @@ class SettingsStore(context: Context) {
         const val KEY_KB_FONT = "keyboard_font"
         const val KEY_KB_HEIGHT = "keyboard_height"
         const val KEY_KB_VOICE_SIDE = "keyboard_voice_side"
+        const val KEY_KB_VOICE_MODE = "keyboard_voice_mode"
         const val KEY_KB_SOUND = "keyboard_sound"
         const val KEY_KB_SUGGESTIONS = "keyboard_suggestions"
-        const val KEY_KB_AUTOCORRECT = "keyboard_autocorrect"
+        const val KEY_KB_AUTOCORRECT = "keyboard_autocorrect_v2"
         const val KEY_KB_SWIPE = "keyboard_swipe"
         const val KEY_KB_DOUBLE_SPACE = "keyboard_double_space"
         const val KEY_KB_LANGUAGE = "keyboard_language"

@@ -3,6 +3,68 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.2] - 2026-12-21
+
+UX and input-feel release for the v0.2 keyboard. Pre-release, ARM Android 8.0+,
+non-debuggable R8-minified build signed with the committed pre-release key.
+Installs as `io.github.codingparsa.orb`, version `0.2.2`, versionCode 5.
+
+Release artifact: `orb-voice-v0.2.2.apk`, **7,144,480 bytes**, SHA-256
+`35c88a499efe832e26d4ab16aec632635f97759e61ac4887f7018437a4128bfd`.
+
+### Fixed
+
+- **Removed the `Inserted` pill and the voice-bubble jump after dictation.**
+  Finishing dictation no longer shows a banner (the inserted text is the
+  feedback), and the banner is no longer placed inside the voice bar row, so the
+  bubble never shifts/flies away and back. `Copied` remains as a non-layout
+  overlay for the lost-field clipboard fallback.
+- **Globe key showed every language of an installed pack.** The cycle now uses
+  only the user's **pinned languages** (max 5), so installing `en-ru-uk` no
+  longer scrolls through Russian/Ukrainian unless they are pinned.
+- **Fast typing dropped touches.** The key grid now tracks every pointer
+  independently (multi-touch rollover), triggers each pointer's key on its own
+  release and renders pressed highlights/swipe trails in a draw-only overlay
+  instead of recomposing the key grid on every tap.
+- **Backspace at high speed / long text.** Holding Backspace repeats as before;
+  sliding the finger left while holding accelerates deletion from 75 ms down to
+  19 ms per character (`BackspaceRepeat` + tests).
+
+### Changed
+
+- **Autocorrect is off by default** (new `keyboard_autocorrect_v2` pref so
+  existing installs also default to off) and never rewrites words automatically
+  unless the user explicitly enables it. After a suspicious word, an underlined
+  `Maybe: …` hint appears in the suggestion strip; tapping it safely replaces the
+  last word, typing ignores it. Moving the cursor cancels it safely.
+- **Local learning from the user, tiny and private:** words learned from typed
+  text (space/enter/suggestions) **and from dictation transcripts** are stored in
+  a bounded private list (max 200 per language, no ML model/CPU overhead), skipped
+  for bundled dictionary words and password fields. Learned colloquial/unique
+  words feed suggestions and are never autocorrected.
+- **Voice language mode:** default **Follow keyboard** — the globe key switches
+  both touch typing and dictation language together. **Separate bubbles** is an
+  optional Settings mode showing up to 5 small colored voice-language bubbles
+  next to the voice button for independent dictation/typing languages.
+
+### Verification
+
+- Local: **195 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **195 tests, 0 failures, 0 errors, 0 skipped** through
+  `scripts/test-host-engine.sh` (`NativeBridgeHostTest: tests=9 skipped=0
+  failures=0 errors=0`); lint **0 errors, 31 warnings**; script tests (13 + 3 +
+  15) pass; `verify-apk.sh` passes for debug (17,245,155 bytes, SHA-256
+  `3ba4b2af4133d38108ad092e866713ad4409b57e08831867f715b8c1459eb75f`) and
+  release APKs.
+- New unit coverage: non-destructive spell hint/apply/cursor safety, voice-word
+  learning + password exclusion, Sync/Separate voice-language routing, Backspace
+  drag acceleration, and all locale maps still complete.
+- **Physical v0.2.2 pass pending:** the phone disconnected before the final
+  v0.2.2 install/smoke pass; v0.2.1 physical checks (Persian typing fix,
+  auto-pinned model, RTL Persian UI, right-side voice bubble recording) were
+  completed before the disconnect. The v0.2.2 changes are unit/build-verified
+  and listed as an owner check in `docs/REAL_DEVICE_CHECKLIST.md`.
+
 ## [0.2.1] - 2026-12-21
 
 Bug-fix release for the v0.2.0 keyboard. Pre-release, ARM Android 8.0+, non-debuggable

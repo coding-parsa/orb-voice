@@ -78,6 +78,19 @@ enum class OrbKeyboardVoiceSide(val key: String, val label: String) {
     }
 }
 
+/** How the dictation language relates to the touch-keyboard language. */
+enum class KeyboardVoiceMode(val key: String, val label: String) {
+    /** Default: one language everywhere — switching the keyboard language switches dictation too. */
+    SYNC("sync", "Follow keyboard"),
+
+    /** Optional: quick voice-language bubbles next to the bubble, independent from typing language. */
+    SEPARATE("separate", "Separate bubbles");
+
+    companion object {
+        fun fromKey(key: String?): KeyboardVoiceMode = entries.firstOrNull { it.key == key } ?: SYNC
+    }
+}
+
 /** Everything the user can tune. Kept immutable so every change is an explicit, testable transition. */
 @Immutable
 data class AppSettings(
@@ -95,9 +108,11 @@ data class AppSettings(
     val keyboardFont: OrbKeyboardFont = OrbKeyboardFont.ROUNDED,
     val keyboardHeight: OrbKeyboardHeight = OrbKeyboardHeight.STANDARD,
     val keyboardVoiceSide: OrbKeyboardVoiceSide = OrbKeyboardVoiceSide.RIGHT,
+    val keyboardVoiceMode: KeyboardVoiceMode = KeyboardVoiceMode.SYNC,
     val keyClickSound: Boolean = false,
     val suggestionsEnabled: Boolean = true,
-    val autocorrectEnabled: Boolean = true,
+    /** Off by default: silently rewriting correct/colloquial words is too intrusive. */
+    val autocorrectEnabled: Boolean = false,
     val swipeEnabled: Boolean = true,
     val doubleSpacePeriod: Boolean = true,
     val keyboardLanguage: String? = null,
@@ -199,6 +214,10 @@ object SettingsRules {
 
     fun setKeyboardVoiceSide(s: AppSettings, side: OrbKeyboardVoiceSide): AppSettings = s.copy(keyboardVoiceSide = side)
 
+    fun setKeyboardVoiceMode(s: AppSettings, mode: KeyboardVoiceMode): AppSettings =
+        if (mode == KeyboardVoiceMode.SYNC) s.copy(keyboardVoiceMode = mode, keyboardLanguage = null)
+        else s.copy(keyboardVoiceMode = mode)
+
     fun setKeyClickSound(s: AppSettings, enabled: Boolean): AppSettings = s.copy(keyClickSound = enabled)
 
     fun setSuggestions(s: AppSettings, enabled: Boolean): AppSettings = s.copy(suggestionsEnabled = enabled)
@@ -224,9 +243,10 @@ object SettingsRules {
         keyboardFont = OrbKeyboardFont.ROUNDED,
         keyboardHeight = OrbKeyboardHeight.STANDARD,
         keyboardVoiceSide = OrbKeyboardVoiceSide.RIGHT,
+        keyboardVoiceMode = KeyboardVoiceMode.SYNC,
         keyClickSound = false,
         suggestionsEnabled = true,
-        autocorrectEnabled = true,
+        autocorrectEnabled = false,
         swipeEnabled = true,
         doubleSpacePeriod = true,
     )

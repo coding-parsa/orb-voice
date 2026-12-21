@@ -63,6 +63,7 @@ import io.github.codingparsa.orb.data.AppSettings
 import io.github.codingparsa.orb.data.DownloadMessages
 import io.github.codingparsa.orb.data.InstallState
 import io.github.codingparsa.orb.data.KeyboardBackgroundMode
+import io.github.codingparsa.orb.data.KeyboardVoiceMode
 import io.github.codingparsa.orb.data.OrbKeyboardAccent
 import io.github.codingparsa.orb.data.OrbKeyboardFont
 import io.github.codingparsa.orb.data.OrbKeyboardHeight
@@ -805,7 +806,7 @@ private fun KeyboardTypingCard(
         ToggleRow(
             icon = OrbIcons.Check,
             title = strings["Autocorrect"],
-            subtitle = strings["Fix common typos when you press space or enter."],
+            subtitle = strings["Can rewrite good or colloquial words; off by default. Suggestions and underlines stay non-destructive."],
             checked = settings.autocorrectEnabled,
             onCheckedChange = { graph.settings.setAutocorrect(it) },
         )
@@ -826,6 +827,20 @@ private fun KeyboardTypingCard(
         Spacer(Modifier.height(6.dp))
         androidx.compose.material3.HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.55f))
         Spacer(Modifier.height(8.dp))
+        Text(strings["Voice language"], style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
+        Text(
+            strings["Voice follows the touch keyboard language by default. Separate bubbles let you pick dictation and typing languages independently."],
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(6.dp))
+        OrbSegmentedChoice(
+            options = KeyboardVoiceMode.entries.map { it.key to strings[it.label] },
+            selectedKey = settings.keyboardVoiceMode.key,
+            onSelect = { key -> graph.settings.setKeyboardVoiceMode(KeyboardVoiceMode.fromKey(key)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(strings["Typing language"], style = MaterialTheme.typography.titleSmall, color = colors.onSurface)

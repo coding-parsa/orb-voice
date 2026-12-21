@@ -275,6 +275,13 @@ private val faStrings: Map<String, String> = mapOf(
     "Inserted" to "درج شد",
     "Copied" to "کپی شد",
     "Clipboard unavailable" to "کلیپ‌بورد در دسترس نیست",
+    "Can rewrite good or colloquial words; off by default. Suggestions and underlines stay non-destructive." to "ممکنه کلمه‌های درست یا محاوره‌ای رو عوض کنه؛ پیش‌فرض خاموشه. پیشنهادها و خط‌کشیدن‌ها هیچ‌وقت خودکار متن رو تغییر نمی‌دن.",
+    "Voice language" to "زبان ویس",
+    "Voice follows the touch keyboard language by default. Separate bubbles let you pick dictation and typing languages independently." to "زبان ویس به‌صورت پیش‌فرض همون زبان کیبورد لمسیه. با حباب‌های جدا می‌تونی زبان دیکته و تایپ رو جدا انتخاب کنی.",
+    "Follow keyboard" to "همراه کیبورد",
+    "Separate bubbles" to "حباب‌های جدا",
+    "Maybe: %s" to "شاید: %s",
+    "Voice language: %s" to "زبان ویس: %s",
 )
 
 private val arStrings: Map<String, String> = mapOf(
@@ -541,6 +548,13 @@ private val arStrings: Map<String, String> = mapOf(
     "Inserted" to "تم الإدراج",
     "Copied" to "تم النسخ",
     "Clipboard unavailable" to "الحافظة غير متاحة",
+    "Can rewrite good or colloquial words; off by default. Suggestions and underlines stay non-destructive." to "قد يعيد كتابة كلمات صحيحة أو عامية؛ معطل افتراضيًا. الاقتراحات والتسطير لا تغيّران النص تلقائيًا.",
+    "Voice language" to "لغة الصوت",
+    "Voice follows the touch keyboard language by default. Separate bubbles let you pick dictation and typing languages independently." to "تتبع لغة الصوت لغة لوحة المفاتيح اللمسية افتراضيًا. الفقاعات المنفصلة تتيح اختيار لغة الإملاء والكتابة بشكل مستقل.",
+    "Follow keyboard" to "اتبع لوحة المفاتيح",
+    "Separate bubbles" to "فقاعات منفصلة",
+    "Maybe: %s" to "ربما: %s",
+    "Voice language: %s" to "لغة الصوت: %s",
 )
 
 private val trStrings: Map<String, String> = mapOf(
@@ -807,6 +821,13 @@ private val trStrings: Map<String, String> = mapOf(
     "Inserted" to "Eklendi",
     "Copied" to "Kopyalandı",
     "Clipboard unavailable" to "Pano kullanılamıyor",
+    "Can rewrite good or colloquial words; off by default. Suggestions and underlines stay non-destructive." to "Doğru veya konuşma dilindeki kelimeleri değiştirebilir; varsayılan olarak kapalı. Öneriler ve alt çizgiler metni asla kendiliğinden değiştirmez.",
+    "Voice language" to "Ses dili",
+    "Voice follows the touch keyboard language by default. Separate bubbles let you pick dictation and typing languages independently." to "Ses dili varsayılan olarak dokunmatik klavye dilini izler. Ayrı balonlar dikte ve yazma dillerini bağımsız seçmenizi sağlar.",
+    "Follow keyboard" to "Klavyeyi izle",
+    "Separate bubbles" to "Ayrı balonlar",
+    "Maybe: %s" to "Belki: %s",
+    "Voice language: %s" to "Ses dili: %s",
 )
 
 private val esStrings: Map<String, String> = mapOf(
@@ -1073,6 +1094,13 @@ private val esStrings: Map<String, String> = mapOf(
     "Inserted" to "Insertado",
     "Copied" to "Copiado",
     "Clipboard unavailable" to "Portapapeles no disponible",
+    "Can rewrite good or colloquial words; off by default. Suggestions and underlines stay non-destructive." to "Puede reescribir palabras correctas o coloquiales; desactivado por defecto. Las sugerencias y subrayados nunca cambian el texto automáticamente.",
+    "Voice language" to "Idioma de voz",
+    "Voice follows the touch keyboard language by default. Separate bubbles let you pick dictation and typing languages independently." to "El idioma de voz sigue al del teclado táctil por defecto. Las burbujas separadas permiten elegir idiomas de dictado y escritura de forma independiente.",
+    "Follow keyboard" to "Seguir teclado",
+    "Separate bubbles" to "Burbujas separadas",
+    "Maybe: %s" to "Quizá: %s",
+    "Voice language: %s" to "Idioma de voz: %s",
 )
 
 private val frStrings: Map<String, String> = mapOf(
@@ -1339,6 +1367,13 @@ private val frStrings: Map<String, String> = mapOf(
     "Inserted" to "Inséré",
     "Copied" to "Copié",
     "Clipboard unavailable" to "Presse-papiers indisponible",
+    "Can rewrite good or colloquial words; off by default. Suggestions and underlines stay non-destructive." to "Peut réécrire des mots corrects ou familiers ; désactivé par défaut. Suggestions et soulignements ne modifient jamais le texte automatiquement.",
+    "Voice language" to "Langue vocale",
+    "Voice follows the touch keyboard language by default. Separate bubbles let you pick dictation and typing languages independently." to "La langue vocale suit le clavier tactile par défaut. Les bulles séparées permettent de choisir indépendamment les langues de dictée et de saisie.",
+    "Follow keyboard" to "Suivre le clavier",
+    "Separate bubbles" to "Bulles séparées",
+    "Maybe: %s" to "Peut-être : %s",
+    "Voice language: %s" to "Langue vocale : %s",
 )
 
 private val deStrings: Map<String, String> = mapOf(
@@ -1605,5 +1640,12 @@ private val deStrings: Map<String, String> = mapOf(
     "Inserted" to "Eingefügt",
     "Copied" to "Kopiert",
     "Clipboard unavailable" to "Zwischenablage nicht verfügbar",
+    "Can rewrite good or colloquial words; off by default. Suggestions and underlines stay non-destructive." to "Kann korrekte oder umgangssprachliche Wörter umschreiben; standardmäßig aus. Vorschläge und Unterstreichungen ändern den Text nie automatisch.",
+    "Voice language" to "Sprachsprache",
+    "Voice follows the touch keyboard language by default. Separate bubbles let you pick dictation and typing languages independently." to "Die Sprachsprache folgt standardmäßig der Tastatursprache. Getrennte Blasen erlauben Diktat- und Tippsprache unabhängig zu wählen.",
+    "Follow keyboard" to "Tastatur folgen",
+    "Separate bubbles" to "Getrennte Blasen",
+    "Maybe: %s" to "Vielleicht: %s",
+    "Voice language: %s" to "Sprachsprache: %s",
 )
 

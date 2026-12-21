@@ -1,4 +1,4 @@
-# Orb v0.2.1 — real-device test checklist
+# Orb v0.2.2 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
@@ -317,6 +317,18 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
+## v0.2.2 UX checks (pending physical pass; phone disconnected during final build)
+
+- [ ] Finish dictation: no `Inserted` pill appears and the voice bubble stays put (no jump).
+- [ ] Pin only EN + FA (and install `en-ru-uk` + `fa`): globe key cycles only EN/FA, never RU/UK.
+- [ ] Default **Voice language: Follow keyboard**: switching the globe language switches both typing layout and dictation language.
+- [ ] Enable **Settings → Keyboard typing → Voice language → Separate bubbles**: small colored language bubbles appear next to the voice button (up to 5); tapping one changes dictation language without changing typing layout; tapping the globe changes typing layout without changing dictation language.
+- [ ] Type fast with two thumbs / overlapping taps: no dropped characters.
+- [ ] Hold Backspace and slide left: deletions start after ~0.4 s and get visibly faster as the finger moves left; sliding right keeps normal speed.
+- [ ] Default autocorrect off: type `teh` + space → text stays `teh `, an underlined `Maybe: the` chip appears; ignore it and keep typing (text unchanged); repeat and tap the chip → text becomes `the `; moving the cursor before tapping the chip must not corrupt text.
+- [ ] Type a colloquial/new word twice (e.g. Persian `میخوام`): it becomes a suggestion and is not autocorrected; dictation transcripts also teach the keyboard new words.
+- [ ] Confirm the phone's keyboard still behaves in Password fields (no learning/suggestions/recents).
+
 ## Agent-run physical checks (v0.2.1, 2026-12-21, Redmi Note 10 Pro, Android 13)
 
 | Check | Result |
@@ -336,7 +348,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.2.1: 91a8047a…) |
+| APK SHA-256 verified | yes / no (v0.2.2: 35c88a49…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 

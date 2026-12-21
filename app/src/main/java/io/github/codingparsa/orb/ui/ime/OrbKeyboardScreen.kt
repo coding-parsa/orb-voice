@@ -51,7 +51,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -62,6 +64,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -71,6 +75,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -83,12 +88,14 @@ import io.github.codingparsa.orb.data.OrbKeyboardAccent
 import io.github.codingparsa.orb.data.OrbKeyboardFont
 import io.github.codingparsa.orb.data.OrbKeyboardHeight
 import io.github.codingparsa.orb.data.OrbKeyboardTheme
+import io.github.codingparsa.orb.data.KeyboardVoiceMode
 import io.github.codingparsa.orb.data.OrbKeyboardVoiceSide
 import io.github.codingparsa.orb.ime.CardAction
 import io.github.codingparsa.orb.ime.DictationPhase
 import io.github.codingparsa.orb.ime.ImeCard
 import io.github.codingparsa.orb.ime.ImeController
 import io.github.codingparsa.orb.ime.ImeUiState
+import io.github.codingparsa.orb.keyboard.BackspaceRepeat
 import io.github.codingparsa.orb.keyboard.ClipboardAction
 import io.github.codingparsa.orb.keyboard.Emoji
 import io.github.codingparsa.orb.keyboard.EmojiCategory
@@ -276,6 +283,7 @@ fun OrbKeyboardScreen(
                 controller = controller,
                 state = state,
                 voiceOnRight = settings.keyboardVoiceSide == OrbKeyboardVoiceSide.RIGHT,
+                voiceMode = settings.keyboardVoiceMode,
                 palette = palette,
             )
             if (state.card !is ImeCard.None) {
@@ -464,6 +472,7 @@ private fun VoiceBar(
     controller: ImeController,
     state: ImeUiState,
     voiceOnRight: Boolean,
+    voiceMode: KeyboardVoiceMode,
     palette: KeyboardPalette,
 ) {
     val strings = LocalOrbStrings.current
@@ -535,26 +544,55 @@ private fun VoiceBar(
             )
         }
     }
+    val quickVoiceBubbles: @Composable RowScope.() -> Unit = {
+        if (voiceMode == KeyboardVoiceMode.SEPARATE && state.pinned.isNotEmpty()) {
+            val quickColors = listOf(
+                Color(0xFF3B82F6), Color(0xFF22C55E), Color(0xFFF59E0B),
+                Color(0xFFEC4899), Color(0xFF8B5CF6),
+            )
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                state.pinned.forEachIndexed { index, lang ->
+                    val selected = state.active?.code == lang.code
+                    val bg = if (selected) palette.accent else quickColors[index % quickColors.size].copy(alpha = 0.9f)
+                    Box(
+                        modifier = Modifier
+                            .size(26.dp)
+                            .clip(CircleShape)
+                            .background(bg)
+                            .border(if (selected) 2.dp else 1.dp, if (selected) palette.keyText else Color.White.copy(alpha = 0.35f), CircleShape)
+                            .clickable(role = Role.Button) { controller.onVoiceLanguageQuickSelect(lang.code) }
+                            .semantics { contentDescription = strings.f("Voice language: %s", lang.name) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = lang.short,
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = if (lang.short.length > 2) 7.sp else 8.5.sp),
+                            color = Color.White,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+    }
     Row(
         modifier = Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (voiceOnRight) {
             textBlock()
-            Spacer(Modifier.width(8.dp))
+            quickVoiceBubbles()
+            Spacer(Modifier.width(6.dp))
             bubble()
         } else {
             bubble()
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
+            quickVoiceBubbles()
             textBlock()
-        }
-        if (state.banner != null) {
-            Text(
-                text = state.banner,
-                style = MaterialTheme.typography.labelSmall,
-                color = palette.accent,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
         }
     }
 }
@@ -741,6 +779,29 @@ private fun SuggestionStrip(
                 ClipAction(strings["Paste"], palette) { controller.onClipboardAction(ClipboardAction.PASTE); clipboardOpen = false }
                 ClipAction(strings["Select all"], palette) { controller.onClipboardAction(ClipboardAction.SELECT_ALL); clipboardOpen = false }
             }
+        } else if (keyboard.spellHint != null) {
+            val hint = keyboard.spellHint
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = palette.accent.copy(alpha = 0.16f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = 0.8f)),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(role = Role.Button) { controller.onSpellFixApply() },
+                ) {
+                    Text(
+                        text = strings.f("Maybe: %s", hint.suggestion),
+                        color = palette.accent,
+                        fontSize = 14.sp,
+                        fontFamily = keyFont(settings.keyboardFont),
+                        textDecoration = TextDecoration.Underline,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    )
+                }
+            }
         } else if (keyboard.candidates.isNotEmpty()) {
             Row(
                 modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
@@ -875,6 +936,15 @@ private fun computeKeyRects(rows: List<List<KeySpec>>, widthDp: Float, rowHeight
     return rects to y
 }
 
+private class TouchPointer(val id: PointerId, val rect: KeyRect, val downPos: Offset) {
+    var job: Job? = null
+    var swiping: Boolean = false
+    var longPressFired: Boolean = false
+    var repeating: Boolean = false
+    var dragLeftDp: Float = 0f
+    val path: ArrayList<Offset> = ArrayList()
+}
+
 @Composable
 private fun TouchKeys(
     rows: List<List<KeySpec>>,
@@ -897,10 +967,9 @@ private fun TouchKeys(
     val flowOnPopup by rememberUpdatedState(onPopupChar)
     val flowOnSwipe by rememberUpdatedState(onSwipe)
     val scope = rememberCoroutineScope()
-    var pressedIndex by remember { mutableStateOf<Int?>(null) }
-    var swipePath by remember { mutableStateOf<List<Offset>>(emptyList()) }
+    val pressedRects = remember { mutableStateOf<Set<Int>>(emptySet()) }
+    val swipeTrail = remember { mutableStateOf<List<Offset>>(emptyList()) }
     var popup by remember { mutableStateOf<KeyPopupState?>(null) }
-    var holdJob by remember { mutableStateOf<Job?>(null) }
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val widthDp = maxWidth.value
@@ -918,104 +987,109 @@ private fun TouchKeys(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(heightDp.dp)
-                .pointerInput(rects, swipeEnabled) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        val densityValue = density
-                        fun hit(position: Offset): KeyRect? {
-                            val x = position.x / densityValue
-                            val y = position.y / densityValue
-                            return rects.firstOrNull { x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h }
-                        }
-                        val start = if (popup != null) null else hit(down.position)
-                        if (start == null) {
-                            // Still consume the gesture so sliding in from a gap does not trigger a key.
-                            while (true) {
-                                val ev = awaitPointerEvent()
-                                val change = ev.changes.firstOrNull { it.id == down.id } ?: break
-                                if (!change.pressed) break
-                            }
-                            return@awaitEachGesture
-                        }
-                        pressedIndex = start.index
-                        popup = null
-                        var swiping = false
-                        var longPressFired = false
-                        var repeating = false
-                        val path = ArrayList<Offset>()
-                        path.add(down.position)
-                        val slopPx = 12.dp.toPx()
-                        val key = start.key
-                        val canSwipe = swipeEnabled && key.isCharacter && layout.composition == io.github.codingparsa.orb.keyboard.CompositionMode.NONE
-                        holdJob?.cancel()
-                        holdJob = scope.launch {
-                            delay(420)
-                            if (pressedIndex == start.index && !swiping) {
-                                if (key.popups.isNotEmpty()) {
-                                    longPressFired = true
-                                    popup = KeyPopupState(key.popups)
-                                } else if (key.action == KeyAction.Backspace) {
-                                    repeating = true
-                                    while (isActive) {
-                                        delay(65)
-                                        if (pressedIndex != start.index) break
-                                        flowOnKey(key)
+                .pointerInput(rects, swipeEnabled, layout.composition) {
+                    val densityValue = density
+                    val slopPx = 12.dp.toPx()
+                    val gridWidthPx = size.width.toFloat().coerceAtLeast(1f)
+                    val gridHeightPx = size.height.toFloat().coerceAtLeast(1f)
+                    fun hit(position: Offset): KeyRect? {
+                        val x = position.x / densityValue
+                        val y = position.y / densityValue
+                        return rects.firstOrNull { x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h }
+                    }
+                    awaitPointerEventScope {
+                        // Track every pointer independently: two thumbs may overlap while typing fast.
+                        val active = HashMap<PointerId, TouchPointer>()
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            for (change in event.changes) {
+                                val id = change.id
+                                val state = active[id]
+                                if (state == null) {
+                                    if (!change.changedToDown() || popup != null) continue
+                                    val rect = hit(change.position) ?: continue
+                                    val pointer = TouchPointer(id, rect, change.position)
+                                    active[id] = pointer
+                                    pressedRects.value = active.values.map { it.rect.index }.toSet()
+                                    val key = rect.key
+                                    if (key.popups.isNotEmpty()) {
+                                        pointer.job = scope.launch {
+                                            delay(420)
+                                            if (active[id] === pointer && !pointer.swiping) {
+                                                pointer.longPressFired = true
+                                                popup = KeyPopupState(key.popups)
+                                            }
+                                        }
+                                    } else if (key.action == KeyAction.Backspace) {
+                                        pointer.job = scope.launch {
+                                            delay(BackspaceRepeat.LONG_PRESS_DELAY_MS)
+                                            if (active[id] === pointer && !pointer.swiping) {
+                                                pointer.repeating = true
+                                                while (isActive) {
+                                                    if (active[id] !== pointer) break
+                                                    delay(BackspaceRepeat.intervalMs(pointer.dragLeftDp))
+                                                    if (active[id] !== pointer) break
+                                                    flowOnKey(key)
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else if (change.pressed) {
+                                    val key = state.rect.key
+                                    val dx = change.position.x - state.downPos.x
+                                    if (key.action == KeyAction.Backspace) {
+                                        // Slide left while holding backspace to delete faster.
+                                        state.dragLeftDp = (-dx / densityValue).coerceAtLeast(0f)
+                                    } else if (!state.swiping && swipeEnabled && key.isCharacter &&
+                                        layout.composition == io.github.codingparsa.orb.keyboard.CompositionMode.NONE &&
+                                        hypot(dx.toDouble(), (change.position.y - state.downPos.y).toDouble()) > slopPx
+                                    ) {
+                                        state.swiping = true
+                                        state.longPressFired = false
+                                        state.job?.cancel()
+                                        state.path.add(state.downPos)
+                                        state.path.add(change.position)
+                                        swipeTrail.value = state.path.toList()
+                                        change.consume()
+                                    } else if (state.swiping) {
+                                        state.path.add(change.position)
+                                        swipeTrail.value = state.path.toList()
+                                        change.consume()
+                                    }
+                                } else {
+                                    state.job?.cancel()
+                                    active.remove(id)
+                                    pressedRects.value = active.values.map { it.rect.index }.toSet()
+                                    val key = state.rect.key
+                                    if (state.swiping) {
+                                        val path = state.path
+                                        val points = path.map {
+                                            SwipePoint((it.x / gridWidthPx).coerceIn(0f, 1f), (it.y / gridHeightPx).coerceIn(0f, 1f))
+                                        }
+                                        val centers = HashMap<Char, SwipePoint>()
+                                        for (rect in rects) {
+                                            val action = rect.key.action as? KeyAction.Char ?: continue
+                                            if (action.text.isEmpty()) continue
+                                            val ch = action.text.lowercase().first()
+                                            centers[ch] = SwipePoint(
+                                                ((rect.x + rect.w / 2f) / widthDp).coerceIn(0f, 1f),
+                                                ((rect.y + rect.h / 2f) / totalHeightDp).coerceIn(0f, 1f),
+                                            )
+                                        }
+                                        swipeTrail.value = emptyList()
+                                        flowOnSwipe(points, centers)
+                                    } else {
+                                        if (active.values.none { it.swiping }) swipeTrail.value = emptyList()
+                                        if (popup == null && !state.longPressFired && !state.repeating) flowOnKey(key)
                                     }
                                 }
                             }
-                        }
-                        var released = false
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                            if (!change.pressed) {
-                                released = true
-                                break
-                            }
-                            if (!swiping && canSwipe && hypot(
-                                    (change.position.x - down.position.x).toDouble(),
-                                    (change.position.y - down.position.y).toDouble(),
-                                ) > slopPx) {
-                                swiping = true
-                                longPressFired = false
-                                holdJob?.cancel()
-                                change.consume()
-                            }
-                            if (swiping) {
-                                path.add(change.position)
-                                swipePath = path.toList()
-                                change.consume()
-                            }
-                        }
-                        holdJob?.cancel()
-                        holdJob = null
-                        pressedIndex = null
-                        if (swiping) {
-                            val w = size.width.toFloat().coerceAtLeast(1f)
-                            val h = size.height.toFloat().coerceAtLeast(1f)
-                            val points = path.map { SwipePoint((it.x / w).coerceIn(0f, 1f), (it.y / h).coerceIn(0f, 1f)) }
-                            val centers = HashMap<Char, SwipePoint>()
-                            for (rect in rects) {
-                                val action = rect.key.action as? KeyAction.Char ?: continue
-                                if (action.text.isEmpty()) continue
-                                val ch = action.text.lowercase().first()
-                                centers[ch] = SwipePoint(
-                                    ((rect.x + rect.w / 2f) / widthDp).coerceIn(0f, 1f),
-                                    ((rect.y + rect.h / 2f) / totalHeightDp).coerceIn(0f, 1f),
-                                )
-                            }
-                            swipePath = emptyList()
-                            flowOnSwipe(points, centers)
-                        } else {
-                            swipePath = emptyList()
-                            if (released && !longPressFired && !repeating) flowOnKey(key)
                         }
                     }
                 },
         ) {
             for (rect in rects) {
                 val key = rect.key
-                val isPressed = pressedIndex == rect.index
                 val isModifier = key.modifier || !key.isCharacter
                 val isActiveModifier = when (key.action) {
                     KeyAction.Shift -> (layout.hasCase && (shift == ShiftMode.SHIFTED || shift == ShiftMode.CAPS_LOCK)) ||
@@ -1023,13 +1097,12 @@ private fun TouchKeys(
                     else -> false
                 }
                 val bg = when {
-                    isPressed -> palette.accent.copy(alpha = 0.80f)
                     isActiveModifier -> palette.accent
                     isModifier -> palette.special.copy(alpha = if (translucentKeys) 0.80f else 1f)
                     else -> palette.key.copy(alpha = if (translucentKeys) 0.76f else 0.96f)
                 }
                 val contentColor = when {
-                    isPressed || isActiveModifier -> palette.onAccent
+                    isActiveModifier -> palette.onAccent
                     isModifier -> palette.specialText
                     else -> palette.keyText
                 }
@@ -1058,32 +1131,28 @@ private fun TouchKeys(
                     )
                 }
             }
-            if (swipePath.isNotEmpty()) {
-                Canvas(Modifier.matchParentSize()) {
-                    val path = Path()
-                    val first = swipePath.first()
-                    path.moveTo(first.x, first.y)
-                    for (i in 1 until swipePath.size) path.lineTo(swipePath[i].x, swipePath[i].y)
-                    drawPath(path, color = palette.accent.copy(alpha = 0.8f), style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
-                }
-            }
-            val pressedRect = pressedIndex?.let { rects.getOrNull(it) }
-            if (pressedRect != null && swipePath.isEmpty() && popup == null && pressedRect.key.isCharacter) {
-                val action = pressedRect.key.action as? KeyAction.Char
-                if (action != null) {
-                    val label = if (uppercase && layout.hasCase) applyKeyboardCase(action.text, layout) else action.text
-                    Surface(
-                        modifier = Modifier
-                            .offset(x = (pressedRect.x + pressedRect.w / 2f - 16f).coerceIn(0f, (widthDp - 32f).coerceAtLeast(0f)).dp, y = (pressedRect.y - 30f).coerceAtLeast(0f).dp)
-                            .size(32.dp, 30.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        color = palette.key,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(label, color = palette.keyText, fontSize = 18.sp, fontFamily = font, maxLines = 1)
+            // Pressed highlight and swipe trail are drawn here without recomposing the key grid.
+            Canvas(Modifier.matchParentSize()) {
+                val pressed = pressedRects.value
+                if (pressed.isNotEmpty()) {
+                    val corner = CornerRadius(8.dp.toPx(), 8.dp.toPx())
+                    for (rect in rects) {
+                        if (rect.index in pressed) {
+                            drawRoundRect(
+                                color = palette.accent.copy(alpha = 0.38f),
+                                topLeft = Offset(rect.x.dp.toPx(), rect.y.dp.toPx()),
+                                size = Size(rect.w.dp.toPx(), rect.h.dp.toPx()),
+                                cornerRadius = corner,
+                            )
                         }
                     }
+                }
+                val trail = swipeTrail.value
+                if (trail.isNotEmpty()) {
+                    val path = Path()
+                    path.moveTo(trail.first().x, trail.first().y)
+                    for (i in 1 until trail.size) path.lineTo(trail[i].x, trail[i].y)
+                    drawPath(path, color = palette.accent.copy(alpha = 0.85f), style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
                 }
             }
             val popupState = popup

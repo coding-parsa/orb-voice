@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import io.github.codingparsa.orb.AppGraph
 import io.github.codingparsa.orb.MainActivity
 import io.github.codingparsa.orb.data.InstallState
+import io.github.codingparsa.orb.data.KeyboardVoiceMode
 import io.github.codingparsa.orb.data.SettingsRules
 import io.github.codingparsa.orb.engine.EngineCallbacks
 import io.github.codingparsa.orb.engine.TranscriptAssembler
@@ -114,7 +115,18 @@ class ImeController(context: Context, private val graph: AppGraph) {
         emojiCatalog = graph.emojiCatalog,
         readSettings = { settings.settings.value },
         availableLanguages = { availableKeyboardLanguages() },
-        onKeyboardLanguageSelected = { code -> settings.setKeyboardLanguage(code) },
+        onKeyboardLanguageSelected = { code ->
+            val snapshot = settings.settings.value
+            if (code == null) {
+                settings.setKeyboardLanguage(null)
+            } else if (snapshot.keyboardVoiceMode == KeyboardVoiceMode.SYNC && code in snapshot.pinnedLanguages) {
+                // Default: typing language and dictation language are the same.
+                settings.setKeyboardLanguage(null)
+                settings.setActiveLanguage(code)
+            } else {
+                settings.setKeyboardLanguage(code)
+            }
+        },
         languageLabelFor = { code -> catalog.languagesByCode[code]?.nativeName ?: code },
         loadRecents = { graph.keyboardRecents.recents() },
         saveRecents = { graph.keyboardRecents.saveRecents(it) },
@@ -272,6 +284,23 @@ class ImeController(context: Context, private val graph: AppGraph) {
 
     fun onKeyboardLanguageCycle() = keyboard.onLanguageCycle()
 
+    /** Voice language picked from the optional quick bubbles (Separate voice bubbles mode). */
+    fun onVoiceLanguageQuickSelect(code: String) {
+        if (pinned.none { it.code == code }) return
+        val snapshot = settings.settings.value
+        if (snapshot.keyboardVoiceMode == KeyboardVoiceMode.SEPARATE && snapshot.keyboardLanguage == null) {
+            val currentTyping = keyboard.state.value.languageCode
+            if (currentTyping != code) settings.setKeyboardLanguage(currentTyping)
+        }
+        if (snapshot.activeLanguage != code) {
+            settings.setActiveLanguage(code)
+            refreshAvailability()
+            publish()
+        }
+    }
+
+    fun onSpellFixApply() = enqueueKeyboardAction { keyboard.applySpellFix() }
+
     /** Telegram-style bubble release: hold-release stops, short tap keeps hands-free dictation running. */
     fun onBubbleRelease(wasRecording: Boolean, heldMs: Long) {
         if (wasRecording) {
@@ -332,20 +361,20 @@ class ImeController(context: Context, private val graph: AppGraph) {
 
     private fun availableKeyboardLanguages(): List<String> {
         val installed = models.installedPackIds.value
-        val available = LinkedHashSet<String>()
+        val installedCodes = HashSet<String>()
         for (pack in catalog.packs) {
             if (pack.id in installed) {
                 for (lang in pack.languages) {
-                    if (lang.code in KeyboardLayouts.languages) available.add(lang.code)
+                    if (lang.code in KeyboardLayouts.languages) installedCodes.add(lang.code)
                 }
             }
         }
-        val pinned = settings.settings.value.pinnedLanguages.filter { it in available }
-        val out = LinkedHashSet<String>()
-        out.addAll(pinned)
-        out.addAll(available)
-        if (out.isEmpty()) out.add("en")
-        return out.toList()
+        // Only languages the user explicitly pinned appear in the globe cycle (max 5),
+        // instead of every language bundled inside an installed multi-language pack.
+        val pinnedCodes = settings.settings.value.pinnedLanguages
+            .filter { it in installedCodes && it in KeyboardLayouts.languages }
+            .distinct()
+        return if (pinnedCodes.isEmpty()) listOf("en") else pinnedCodes
     }
 
     // ---- User actions (called by the keyboard UI) ----
@@ -548,16 +577,18 @@ class ImeController(context: Context, private val graph: AppGraph) {
                 transcript.isBlank() -> FinishOutcome.EMPTY
                 else -> FinishOutcome.COPIED
             }
-            val hadPending = pendingKeyboardActions.isNotEmpty() || resumeAfterTyping
             var bannerText: String? = null
             when (outcome) {
-                FinishOutcome.INSERTED -> if (!hadPending) bannerText = strings()["Inserted"]
+                FinishOutcome.INSERTED -> Unit // No "Inserted" pill; the typed text itself is the feedback.
                 FinishOutcome.COPIED -> {
                     if (transcript.isNotBlank()) {
                         bannerText = if (copyToClipboard(transcript)) strings()["Copied"] else strings()["Clipboard unavailable"]
                     }
                 }
                 FinishOutcome.EMPTY -> Unit
+            }
+            if (transcript.isNotBlank() && outcome != FinishOutcome.EMPTY) {
+                keyboard.learnFromText(transcript, active?.code)
             }
             machine.onFinished(token)
             cleanupSession()
