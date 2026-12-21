@@ -193,6 +193,7 @@ jobs:
           RUNNER="$PKG.test/androidx.test.runner.AndroidJUnitRunner"
           mkdir -p /tmp/orb/logs
           cleanup() {
+            "$ADB" exec-out run-as "$PKG" cat files/fail-failure.png > /tmp/orb/logs/fail.png 2>/dev/null || true
             "$ADB" shell uiautomator dump /sdcard/orb_ui.xml >/dev/null 2>&1 || true
             "$ADB" exec-out cat /sdcard/orb_ui.xml > /tmp/orb/logs/ui-dump.xml 2>/dev/null || true
             "$ADB" exec-out screencap -p > /tmp/orb/logs/screen.png 2>/dev/null || true
@@ -241,6 +242,12 @@ jobs:
           echo "installed primaryCpuAbi=$installed_abi (expected $ABI)" | tee -a /tmp/orb/logs/device.txt
           [ "$installed_abi" = "$ABI" ]
           "$ADB" shell pm grant "$PKG" android.permission.RECORD_AUDIO
+          echo "show_ime_with_hard_keyboard before: $("$ADB" shell settings get secure show_ime_with_hard_keyboard)" | tee -a /tmp/orb/logs/device.txt
+          # Emulator AVDs expose a virtual hardware keyboard; the touchscreen-phone
+          # behaviour our test host expects requires the soft IME to show anyway.
+          "$ADB" shell settings put secure show_ime_with_hard_keyboard 1
+          echo "show_ime_with_hard_keyboard after: $("$ADB" shell settings get secure show_ime_with_hard_keyboard)" | tee -a /tmp/orb/logs/device.txt
+          echo "animator_duration_scale: $("$ADB" shell settings get global animator_duration_scale)" | tee -a /tmp/orb/logs/device.txt
 
           "$ADB" shell "run-as $PKG mkdir -p files/models files/vad shared_prefs"
           "$ADB" shell "run-as $PKG sh -c 'cat > files/models/en-ru-uk.tzf'" < /tmp/orb/seed/en-ru-uk.tzf

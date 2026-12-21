@@ -3,6 +3,52 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-20
+
+Installability and runtime-verification fix release. **Debug-signed, Android 8.0+
+(API 26+), now for both `arm64-v8a` and `armeabi-v7a` phones.** Physical-phone
+microphone, haptics and cross-app keyboard checks remain owner checks (see
+[`docs/REAL_DEVICE_CHECKLIST.md`](docs/REAL_DEVICE_CHECKLIST.md)); automated
+emulator runtime tests now exercise real package install, the packaged JNI
+engine, the Orb IME UI in an edit field and a full dictation start/stop cycle.
+
+### Fixed
+
+- **32-bit ARM support (`armeabi-v7a`) alongside `arm64-v8a`.** The previous
+  `arm64-v8a`-only APK could be rejected by Android with “App not installed as
+  package appears to be invalid” on 32-bit-only phones. TinyASR is now built for
+  `armv7-linux-androideabi` with NEON enabled (matching the NDK and TinyASR's
+  ARM kernels), and CMake links both ABIs.
+- **16 KB page-size compatibility for both ABIs.** `-Wl,-z,max-page-size=16384`
+  is now applied to every ABI because NDK r27 only applies it to 64-bit ABIs;
+  `scripts/check_apk_16k.py` now verifies both ELF64 AArch64 and ELF32 ARM
+  `PT_LOAD` alignment as well as ZIP alignment and uncompressed `.so` storage.
+- **Compose IME host crash on older Android.** `OrbImeService` now installs the
+  `ViewTreeLifecycleOwner`, `ViewModelStoreOwner` and `SavedStateRegistryOwner`
+  on the `InputMethodService` window decor (Compose resolves its window
+  recomposer from the content root), fixing a crash when opening the keyboard on
+  API 30.
+- **APK signing.** Debug APK is signed with v1 (JAR) + v2 + v3 schemes; static
+  verification forces the v1 check with `--min-sdk-version 23` and asserts all
+  three are verified.
+
+### Added
+
+- **On-device runtime tests** (CI emulator matrix):
+  - `NativeBridgeDeviceTest` loads the packaged JNI library and the seeded
+    `en-ru-uk` model + Silero VAD on a real Android image, asserts the expected
+    ABI/page size, lists languages and transcribes the reference WAV.
+  - `ImeFlowDeviceTest` (UiAutomator) selects the Orb IME in a debug-only host
+    edit field, verifies the keyboard UI, language fan open/collapse, language
+    switching, starts and stops a real dictation cycle and checks that no error
+    cards appear.
+  - CI matrix: API 35 (`arm64-v8a`, 4 KB pages), API 36 16 KB (`arm64-v8a`,
+    16 KB pages), API 30 (`armeabi-v7a` via ARM translation, 4 KB pages).
+  - Device logs, logcat, screenshots, UI/Window/InputMethod dumps uploaded as
+    workflow artifacts.
+- `scripts/verify-apk.sh` asserts version `0.1.1-debug` / versionCode 2, both
+  ABIs, 16 KB alignment and v1+v2+v3 signatures.
+
 ## [0.1.0] - 2026-12-19
 
 First public pre-release. **Debug-signed, ARM64 only, Android 8.0+; real-device

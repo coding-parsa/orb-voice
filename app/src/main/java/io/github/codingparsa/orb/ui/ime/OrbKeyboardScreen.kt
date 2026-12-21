@@ -1,5 +1,6 @@
 package io.github.codingparsa.orb.ui.ime
 
+import android.util.Log
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -43,6 +44,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -72,6 +75,10 @@ private val SatelliteDiameter = SatelliteLayout.DIAMETER_DP.dp
 private const val StageHeightDp = 236f
 private const val OrbBottomGapDp = 4f
 
+private fun diag(message: String) {
+    Log.i("OrbImeDiag", message)
+}
+
 /**
  * The entire Orb keyboard surface: an arc stage with the round microphone orb, its optional
  * fan of pinned language circles plus settings circle, the language chip, live transcript pill,
@@ -97,6 +104,17 @@ fun OrbKeyboardScreen(controller: ImeController, state: ImeUiState) {
                     listOf(colors.surfaceContainerLow, colors.surface, colors.surface),
                 ),
             )
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val changes = event.changes.joinToString { c ->
+                            "(${c.position.x.toInt()},${c.position.y.toInt()}) pressed=${c.pressed} consumed=${c.isConsumed}"
+                        }
+                        diag("pointer type=${event.type} $changes")
+                    }
+                }
+            }
             .padding(bottom = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -141,7 +159,10 @@ fun OrbKeyboardScreen(controller: ImeController, state: ImeUiState) {
                             indication = null,
                             role = Role.Button,
                             onClickLabel = "Close language fan",
-                            onClick = { controller.collapseArc() },
+                            onClick = {
+                                diag("scrim/background tap -> collapseArc")
+                                controller.collapseArc()
+                            },
                         )
                         .semantics { contentDescription = "Close language fan" },
                 )
@@ -227,6 +248,7 @@ fun OrbKeyboardScreen(controller: ImeController, state: ImeUiState) {
                                 "${lang?.name.orEmpty()} language${if (selected) ", selected" else ""}"
                             },
                             onClick = {
+                                diag("satellite tap isSettings=$isSettings lang=${lang?.code} arcExpanded=${state.arcExpanded}")
                                 if (isSettings) controller.onSettingsTap()
                                 else if (lang != null) controller.onLanguageSelected(lang.code)
                             },
@@ -275,7 +297,10 @@ fun OrbKeyboardScreen(controller: ImeController, state: ImeUiState) {
                             enabled = canOpenArc,
                             role = Role.Button,
                             onClickLabel = if (state.arcExpanded) "Close languages" else "Choose language",
-                            onClick = { controller.onChipTap() },
+                            onClick = {
+                                diag("chip tap arcBefore=${state.arcExpanded}")
+                                controller.onChipTap()
+                            },
                         )
                         .semantics { contentDescription = "Language: ${active.name}" },
                     contentAlignment = Alignment.Center,
@@ -301,6 +326,7 @@ fun OrbKeyboardScreen(controller: ImeController, state: ImeUiState) {
                     level = state.level,
                     enabled = orbEnabled,
                     onClick = {
+                        diag("orb tap arcExpanded=${state.arcExpanded} enabled=$orbEnabled phase=$phase")
                         if (state.arcExpanded) controller.collapseArc() else controller.onOrbTap()
                     },
                     diameter = OrbDiameter,

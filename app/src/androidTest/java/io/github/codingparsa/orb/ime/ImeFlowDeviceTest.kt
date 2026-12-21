@@ -9,9 +9,12 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import io.github.codingparsa.orb.debug.HostInputActivity
+import java.io.ByteArrayOutputStream
+import java.io.File
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -36,9 +39,38 @@ class ImeFlowDeviceTest {
         return out
     }
 
-    private fun waitFor(device: UiDevice, by: androidx.test.uiautomator.BySelector, timeoutMs: Long, what: String) =
+    private fun waitFor(device: UiDevice, by: BySelector, timeoutMs: Long, what: String) =
         device.wait(Until.findObject(by), timeoutMs)
             ?: throw AssertionError("Timed out waiting for $what ($by)")
+
+    /**
+     * Captures the live IME window hierarchy (to logcat in chunks) and a screenshot (to app
+     * internal storage) before the host activity is closed, so failure artifacts show the
+     * actual keyboard state instead of the launcher after teardown.
+     */
+    private fun dumpFailureState(device: UiDevice) {
+        try {
+            val out = ByteArrayOutputStream()
+            device.dumpWindowHierarchy(out)
+            val xml = out.toString("UTF-8")
+            Log.i(tag, "UIDUMP on failure: ${xml.length} chars")
+            xml.chunked(2500).forEachIndexed { i, part ->
+                Log.i(tag, "UIDUMP[$i] $part")
+            }
+        } catch (t: Throwable) {
+            Log.e(tag, "UIDUMP failed", t)
+        }
+        try {
+            val file = File(
+                InstrumentationRegistry.getInstrumentation().targetContext.filesDir,
+                "fail-failure.png",
+            )
+            val ok = device.takeScreenshot(file)
+            Log.i(tag, "screenshot saved=$ok path=${file.absolutePath} bytes=${file.length()}")
+        } catch (t: Throwable) {
+            Log.e(tag, "screenshot failed", t)
+        }
+    }
 
     @Test
     fun keyboardRendersFanSwitchesLanguageAndDictates() {
@@ -85,10 +117,19 @@ class ImeFlowDeviceTest {
 
             // Open the fan, verify pinned languages + settings circle, then collapse by tapping the orb.
             waitFor(device, By.desc("Language: English"), 5_000, "language chip").click()
-            waitFor(device, By.desc("English language, selected"), 5_000, "English satellite")
-            waitFor(device, By.desc("Russian language"), 5_000, "Russian satellite")
-            waitFor(device, By.desc("Orb settings"), 5_000, "settings satellite")
-            waitFor(device, By.desc("Start dictation"), 5_000, "orb during fan").click()
+            val enSat = waitFor(device, By.desc("English language, selected"), 5_000, "English satellite")
+            val ruSat = waitFor(device, By.desc("Russian language"), 5_000, "Russian satellite")
+            val settingsSat = waitFor(device, By.desc("Orb settings"), 5_000, "settings satellite")
+            Thread.sleep(1_000)
+            val orbDuringFan = waitFor(device, By.desc("Start dictation"), 5_000, "orb during fan")
+            Log.i(
+                tag,
+                "fan layout: en=${enSat.visibleBounds} ru=${ruSat.visibleBounds} " +
+                    "settings=${settingsSat.visibleBounds} orb=${orbDuringFan.visibleBounds}",
+            )
+            orbDuringFan.click()
+            Thread.sleep(1_000)
+            Log.i(tag, "after orb click: settingsPresent=${device.hasObject(By.desc("Orb settings"))}")
             assertTrue(
                 "tapping the orb while the fan is open must only collapse the fan",
                 device.wait(Until.gone(By.desc("Orb settings")), 5_000),
@@ -129,6 +170,9 @@ class ImeFlowDeviceTest {
             assertFalse("unexpected model card after dictation", device.hasObject(By.text("Voice model unavailable")))
             assertFalse("unexpected mic card after dictation", device.hasObject(By.text("Microphone permission needed")))
             Log.i(tag, "IME flow completed on ${Build.SUPPORTED_ABIS.joinToString()} pageSize=$pageSize")
+        } catch (t: Throwable) {
+            dumpFailureState(device)
+            throw t
         } finally {
             instrumentation.runOnMainSync { host.finish() }
         }
