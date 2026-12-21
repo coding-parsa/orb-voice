@@ -25,8 +25,8 @@ class KeyboardControllerTest {
         var now: Long = 1_000L
         var savedRecents: List<String> = emptyList()
         var persistedLanguage: String? = null
-        var savedUserWords: MutableList<Pair<String, String>> = ArrayList()
-        var userWords: Map<String, List<String>> = emptyMap()
+        val personalModels: MutableMap<String, PersonalLanguageSnapshot> = HashMap()
+        val savedModels: MutableMap<String, PersonalLanguageSnapshot> = HashMap()
     }
 
     private fun controller(
@@ -41,8 +41,12 @@ class KeyboardControllerTest {
             onKeyboardLanguageSelected = { h.persistedLanguage = it },
             loadRecents = loadRecents,
             saveRecents = { h.savedRecents = it },
-            loadUserWords = { dictId -> h.userWords[dictId].orEmpty() },
-            saveUserWord = { dictId, word -> h.savedUserWords.add(dictId to word) },
+            loadPersonalLanguage = { dictId -> h.personalModels[dictId] ?: PersonalLanguageSnapshot() },
+            onPersonalLanguageChanged = { dictId, model ->
+                val snapshot = model.snapshot()
+                h.savedModels[dictId] = snapshot
+                h.personalModels[dictId] = snapshot
+            },
             timeMs = { h.now },
         )
         c.sync("en")
@@ -435,42 +439,153 @@ class KeyboardControllerTest {
         val h = Harness()
         val c = controller(h)
         c.learnFromText("hello zxqvoice good", "en")
-        assertTrue(h.savedUserWords.any { it.first == "en" && it.second == "zxqvoice" })
-        // Common bundled dictionary words are not stored in the small personal list.
-        assertFalse(h.savedUserWords.any { it.second == "hello" })
+        val saved = h.savedModels["en"]
+        assertNotNull(saved)
+        assertTrue(saved!!.words.any { it.text == "zxqvoice" })
+        // Common bundled dictionary words only feed bigram context, not the word list.
+        assertFalse(saved.words.any { it.text == "hello" })
+        assertTrue(saved.bigrams.any { it.previous == "hello" && it.next == "zxqvoice" })
+        assertTrue(saved.bigrams.any { it.previous == "zxqvoice" && it.next == "good" })
         type(c, "zxq")
         assertTrue(c.state.value.suggestions.any { it == "zxqvoice" })
+
+        // 250 unique personal words are kept (far beyond the old 200-word cap).
+        val many = (0 until 250).joinToString(" ") {
+            "voiceword" + ('a' + (it / 26)) + ('a' + (it % 26))
+        }
+        c.learnFromText(many, "en")
+        val big = h.savedModels["en"]!!
+        assertTrue("expected >200 personal words, got ${big.words.size}", big.words.size > 200)
+        assertTrue(big.words.size >= 250)
+
         // Password fields never learn speech text.
         val ph = Harness(editor = FakeKeyboardEditor(password = true))
         val pc = controller(ph)
         pc.learnFromText("zxqsecret", "en")
-        assertTrue(ph.savedUserWords.isEmpty())
+        assertTrue(ph.savedModels.isEmpty())
+    }
+
+    @Test
+    fun personalBigramContextRanksSuggestionsAndSuppressesKnownCollocationHint() {
+        val h = Harness()
+        h.personalModels["en"] = PersonalLanguageSnapshot(
+            bigrams = listOf(PersonalBigram("it", "teh", 1)),
+        )
+        val c = controller(h)
+        c.learnFromText("zxfoo zxbar", "en")
+        // Typing "zx" without context can list both; after "zxfoo", the observed personal bigram
+        // zxfoo -> zxbar should place zxbar first.
+        type(c, "zxfoo")
+        c.onSpace()
+        assertEquals("zxfoo ", h.editor.text.toString())
+        type(c, "zx")
+        val suggestions = c.state.value.suggestions
+        assertTrue("expected suggestions, got $suggestions", suggestions.size >= 2)
+        assertEquals("zxbar", suggestions.first())
+
+        // Bigram context suppresses a hint for a word the user has already written after "it".
+        h.editor.setText("")
+        h.personalModels["en"] = h.savedModels["en"] ?: h.personalModels["en"]!!
+        c.onEditorDetached()
+        // Use a fresh controller with the same persisted state plus the known collocation.
+        h.personalModels["en"] = h.personalModels["en"]!!.let { snap ->
+            snap.copy(bigrams = (snap.bigrams + PersonalBigram("it", "teh", 1)).distinctBy { it.previous to it.next })
+        }
+        val c2 = controller(h)
+        type(c2, "it")
+        c2.onSpace()
+        type(c2, "teh")
+        c2.onSpace()
+        assertEquals(null, c2.state.value.spellHint)
     }
 
     @Test
     fun userWordsAreSuggestedLearnedAndNotSavedForPasswords() {
         val h = Harness()
-        h.userWords = mapOf("en" to listOf("orbtyping"))
+        h.personalModels["en"] = PersonalLanguageSnapshot(words = listOf(PersonalWord("orbtyping", 1, 1L)))
         val c = controller(h)
         type(c, "orb")
         assertTrue("expected learned word in ${c.state.value.suggestions}", c.state.value.suggestions.contains("orbtyping"))
         c.onSuggestionSelected("orbtyping")
         assertEquals("orbtyping ", h.editor.text.toString())
-        // Already persisted words are not written again.
-        assertFalse(h.savedUserWords.contains("en" to "orbtyping"))
+        // Selecting an existing word records its frequency/bigram, not a duplicate entry.
+        assertEquals(2, h.savedModels["en"]!!.words.single().count)
+        assertEquals(1, h.savedModels["en"]!!.words.size)
 
         // Typing + accepting a new word learns it via space.
         type(c, "zxqword")
         c.onSpace()
         assertEquals("orbtyping zxqword ", h.editor.text.toString())
-        assertTrue(h.savedUserWords.contains("en" to "zxqword"))
+        assertTrue(h.savedModels["en"]!!.words.any { it.text == "zxqword" })
+        assertTrue(h.savedModels["en"]!!.bigrams.any { it.previous == "orbtyping" && it.next == "zxqword" })
 
         // Password fields never persist learned words.
         val ph = Harness(editor = FakeKeyboardEditor(password = true))
         val pc = controller(ph)
         type(pc, "privword")
         pc.onSpace()
-        assertEquals(emptyList<Pair<String, String>>(), ph.savedUserWords)
+        assertTrue(ph.savedModels.isEmpty())
+    }
+
+    @Test
+    fun pendingSpellHintDoesNotLearnTypoUntilIgnoredTwiceOrAccepted() {
+        val h = Harness()
+        val c = controller(h)
+        type(c, "teh")
+        c.onSpace()
+        assertEquals("teh", c.state.value.spellHint?.original)
+        // The first hint is shown but the typo is not persisted as a personal word yet.
+        assertTrue(h.savedModels.isEmpty() || h.savedModels["en"]!!.words.none { it.text == "teh" })
+
+        // Ignoring once clears the hint and records one rejection.
+        c.onCharInput("x")
+        assertEquals(null, c.state.value.spellHint)
+        assertTrue(h.savedModels["en"]!!.words.none { it.text == "teh" })
+        c.onBackspace()
+
+        type(c, "teh")
+        c.onSpace()
+        assertEquals("teh", c.state.value.spellHint?.original)
+        // Ignoring the same hint a second time suppresses it and learns the word as intentional.
+        c.onCharInput("y")
+        val afterIgnore = h.savedModels["en"]!!
+        assertTrue(afterIgnore.words.any { it.text == "teh" })
+        assertTrue(afterIgnore.rejectedHints.any { it.original == "teh" && it.suggestion == "the" && it.count >= 2 })
+        c.onBackspace()
+
+        type(c, "teh")
+        c.onSpace()
+        assertEquals(null, c.state.value.spellHint)
+
+        // Accepting a hint on a fresh word clears any rejection and updates context to the fix.
+        val h2 = Harness()
+        val c2 = controller(h2)
+        type(c2, "teh")
+        c2.onSpace()
+        c2.applySpellFix()
+        assertEquals("the ", h2.editor.text.toString())
+        assertEquals(null, c2.state.value.spellHint)
+        type(c2, "wrold")
+        c2.onSpace()
+        assertEquals("world", c2.state.value.spellHint?.suggestion)
+    }
+
+    @Test
+    fun contextResetsOnEditorAttachLanguageSwitchAndEnter() {
+        val h = Harness()
+        h.personalModels["en"] = PersonalLanguageSnapshot(
+            words = listOf(PersonalWord("zxbar", 1, 1L), PersonalWord("zxfoo", 3, 1L)),
+            bigrams = listOf(PersonalBigram("zxfoo", "zxbar", 5)),
+        )
+        val c = controller(h)
+        type(c, "zxfoo")
+        c.onSpace()
+        type(c, "zx")
+        assertEquals("zxbar", c.state.value.suggestions.first())
+        c.onEnter()
+        h.editor.setText("")
+        type(c, "zx")
+        assertEquals("zxfoo", c.state.value.suggestions.first())
     }
 
     @Test

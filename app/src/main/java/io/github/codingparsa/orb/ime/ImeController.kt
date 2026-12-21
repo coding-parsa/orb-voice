@@ -130,8 +130,8 @@ class ImeController(context: Context, private val graph: AppGraph) {
         languageLabelFor = { code -> catalog.languagesByCode[code]?.nativeName ?: code },
         loadRecents = { graph.keyboardRecents.recents() },
         saveRecents = { graph.keyboardRecents.saveRecents(it) },
-        loadUserWords = { dictId -> graph.keyboardRecents.userWords(dictId) },
-        saveUserWord = { dictId, word -> graph.keyboardRecents.addUserWord(dictId, word) },
+        loadPersonalLanguage = { dictId -> graph.keyboardRecents.personalLanguage(dictId) },
+        onPersonalLanguageChanged = { dictId, model -> graph.keyboardRecents.savePersonalLanguage(dictId, model) },
     )
 
     private val pendingKeyboardActions = ArrayDeque<() -> Unit>()
@@ -226,6 +226,7 @@ class ImeController(context: Context, private val graph: AppGraph) {
         if (arcExpanded) arcExpanded = false
         pendingKeyboardActions.clear()
         resumeAfterTyping = false
+        graph.keyboardRecents.flushPersonalLanguages()
         when (machine.phase) {
             is DictationPhase.Loading -> cancelPendingLoading()
             is DictationPhase.Recording -> stopCurrent()
@@ -235,6 +236,7 @@ class ImeController(context: Context, private val graph: AppGraph) {
     }
 
     fun onDestroy() {
+        graph.keyboardRecents.flushPersonalLanguages()
         machine.tokenOf(machine.phase)?.let { engine.cancel(it) }
         autoStopJob?.cancel()
         bannerJob?.cancel()

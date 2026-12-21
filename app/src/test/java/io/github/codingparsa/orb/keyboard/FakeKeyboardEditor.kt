@@ -22,6 +22,13 @@ class FakeKeyboardEditor(
 
     fun composingValue(): String = if (composingActive) composingText else ""
 
+    fun setText(value: String) {
+        text.clear()
+        text.append(value)
+        cursor = value.length
+        finishComposingText()
+    }
+
     override fun textBeforeCursor(maxChars: Int): String? {
         val from = (cursor - maxChars).coerceAtLeast(0)
         return text.substring(from, cursor.coerceAtMost(text.length))

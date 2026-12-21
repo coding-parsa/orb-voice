@@ -72,8 +72,8 @@ class KeyboardController(
     private val languageLabelFor: (String) -> String = { it },
     private val loadRecents: () -> List<String> = { emptyList() },
     private val saveRecents: (List<String>) -> Unit = {},
-    private val loadUserWords: (String) -> List<String> = { emptyList() },
-    private val saveUserWord: (String, String) -> Unit = { _, _ -> },
+    private val loadPersonalLanguage: (String) -> PersonalLanguageSnapshot = { PersonalLanguageSnapshot() },
+    private val onPersonalLanguageChanged: (String, PersonalLanguageModel) -> Unit = { _, _ -> },
     private val timeMs: () -> Long = { System.currentTimeMillis() },
 ) {
     private val suggestionEngine = SuggestionEngine(data)
@@ -104,13 +104,15 @@ class KeyboardController(
     private var lastSpaceAt: Long = 0L
     private var enterAction: EnterAction = EnterAction.NEWLINE
     private var pendingSpellFix: SpellHint? = null
+    private var pendingSpellFixPrevious: String? = null
+    private var previousWord: String? = null
 
     private var emojiCategory: String = "smileys"
     private var emojiQuery: String = ""
     private var emojiResults: List<Emoji> = emptyList()
     private var emojiRecents: List<String> = loadRecents().take(MAX_RECENTS)
 
-    private var cachedUserWords: MutableMap<String, LinkedHashSet<String>> = HashMap()
+    private val cachedPersonalModels: MutableMap<String, PersonalLanguageModel> = HashMap()
 
     private val _state = MutableStateFlow(buildState())
     val state: StateFlow<KeyboardUiState> = _state.asStateFlow()
@@ -126,6 +128,7 @@ class KeyboardController(
     fun onEditorAttached(editor: KeyboardEditor?) {
         this.editor = editor
         editorAttached = editor != null
+        previousWord = null
         resetTransientState(keepPanel = false)
         shift = ShiftMode.OFF
         if (editor != null) {
@@ -140,6 +143,7 @@ class KeyboardController(
     fun onEditorDetached() {
         editor = null
         editorAttached = false
+        previousWord = null
         resetTransientState(keepPanel = false)
         shift = ShiftMode.OFF
         publish()
@@ -159,6 +163,7 @@ class KeyboardController(
         }
         if (desired != languageCode) {
             applyLanguage(desired, persist = false)
+            previousWord = null
             resetTransientState(keepPanel = false)
         }
         if (!settings.suggestionsEnabled) suggestions = emptyList()
@@ -194,7 +199,7 @@ class KeyboardController(
     fun onCharInput(baseText: String) {
         val ed = editor ?: return
         if (baseText.isEmpty()) return
-        pendingSpellFix = null
+        clearSpellHint(recordRejection = true)
         val text = applyCase(baseText)
         when (layout.composition) {
             CompositionMode.HANGUL -> inputHangul(ed, baseText)
@@ -216,11 +221,16 @@ class KeyboardController(
         }
         // Non-word character (punctuation, digit, symbol) commits the word first.
         if (currentWord.isNotEmpty()) {
-            finishCurrentWord(ed, append = text)
+            val committed = finishCurrentWord(ed, append = text)
+            if (committed.isNotEmpty()) {
+                learnCommittedWord(committed)
+                previousWord = committed
+            }
         } else {
             ed.commitText(text)
         }
         if (isSentenceEnd(text)) {
+            previousWord = null
             if (layout.hasCase && shift != ShiftMode.CAPS_LOCK) shift = ShiftMode.SHIFTED
         } else if (shift == ShiftMode.SHIFTED) {
             shift = ShiftMode.OFF
@@ -277,7 +287,7 @@ class KeyboardController(
 
     fun onBackspace() {
         val ed = editor ?: return
-        pendingSpellFix = null
+        clearSpellHint(recordRejection = true)
         when (layout.composition) {
             CompositionMode.HANGUL -> {
                 if (hangulBuffer.isNotEmpty()) {
@@ -336,6 +346,7 @@ class KeyboardController(
         val before = ed.textBeforeCursor(16)
         val count = if (before.isNullOrEmpty()) 1 else backwardGraphemeLength(before)
         ed.deleteBackward(count)
+        previousWord = null
         if (shift == ShiftMode.SHIFTED) shift = ShiftMode.OFF
         suggestions = emptyList()
         publish()
@@ -343,7 +354,12 @@ class KeyboardController(
 
     fun onSpace() {
         val ed = editor ?: return
-        pendingSpellFix = null
+        if (currentWord.isEmpty()) {
+            clearSpellHint(recordRejection = true)
+        } else {
+            pendingSpellFix = null
+            pendingSpellFixPrevious = null
+        }
         when (layout.composition) {
             CompositionMode.HANGUL -> {
                 commitHangul(ed)
@@ -370,13 +386,19 @@ class KeyboardController(
                 if (currentWord.isNotEmpty()) {
                     val word = currentWord
                     val settings = readSettings()
+                    val dictId = layoutLanguage().dictionaryId
                     val committed = finishCurrentWord(ed, append = " ")
                     lastSpaceAt = timeMs()
                     val hint = if (!settings.autocorrectEnabled && !ed.isPasswordField()) {
-                        computeSpellHint(word, layoutLanguage().dictionaryId)
+                        computeSpellHint(word, dictId)
                     } else null
-                    learnWord(committed)
+                    val priorContext = previousWord
+                    if (hint == null) {
+                        learnCommittedWord(committed)
+                    }
+                    previousWord = committed
                     pendingSpellFix = hint
+                    pendingSpellFixPrevious = if (hint != null) priorContext else null
                     publish()
                     return
                 }
@@ -392,6 +414,7 @@ class KeyboardController(
         if (doubleSpace) {
             ed.deleteBackward(1)
             ed.commitText(". ")
+            previousWord = null
         } else {
             ed.commitText(" ")
         }
@@ -401,7 +424,7 @@ class KeyboardController(
 
     fun onEnter() {
         val ed = editor ?: return
-        pendingSpellFix = null
+        clearSpellHint(recordRejection = true)
         when (layout.composition) {
             CompositionMode.HANGUL -> commitHangul(ed)
             CompositionMode.JAPANESE -> commitJapanese(ed)
@@ -409,11 +432,13 @@ class KeyboardController(
             CompositionMode.NONE -> {
                 if (currentWord.isNotEmpty()) {
                     val committed = finishCurrentWord(ed, append = "")
-                    learnWord(committed)
+                    learnCommittedWord(committed)
+                    previousWord = committed
                 }
             }
         }
         ed.performEnter(enterAction)
+        previousWord = null
         resetTransientState(keepPanel = true)
         if (layout.hasCase && shift != ShiftMode.CAPS_LOCK) shift = ShiftMode.OFF
         publish()
@@ -469,18 +494,31 @@ class KeyboardController(
     fun applySpellFix() {
         val ed = editor ?: return
         val fix = pendingSpellFix ?: return
+        val priorContext = pendingSpellFixPrevious
         pendingSpellFix = null
+        pendingSpellFixPrevious = null
         val before = ed.textBeforeCursor(fix.original.length + 1)
         if (before == fix.original + " ") {
             ed.deleteBackward(fix.original.length + 1)
             ed.commitText(fix.suggestion + " ")
-            learnWord(fix.suggestion)
+            val dictId = layoutLanguage().dictionaryId
+            if (dictId != null && ed.isPasswordField().not()) {
+                val model = personalModel(dictId)
+                var changed = model.recordAcceptedHint(fix.original, fix.suggestion)
+                val clean = fix.suggestion.trim()
+                if (isLearnableWord(clean)) {
+                    if (!priorContext.isNullOrBlank() && model.recordBigram(priorContext, clean, timeMs())) changed = true
+                    if (data.dictionary(dictId)?.contains(clean) != true && model.recordWord(clean, timeMs())) changed = true
+                }
+                if (changed) onPersonalLanguageChanged(dictId, model)
+                previousWord = clean
+            }
         }
         suggestions = emptyList()
         publish()
     }
 
-    /** Learns words from user speech transcripts; words already in the bundled dictionary are skipped. */
+    /** Learns words and adjacent bigrams from user speech transcripts; bundled words only feed context. */
     fun learnFromText(text: String, languageCode: String? = null) {
         val ed = editor
         if (ed?.isPasswordField() == true || text.isBlank()) return
@@ -491,25 +529,25 @@ class KeyboardController(
         }
         if (dictId.isNullOrBlank()) return
         val baseDictionary = data.dictionary(dictId)
-        val userSet = cachedUserWords.getOrPut(dictId) { LinkedHashSet(loadUserWords(dictId)) }
-        val existingNorm = userSet.map { KeyboardData.normalizeWord(it) }.toHashSet()
+        val model = personalModel(dictId)
         var changed = false
+        var previousToken: String? = null
         for (token in splitWordTokens(text)) {
-            if (token.length < 3) continue
-            if (baseDictionary?.contains(token) == true) continue
-            val norm = KeyboardData.normalizeWord(token)
-            if (norm.length < 2 || norm in existingNorm) continue
-            if (userSet.size >= MAX_USER_WORDS) {
-                val oldest = userSet.firstOrNull() ?: break
-                userSet.remove(oldest)
-                existingNorm.remove(KeyboardData.normalizeWord(oldest))
+            val clean = token.trim()
+            if (!isWordToken(clean)) {
+                previousToken = null
+                continue
             }
-            userSet.add(token)
-            existingNorm.add(norm)
-            saveUserWord(dictId, token)
-            changed = true
+            if (isLearnableWord(clean) && baseDictionary?.contains(clean) != true && model.recordWord(clean, timeMs())) {
+                changed = true
+            }
+            if (previousToken != null && model.recordBigram(previousToken, clean, timeMs())) {
+                changed = true
+            }
+            previousToken = clean
         }
         if (changed) {
+            onPersonalLanguageChanged(dictId, model)
             refreshSuggestions()
             publish()
         }
@@ -518,12 +556,13 @@ class KeyboardController(
     fun onSuggestionSelected(word: String) {
         val ed = editor ?: return
         if (word.isEmpty()) return
-        pendingSpellFix = null
+        clearSpellHint(recordRejection = true)
         currentWord = ""
         suggestions = emptyList()
         ed.commitText(word + " ")
         lastSpaceAt = timeMs()
-        learnWord(word)
+        learnCommittedWord(word)
+        previousWord = word
         publish()
     }
 
@@ -552,11 +591,12 @@ class KeyboardController(
     fun onSwipeDecoded(word: String?) {
         val ed = editor ?: return
         if (word.isNullOrBlank()) return
-        pendingSpellFix = null
+        clearSpellHint(recordRejection = true)
         if (currentWord.isNotEmpty()) finishCurrentWord(ed, append = "")
         ed.commitText(word + " ")
         lastSpaceAt = timeMs()
-        learnWord(word)
+        learnCommittedWord(word)
+        previousWord = word
         publish()
     }
 
@@ -584,7 +624,7 @@ class KeyboardController(
 
     fun onEmojiSelected(emoji: String) {
         val ed = editor ?: return
-        pendingSpellFix = null
+        clearSpellHint(recordRejection = true)
         // Commit any pending text first so an emoji never corrupts an active composing span.
         when (layout.composition) {
             CompositionMode.HANGUL -> commitHangul(ed)
@@ -620,6 +660,7 @@ class KeyboardController(
         ed.clipboardAction(action)
         // After paste/cut/select, any composing word is stale; clear UI word tracking.
         if (action == ClipboardAction.PASTE || action == ClipboardAction.CUT) {
+            previousWord = null
             resetTransientState(keepPanel = true)
             publish()
         }
@@ -665,6 +706,7 @@ class KeyboardController(
         val lang = KeyboardLayouts.languageFor(code)
         languageCode = lang.code
         layout = KeyboardLayouts.layoutFor(lang.code)
+        previousWord = null
         if (persist) onKeyboardLanguageSelected(lang.code)
     }
 
@@ -674,6 +716,7 @@ class KeyboardController(
         currentWord = ""
         suggestions = emptyList()
         pendingSpellFix = null
+        pendingSpellFixPrevious = null
         pinyinRaw = ""
         pinyinCandidates = emptyList()
         rawRomaji = ""
@@ -693,10 +736,8 @@ class KeyboardController(
         val dictId = layoutLanguage().dictionaryId
         var out = currentWord
         if (settings.autocorrectEnabled && editor?.isPasswordField() != true && dictId != null && out.isNotEmpty()) {
-            val userWords = cachedUserWords.getOrPut(dictId) { LinkedHashSet(loadUserWords(dictId)) }
-            val normalized = KeyboardData.normalizeWord(out)
-            val userKnown = userWords.any { KeyboardData.normalizeWord(it) == normalized }
-            if (!userKnown) {
+            val known = personalModel(dictId).isKnownWord(out)
+            if (!known) {
                 val corrected = suggestionEngine.autocorrect(out, dictId)
                 if (corrected.isNotEmpty()) out = corrected
             }
@@ -714,13 +755,16 @@ class KeyboardController(
     private fun computeSpellHint(word: String, dictId: String?): SpellHint? {
         if (word.length < 3 || dictId == null) return null
         val dict = data.dictionary(dictId) ?: return null
-        if (dict.contains(word)) return null
-        val userWords = cachedUserWords.getOrPut(dictId) { LinkedHashSet(loadUserWords(dictId)) }
-        val normalized = KeyboardData.normalizeWord(word)
-        if (userWords.any { KeyboardData.normalizeWord(it) == normalized }) return null
+        val clean = word.trim()
+        if (clean.isEmpty() || dict.contains(clean)) return null
+        val model = personalModel(dictId)
+        if (model.isKnownWord(clean)) return null
+        val prev = previousWord
+        if (!prev.isNullOrBlank() && model.hasBigram(prev, clean)) return null
         val suggestion = suggestionEngine.autocorrect(word, dictId)
         if (suggestion.equals(word, ignoreCase = true)) return null
         if (!dict.contains(suggestion)) return null
+        if (model.isHintSuppressed(clean, suggestion)) return null
         return SpellHint(word, suggestion)
     }
 
@@ -796,42 +840,72 @@ class KeyboardController(
             return
         }
         val dictId = layoutLanguage().dictionaryId
-        val out = LinkedHashSet<String>()
-        // User-learned words first (loaded lazily from private prefs on first use).
-        val user = if (dictId != null) {
-            cachedUserWords.getOrPut(dictId) { LinkedHashSet(loadUserWords(dictId)) }
-        } else {
-            emptySet()
+        val model = dictId?.let { personalModel(it) }
+        val prev = previousWord
+        val merged = LinkedHashMap<String, String>()
+        val currentNorm = KeyboardData.normalizeWord(currentWord)
+        if (model != null) {
+            for (w in model.suggest(currentWord, prev, limit = 5)) {
+                val norm = KeyboardData.normalizeWord(w)
+                if (norm.isNotEmpty() && norm != currentNorm) merged.putIfAbsent(norm, w)
+            }
         }
-        val q = KeyboardData.normalizeWord(currentWord)
-        for (w in user) {
-            if (KeyboardData.normalizeWord(w).startsWith(q) && w != currentWord) out.add(w)
-            if (out.size >= 3) break
+        for (w in suggestionEngine.suggestions(currentWord, dictId, limit = 6)) {
+            val norm = KeyboardData.normalizeWord(w)
+            if (norm.isNotEmpty() && norm != currentNorm) merged.putIfAbsent(norm, w)
         }
-        if (out.size < 3) out.addAll(suggestionEngine.suggestions(currentWord, dictId, 3))
-        suggestions = out.take(3)
+        // Stable descending sort: personal frequency + bigram context, base dictionary order for ties.
+        val ranked = merged.values.sortedWith(compareByDescending<String> { model?.candidateScore(it, prev) ?: 0 })
+        suggestions = ranked.take(3)
     }
 
-    private fun learnWord(word: String) {
+    private fun personalModel(dictId: String): PersonalLanguageModel =
+        cachedPersonalModels.getOrPut(dictId) { PersonalLanguageModel(loadPersonalLanguage(dictId)) }
+
+    private fun clearSpellHint(recordRejection: Boolean) {
+        val fix = pendingSpellFix ?: return
+        val priorContext = pendingSpellFixPrevious
+        pendingSpellFix = null
+        pendingSpellFixPrevious = null
+        if (!recordRejection) return
+        val ed = editor
+        if (ed?.isPasswordField() == true) return
+        val dictId = layoutLanguage().dictionaryId ?: return
+        val model = personalModel(dictId)
+        val count = model.recordRejectedHint(fix.original, fix.suggestion, timeMs())
+        var changed = count > 0
+        if (count >= PersonalLanguageModel.HINT_REJECTION_LIMIT) {
+            val clean = fix.original.trim()
+            if (isLearnableWord(clean)) {
+                if (!priorContext.isNullOrBlank() && model.recordBigram(priorContext, clean, timeMs())) changed = true
+                if (data.dictionary(dictId)?.contains(clean) != true && model.recordWord(clean, timeMs())) changed = true
+            }
+        }
+        if (changed) onPersonalLanguageChanged(dictId, model)
+    }
+
+    private fun learnCommittedWord(word: String) {
         val settings = readSettings()
         val dictId = layoutLanguage().dictionaryId ?: return
-        val clean = word.trim()
-        if (clean.length < 3 || clean.any { !isWordChar(it.toString(), continuation = true) }) return
         val ed = editor
         if (!settings.suggestionsEnabled || ed?.isPasswordField() == true) return
-        // Common dictionary words need no storage; keep the 200-word personal list for
-        // colloquial/new words the user actually writes.
-        if (data.dictionary(dictId)?.contains(clean) == true) return
-        val set = cachedUserWords.getOrPut(dictId) { LinkedHashSet(loadUserWords(dictId)) }
-        val normalized = KeyboardData.normalizeWord(clean)
-        if (set.any { KeyboardData.normalizeWord(it) == normalized }) return
-        if (set.size >= MAX_USER_WORDS) {
-            val first = set.firstOrNull() ?: return
-            set.remove(first)
+        val clean = word.trim()
+        if (!isWordToken(clean)) return
+        val model = personalModel(dictId)
+        var changed = false
+        val prev = previousWord
+        if (!prev.isNullOrBlank() && model.recordBigram(prev, clean, timeMs())) changed = true
+        if (isLearnableWord(clean) && data.dictionary(dictId)?.contains(clean) != true && model.recordWord(clean, timeMs())) {
+            changed = true
         }
-        set.add(clean)
-        saveUserWord(dictId, clean)
+        if (changed) onPersonalLanguageChanged(dictId, model)
     }
+
+    private fun isWordToken(clean: String): Boolean =
+        clean.isNotEmpty() && clean.all { isWordChar(it.toString(), continuation = true) }
+
+    private fun isLearnableWord(clean: String): Boolean =
+        clean.length >= MIN_LEARN_WORD_LENGTH && isWordToken(clean)
 
     private fun splitWordTokens(text: String): List<String> {
         val out = ArrayList<String>()
@@ -928,7 +1002,7 @@ class KeyboardController(
     companion object {
         const val CATEGORY_RECENT = "recent"
         private const val MAX_RECENTS = 30
-        private const val MAX_USER_WORDS = 200
+        private const val MIN_LEARN_WORD_LENGTH = 2
         private const val DOUBLE_TAP_MS = 400L
         private const val DOUBLE_SPACE_MS = 700L
         private val HANGUL_JAMO: Set<Char> = (

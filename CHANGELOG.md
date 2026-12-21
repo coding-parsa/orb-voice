@@ -3,6 +3,72 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.3] - 2026-12-21
+
+Personal-learning release (Phase 1) for the touch keyboard. Pre-release, ARM
+Android 8.0+, non-debuggable R8-minified build signed with the committed
+pre-release key. Installs as `io.github.codingparsa.orb`, version `0.2.3`,
+versionCode 6.
+
+Release artifact: `orb-voice-v0.2.3.apk`, **7,160,872 bytes**, SHA-256
+`3aec6e4a690b48e172837d68340eda345b250eb2d39c91df7e764fb4498ab364`.
+
+### Added
+
+- **Bounded private personal language model** (`PersonalLanguageModel`,
+  `PersonalLanguageCodec`, `KeyboardRecentsStore`):
+  - up to **10,000 words** per language with display text, frequency and
+    recency;
+  - up to **20,000 word bigrams** from typed text and voice transcripts;
+  - up to **2,000 rejected spell hints**;
+  - legacy 200-word `user_words_*` prefs are migrated once on first load;
+  - encoded in a compact versioned private-pref string
+    (`personal_model_v1_<dictId>`), snapshot writes batched every 1 s and
+    flushed on keyboard hide/destroy so typing never blocks on serialization.
+- **Context-aware suggestions**: personal word matches and personal bigram
+  predictions are merged with base dictionary suggestions and ranked by
+  personal frequency + previous-word bigram context (stable base order for
+  ties). Typed words and adjacent token pairs from dictation transcripts feed
+  the model (bundled dictionary words only feed bigram context, not the custom
+  word list).
+- **Non-annoying hint feedback**: a word with a pending hint is no longer
+  persisted as a personal word before the user decides; ignoring the same
+  hint twice suppresses that `(original, suggestion)` pair and learns the
+  typed word as intentional; tapping the hint records acceptance and updates
+  context to the corrected word. Personal words/bigrams also directly suppress
+  false hints for known collocations.
+- **Context resets** on editor attach/detach, language switch, Enter,
+  sentence-end punctuation, paste/cut and backspacing past the current word;
+  password fields never learn or show suggestions; typed learning respects
+  the suggestions toggle; word learning now accepts words of length ≥ 2.
+
+### Verification
+
+- Local: **204 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **204 tests, 0 failures, 0 errors, 0 skipped** through
+  `scripts/test-host-engine.sh` (`NativeBridgeHostTest: tests=9 skipped=0
+  failures=0 errors=0`); lint **0 errors, 32 warnings**; script tests (13 + 3 +
+  15) pass; `verify-apk.sh` passes for debug (17,261,553 bytes, SHA-256
+  `2fcd1a1c212bac69ed90ee612553e0eb4862a9e7d68711032d65e92e9218e666`) and
+  release APKs.
+- New coverage: `PersonalLanguageModelTest` (normalization, word/bigram
+  bounds & eviction, context ranking, rejection threshold/acceptance,
+  snapshot/codec round-trip, malformed data, duplicate merging) and controller
+  tests for >200 learned words, bigram-ranked suggestions, bigram hint
+  suppression, ignored-twice suppression + intentional learning, accept-fix
+  flow, and context resets.
+- **Physical v0.2.3 pass** on Redmi Note 10 Pro (Android 13, release APK
+  updated over v0.2.2):
+  - legacy `user_words_en` migration preserved the previously learned `zxqv`
+    suggestion for prefix `zxq`;
+  - typing `wrold ` showed `Maybe: world`; ignoring twice suppressed the hint
+    and learned `wrold`; after hiding the keyboard, force-stopping and
+    relaunching, prefix `wro` ranked personal suggestion `wrold` first and
+    `wrold ` produced no hint.
+- Phase 2 (tiny downloadable neural reranker on top of this model) remains
+  future work; voice-transcript learning and password-field exclusions are
+  covered by JVM tests rather than a separate physical pass.
+
 ## [0.2.2] - 2026-12-21
 
 UX and input-feel release for the v0.2 keyboard. Pre-release, ARM Android 8.0+,

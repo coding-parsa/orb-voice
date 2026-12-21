@@ -1,4 +1,4 @@
-# Orb v0.2.2 — real-device test checklist
+# Orb v0.2.3 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
@@ -317,6 +317,14 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
+## v0.2.3 personal-learning checks (agent pass completed 2026-12-21, Redmi Note 10 Pro, Android 13)
+
+- [x] Upgrade from v0.2.2 preserves personal words: legacy `user_words_en` migrated; prefix `zxq` still suggests `zxqv`.
+- [x] Ignoring the same hint twice stops nagging: `wrold ` showed `Maybe: world`; ignore → backspace → retype shows hint again; ignore second time suppresses and learns `wrold`; retyping `wrold ` gives no hint.
+- [x] Persistence: after hiding the keyboard (flush), force-stop and relaunch, prefix `wro` shows `wrold` first and `wrold ` gives no hint.
+- [x] Learning does not run in password fields (JVM-tested); voice transcripts feed unigrams/bigrams (JVM-tested).
+- [ ] Owner spot-check: type a few personal/colloquial words in your own language and confirm suggestions feel helpful and typing stays smooth.
+
 ## v0.2.2 UX checks (physical pass completed 2026-12-21, Redmi Note 10 Pro, Android 13)
 
 - [x] Finish dictation: no `Inserted` pill appears and the voice bubble stays put (no jump). Verified: bubble bounds identical before/recording/after; real mic dictation inserted text with no banner.
@@ -348,7 +356,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.2.2: 35c88a49…) |
+| APK SHA-256 verified | yes / no (v0.2.3: 3aec6e4a…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 
