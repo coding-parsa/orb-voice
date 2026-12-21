@@ -35,6 +35,7 @@ class SettingsStore(context: Context) {
             .putBoolean(KEY_KB_AUTOCORRECT, next.autocorrectEnabled)
             .putBoolean(KEY_KB_SWIPE, next.swipeEnabled)
             .putBoolean(KEY_KB_DOUBLE_SPACE, next.doubleSpacePeriod)
+            .putBoolean(KEY_KB_QUOTES, next.quotesEnabled)
             .putString(KEY_KB_LANGUAGE, next.keyboardLanguage.orEmpty())
             .putString(KEY_APP_LANGUAGE, next.appLanguage)
             .apply()
@@ -83,6 +84,8 @@ class SettingsStore(context: Context) {
 
     fun setDoubleSpacePeriod(enabled: Boolean) = update { SettingsRules.setDoubleSpacePeriod(it, enabled) }
 
+    fun setQuotesEnabled(enabled: Boolean) = update { SettingsRules.setQuotesEnabled(it, enabled) }
+
     fun setKeyboardLanguage(code: String?) = update { SettingsRules.setKeyboardLanguage(it, code) }
 
     fun setAppLanguage(localeKey: String) = update { SettingsRules.setAppLanguage(it, localeKey) }
@@ -114,6 +117,7 @@ class SettingsStore(context: Context) {
                 autocorrectEnabled = prefs.getBoolean(KEY_KB_AUTOCORRECT, false),
                 swipeEnabled = prefs.getBoolean(KEY_KB_SWIPE, false),
                 doubleSpacePeriod = prefs.getBoolean(KEY_KB_DOUBLE_SPACE, true),
+                quotesEnabled = prefs.getBoolean(KEY_KB_QUOTES, true),
                 keyboardLanguage = prefs.getString(KEY_KB_LANGUAGE, null)?.takeIf { it.isNotBlank() },
                 appLanguage = prefs.getString(KEY_APP_LANGUAGE, null) ?: "system",
             )
@@ -141,6 +145,7 @@ class SettingsStore(context: Context) {
         const val KEY_KB_AUTOCORRECT = "keyboard_autocorrect_v2"
         const val KEY_KB_SWIPE = "keyboard_swipe_v2"
         const val KEY_KB_DOUBLE_SPACE = "keyboard_double_space"
+        const val KEY_KB_QUOTES = "keyboard_quotes"
         const val KEY_KB_LANGUAGE = "keyboard_language"
         const val KEY_APP_LANGUAGE = "app_language"
     }

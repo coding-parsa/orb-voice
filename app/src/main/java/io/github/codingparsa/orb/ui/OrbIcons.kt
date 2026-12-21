@@ -201,4 +201,8 @@ object OrbIcons {
             viewportWidth = 24f,
             viewportHeight = 24f,
         ).addPath(pathData = addPathNodes(pathData), fill = SolidColor(Color.Black)).build()
+
+    val Coffee: ImageVector by lazy {
+        icon("Coffee", "M20,3H4v10c0,2.21 1.79,4 4,4h6c2.21,0 4,-1.79 4,-4v-3h2c1.11,0 2,-0.89 2,-2V5c0,-1.11 -0.89,-2 -2,-2zM20,8h-2V5h2v3zM4,19v2h16v-2H4z")
+    }
 }

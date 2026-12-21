@@ -1,4 +1,4 @@
-# Orb v0.2.5 — real-device test checklist
+# Orb v0.2.6 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
@@ -317,6 +317,14 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
+## v0.2.6 quote/support checks (pending; phone disconnected during final build)
+
+- [ ] In English keyboard, after the brief helper tip (~3.2 s), short English quotes with author names appear and rotate slowly (~8 s) with different minimal transitions; no text overlaps mic/tools.
+- [ ] Switch keyboard/voice language to فارسی: quotes become Persian poetry/quotes (Hafez/Saadi/Rumi/etc.) with RTL alignment.
+- [ ] `Quotes & support` toggle in Settings turns the slideshow off and on.
+- [ ] After 50 quotes, the support message appears once and tapping it opens **Support Orb**; verify all four addresses copy correctly (TRC-20, BEP-20, ERC-20, BTC).
+- [ ] Support card in Settings → Support Orb opens the same screen; Back returns to Settings.
+
 ## v0.2.5 chrome/symbols checks (agent pass completed 2026-12-22, Redmi Note 10 Pro, Android 13)
 
 - [x] Language chip is a mic-sized circle beside the mic (left by default, right in Left-hand mode); fan opens on the thumb side, no dark scrim, mirrored in Left-hand mode.
@@ -375,7 +383,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.2.5: 062ecf34…) |
+| APK SHA-256 verified | yes / no (v0.2.6: 60903401…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 

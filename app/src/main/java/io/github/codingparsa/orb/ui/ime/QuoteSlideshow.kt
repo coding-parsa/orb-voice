@@ -1,0 +1,202 @@
+package io.github.codingparsa.orb.ui.ime
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.codingparsa.orb.ime.ImeController
+import io.github.codingparsa.orb.keyboard.Quote
+import io.github.codingparsa.orb.keyboard.QuoteCatalog
+import io.github.codingparsa.orb.keyboard.QuoteEffect
+import io.github.codingparsa.orb.keyboard.QuoteTransitionRules
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+
+private sealed interface QuoteSlide {
+    val key: Int
+    val effect: QuoteEffect
+
+    data class QuoteItem(val quote: Quote, override val effect: QuoteEffect, override val key: Int) : QuoteSlide
+    data class Support(override val effect: QuoteEffect, override val key: Int) : QuoteSlide
+}
+
+/**
+ * Idle quote slideshow for the voice bar: original-language quotes rotate slowly with varied
+ * minimal transitions and show a support message after every 50 quotes.
+ */
+@Composable
+internal fun IdleQuoteSlideshow(
+    controller: ImeController,
+    catalog: QuoteCatalog,
+    languageCode: String,
+    palette: KeyboardPalette,
+    supportText: String,
+    supportCta: String,
+    onSupportTap: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val deck = remember(languageCode, catalog) { catalog.quotesFor(languageCode) }
+    if (deck.isEmpty()) return
+    val rtl = remember(languageCode, catalog) { catalog.isRtl(languageCode) }
+    var slide by remember(languageCode, deck) { mutableStateOf<QuoteSlide?>(null) }
+
+    LaunchedEffect(languageCode, deck) {
+        var index = controller.quoteShownCount() % deck.size
+        var previousEffect: QuoteEffect? = null
+        while (isActive) {
+            val quote = deck[index]
+            val count = controller.recordQuoteShown()
+            val effect = QuoteTransitionRules.nextEffect(previousEffect, count * 131 + quote.id.hashCode())
+            previousEffect = effect
+            slide = QuoteSlide.QuoteItem(quote, effect, key = count)
+            delay(QuoteTransitionRules.QUOTE_INTERVAL_MS)
+            if (QuoteTransitionRules.isSupportAfter(count)) {
+                val supportEffect = QuoteTransitionRules.nextEffect(previousEffect, count * 17 + 3)
+                previousEffect = supportEffect
+                slide = QuoteSlide.Support(supportEffect, key = count + 10_000_000)
+                delay(QuoteTransitionRules.SUPPORT_INTERVAL_MS)
+            }
+            index = (index + 1) % deck.size
+        }
+    }
+
+    val current = slide ?: return
+    AnimatedContent(
+        targetState = current,
+        transitionSpec = {
+            fadeIn(tween(260)) + scaleIn(initialScale = 0.985f) togetherWith fadeOut(tween(160))
+        },
+        label = "quoteSlide",
+        modifier = modifier,
+    ) { item ->
+        QuoteSlideContent(
+            slide = item,
+            palette = palette,
+            rtl = rtl,
+            supportText = supportText,
+            supportCta = supportCta,
+            onSupportTap = onSupportTap,
+        )
+    }
+}
+
+@Composable
+private fun QuoteSlideContent(
+    slide: QuoteSlide,
+    palette: KeyboardPalette,
+    rtl: Boolean,
+    supportText: String,
+    supportCta: String,
+    onSupportTap: () -> Unit,
+) {
+    val progress = remember(slide.key) { Animatable(0f) }
+    LaunchedEffect(slide.key) {
+        progress.snapTo(0f)
+        progress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(QuoteTransitionRules.TRANSITION_MS.toInt(), easing = FastOutSlowInEasing),
+        )
+    }
+    val align = if (rtl) Alignment.CenterEnd else Alignment.CenterStart
+    val textAlign = if (rtl) TextAlign.End else TextAlign.Start
+    val contentModifier = if (slide is QuoteSlide.Support) {
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button, onClick = onSupportTap)
+            .padding(horizontal = 2.dp)
+    } else {
+        Modifier.fillMaxWidth()
+    }
+    Box(modifier = Modifier.fillMaxWidth().height(46.dp), contentAlignment = align) {
+        Column(
+            modifier = contentModifier.graphicsLayer {
+                alpha = (progress.value / 0.28f).coerceIn(0.18f, 1f)
+            },
+            horizontalAlignment = if (rtl) Alignment.End else Alignment.Start,
+        ) {
+            when (slide) {
+                is QuoteSlide.QuoteItem -> {
+                    Text(
+                        text = slide.quote.text,
+                        color = palette.keyText,
+                        fontSize = 12.5.sp,
+                        lineHeight = 15.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = textAlign,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        text = "— ${slide.quote.author}",
+                        color = palette.accent,
+                        fontSize = 10.5.sp,
+                        lineHeight = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = textAlign,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                is QuoteSlide.Support -> {
+                    Text(
+                        text = supportText,
+                        color = palette.accent,
+                        fontSize = 12.sp,
+                        lineHeight = 14.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = textAlign,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        text = supportCta,
+                        color = palette.hint,
+                        fontSize = 10.sp,
+                        lineHeight = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = textAlign,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+        QuoteEffectOverlay(
+            effect = slide.effect,
+            progress = { progress.value },
+            palette = palette,
+            modifier = Modifier.matchParentSize(),
+        )
+    }
+}

@@ -146,6 +146,10 @@ fun OrbAppRoot(
                             MainActivity.TAB_SETTINGS -> SettingsScreen(
                                 graph = graph,
                                 onBrowseModels = { tab = MainActivity.TAB_MODELS },
+                                onOpenSupport = { tab = MainActivity.TAB_SUPPORT },
+                            )
+                            MainActivity.TAB_SUPPORT -> SupportScreen(
+                                onBack = { tab = MainActivity.TAB_SETTINGS },
                             )
                             else -> HomeScreen(
                                 graph = graph,

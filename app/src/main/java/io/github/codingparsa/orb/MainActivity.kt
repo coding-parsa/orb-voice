@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun validTab(tab: String?): String? = when (tab) {
-        TAB_HOME, TAB_MODELS, TAB_SETTINGS -> tab
+        TAB_HOME, TAB_MODELS, TAB_SETTINGS, TAB_SUPPORT -> tab
         else -> null
     }
 
@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
         const val TAB_HOME = "home"
         const val TAB_MODELS = "models"
         const val TAB_SETTINGS = "settings"
+        const val TAB_SUPPORT = "support"
 
         fun intent(context: Context, tab: String, requestMic: Boolean = false): Intent =
             Intent(context, MainActivity::class.java)

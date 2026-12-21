@@ -50,6 +50,13 @@ class KeyboardRecentsStore(context: Context) {
         return snapshot
     }
 
+    /** Total quote slides shown, used to surface the optional support message every 50 quotes. */
+    fun quoteShownCount(): Int = prefs.getInt(KEY_QUOTE_COUNT, 0).coerceAtLeast(0)
+
+    fun setQuoteShownCount(value: Int) {
+        prefs.edit().putInt(KEY_QUOTE_COUNT, value.coerceAtLeast(0)).apply()
+    }
+
     /** Schedules a debounced snapshot save; repeated typing updates reuse the same live model. */
     fun savePersonalLanguage(dictId: String, model: PersonalLanguageModel) {
         if (dictId.isBlank()) return
@@ -75,6 +82,7 @@ class KeyboardRecentsStore(context: Context) {
         const val KEY_PERSONAL_PREFIX = "personal_model_v1_"
         const val PREFS_NAME = "orb_keyboard"
         const val KEY_RECENTS = "recent_emoji"
+        const val KEY_QUOTE_COUNT = "quote_shown_count"
         const val SEPARATOR = "\u001F"
         const val MAX_RECENTS = 30
         const val SAVE_BATCH_MS = 1000L

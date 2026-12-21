@@ -86,6 +86,7 @@ import io.github.codingparsa.orb.ui.OrbSegmentedChoice
 fun SettingsScreen(
     graph: AppGraph,
     onBrowseModels: () -> Unit,
+    onOpenSupport: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val strings = LocalOrbStrings.current
@@ -414,6 +415,25 @@ fun SettingsScreen(
                         Text(strings["Remove all"], style = MaterialTheme.typography.labelMedium, color = colors.error)
                     }
                 }
+            }
+        }
+
+        // Optional support / coffee links
+        OrbCard {
+            OrbCardHeader(
+                title = strings["Support Orb"],
+                subtitle = strings["Orb is free and private. If it helps your day, buy me a coffee to keep the project alive."],
+                icon = OrbIcons.Coffee,
+            )
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(
+                onClick = onOpenSupport,
+                shape = RoundedCornerShape(50),
+                contentPadding = CompactButtonPadding,
+            ) {
+                Icon(OrbIcons.Coffee, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.size(6.dp))
+                Text(strings["Support Orb"], style = MaterialTheme.typography.labelMedium)
             }
         }
 
@@ -816,6 +836,13 @@ private fun KeyboardTypingCard(
             subtitle = strings["Tap space twice to insert a period and a space."],
             checked = settings.doubleSpacePeriod,
             onCheckedChange = { graph.settings.setDoubleSpacePeriod(it) },
+        )
+        ToggleRow(
+            icon = OrbIcons.Coffee,
+            title = strings["Quotes & support"],
+            subtitle = strings["While idle, show short quotes in your keyboard language and a support message every 50 quotes."],
+            checked = settings.quotesEnabled,
+            onCheckedChange = { graph.settings.setQuotesEnabled(it) },
         )
         Spacer(Modifier.height(6.dp))
         androidx.compose.material3.HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.55f))

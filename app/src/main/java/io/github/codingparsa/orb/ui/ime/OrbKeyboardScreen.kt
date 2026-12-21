@@ -113,6 +113,7 @@ import io.github.codingparsa.orb.keyboard.KeyboardLayout
 import io.github.codingparsa.orb.keyboard.KeyboardLayouts
 import io.github.codingparsa.orb.keyboard.KeyboardPanel
 import io.github.codingparsa.orb.keyboard.KeyboardUiState
+import io.github.codingparsa.orb.keyboard.QuoteCatalog
 import io.github.codingparsa.orb.keyboard.ShiftMode
 import io.github.codingparsa.orb.keyboard.SwipePoint
 import io.github.codingparsa.orb.keyboard.TouchGestureRules
@@ -136,7 +137,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.hypot
 
 @Immutable
-private data class KeyboardPalette(
+internal data class KeyboardPalette(
     val sheetTop: Color,
     val sheetBottom: Color,
     val key: Color,
@@ -244,6 +245,7 @@ private suspend fun loadBackgroundImage(context: Context, uriString: String): Im
 fun OrbKeyboardScreen(
     controller: ImeController,
     emojiCatalog: io.github.codingparsa.orb.keyboard.EmojiCatalog,
+    quoteCatalog: QuoteCatalog,
     state: ImeUiState,
     keyboardState: KeyboardUiState,
     settings: AppSettings,
@@ -338,6 +340,9 @@ fun OrbKeyboardScreen(
                 showTypingTools = showTypingTools,
                 clipboardOpen = clipboardOpen,
                 onClipboardToggle = { clipboardOpen = !clipboardOpen },
+                quoteCatalog = quoteCatalog,
+                quotesEnabled = settings.quotesEnabled,
+                quoteLanguage = keyboardState.languageCode,
             )
             if (state.card !is ImeCard.None) {
                 CompactCardBanner(card = state.card, controller = controller, palette = palette)
@@ -510,6 +515,9 @@ private fun VoiceBar(
     showTypingTools: Boolean,
     clipboardOpen: Boolean,
     onClipboardToggle: () -> Unit,
+    quoteCatalog: QuoteCatalog,
+    quotesEnabled: Boolean,
+    quoteLanguage: String,
 ) {
     val strings = LocalOrbStrings.current
     val phase = state.phase
@@ -587,25 +595,35 @@ private fun VoiceBar(
         }
         Column(Modifier.weight(1f)) {
             if (idleHint) {
-                AnimatedVisibility(
-                    visible = idleHintVisible,
-                    enter = fadeIn(tween(250)),
-                    exit = fadeOut(tween(280)),
-                ) {
-                    Column {
-                        Text(
-                            text = strings.f("Hold to speak · %s", if (strings.locale == io.github.codingparsa.orb.i18n.AppLocale.ENGLISH) active.name else active.nativeName),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = palette.keyText,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = strings["Tap for hands-free · release to stop"],
-                            style = MaterialTheme.typography.bodySmall,
-                            color = palette.hint,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                Box(Modifier.fillMaxWidth().height(46.dp), contentAlignment = Alignment.CenterStart) {
+                    if (idleHintVisible) {
+                        Column {
+                            Text(
+                                text = strings.f("Hold to speak · %s", if (strings.locale == io.github.codingparsa.orb.i18n.AppLocale.ENGLISH) active.name else active.nativeName),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = palette.keyText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = strings["Tap for hands-free · release to stop"],
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.hint,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    if (quotesEnabled && !idleHintVisible) {
+                        IdleQuoteSlideshow(
+                            controller = controller,
+                            catalog = quoteCatalog,
+                            languageCode = quoteLanguage,
+                            palette = palette,
+                            supportText = strings["Orb is free and private. If it helps you, buy me a coffee ☕"],
+                            supportCta = strings["Tap to support Orb"],
+                            onSupportTap = { controller.onSupportTap() },
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }

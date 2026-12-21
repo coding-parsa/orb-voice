@@ -3,6 +3,58 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.6] - 2026-12-22
+
+Idle quote slideshow, minimal transitions and optional support. Pre-release, ARM
+Android 8.0+, non-debuggable R8-minified build signed with the committed
+pre-release key. Installs as `io.github.codingparsa.orb`, version `0.2.6`,
+versionCode 9.
+
+Release artifact: `orb-voice-v0.2.6.apk`, **7,199,994 bytes**, SHA-256
+`609034017ed9b3921027709a356cc2c5a6fc93e984519e17bccae7a1d3b65653`.
+
+### Added
+
+- **Original-language quote slideshow** in the idle voice-bar slot after the
+  transient helper tip: **163 short quotes across 20 curated language decks**
+  (`en`, `fa`, `ar`, `tr`, `es`, `fr`, `de`, `ru`, `it`, `pt`, `zh`, `ja`,
+  `ko`, `hi`, `ur`, `he`, `nl`, `pl`, `uk`, `id`) in their original scripts
+  with author attribution (classic/public-domain texts and proverbs; no
+  wrong-language fallback, `ar-*`/`zh-*`/`yue`/`ja-*` aliases supported).
+  Quotes rotate slowly (~8 s) in the active keyboard language and respect RTL.
+- **24 distinct minimal procedural Canvas transitions** between quotes:
+  lightning, fire, wind, rain, snow, ripple, wave, aurora, stardust, petals,
+  pixels, smoke, comet, prism, ink, confetti, bubbles, feathers, circuit,
+  sand, leaves, bloom, orbits and shimmer. No external animation assets or
+  SDKs; consecutive slides never repeat the same effect.
+- **Optional support slide every 50 quotes** (persisted counter in private
+  prefs): a warm “buy me a coffee” message in the app UI language; tapping it
+  opens the new **Support Orb** screen with four public donation addresses
+  (TRON `USDT/TRC-20`, BNB Smart Chain `USDT/BEP-20`, Ethereum `ETH/ERC-20`,
+  Bitcoin `BTC`) with one-tap **Copy address** buttons. No wallet integration,
+  network calls, tracking or ads.
+- **`Quotes & support` Settings toggle** (default on) to disable the idle
+  quote/support slot; Support screen is also reachable from Settings via a
+  Support card.
+- All new UI copy translated across the 7 app UI locales.
+
+### Verification
+
+- Local: **218 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **218 tests, 0 failures, 0 errors, 0 skipped** through
+  `scripts/test-host-engine.sh` (`NativeBridgeHostTest: tests=9 skipped=0
+  failures=0 errors=0`); lint **0 errors, 33 warnings**; script tests (13 + 3 +
+  15) pass; `verify-apk.sh` passes for debug (17,533,729 bytes, SHA-256
+  `5e25bcfd827534829b99966f9c2516662752069c9841e90b064e0fa72f934128`) and
+  release APKs (updated to allow `assets/keyboard/quotes.json`).
+- New coverage: quote catalog parsing/163 quotes/20 languages/aliases/safe
+  malformed data, 24 non-repeating transition effects, support-every-50 rule,
+  settings `quotesEnabled`, and exact owner donation addresses/labels.
+- **Physical v0.2.6 pass pending:** the phone disconnected during the final
+  build. Quote slideshow/transition rendering, support slide after 50 quotes
+  and the Support screen copy flow are build/unit-verified and remain owner
+  checks in `docs/REAL_DEVICE_CHECKLIST.md`.
+
 ## [0.2.5] - 2026-12-22
 
 Keyboard chrome, Enter and symbols polish release. Pre-release, ARM Android

@@ -313,6 +313,19 @@ class ImeController(context: Context, private val graph: AppGraph) {
 
     fun onSpellFixApply() = enqueueKeyboardAction { keyboard.applySpellFix() }
 
+    fun quoteShownCount(): Int = graph.keyboardRecents.quoteShownCount()
+
+    fun recordQuoteShown(): Int {
+        val next = graph.keyboardRecents.quoteShownCount() + 1
+        graph.keyboardRecents.setQuoteShownCount(next)
+        return next
+    }
+
+    fun onSupportTap() {
+        haptic()
+        openApp(MainActivity.TAB_SUPPORT, requestMic = false)
+    }
+
     /** Telegram-style bubble release: hold-release stops, short tap keeps hands-free dictation running. */
     fun onBubbleRelease(wasRecording: Boolean, heldMs: Long) {
         if (wasRecording) {

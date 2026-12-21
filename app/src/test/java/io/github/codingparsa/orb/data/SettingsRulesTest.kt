@@ -164,6 +164,7 @@ class SettingsRulesTest {
         assertFalse(d.autocorrectEnabled)
         assertFalse(d.swipeEnabled)
         assertTrue(d.doubleSpacePeriod)
+        assertTrue(d.quotesEnabled)
         assertNull(d.keyboardLanguage)
 
         val n = SettingsRules.normalize(d.copy(keyboardBackgroundPreset = "  ", keyboardBackgroundUri = " ", keyboardLanguage = ""))
@@ -213,6 +214,7 @@ class SettingsRulesTest {
         s = SettingsRules.setAutocorrect(s, true)
         s = SettingsRules.setSwipe(s, true)
         s = SettingsRules.setDoubleSpacePeriod(s, false)
+        s = SettingsRules.setQuotesEnabled(s, false)
         s = SettingsRules.setKeyboardLanguage(s, "fa")
 
         assertEquals(OrbKeyboardTheme.MIDNIGHT, s.keyboardTheme)
@@ -228,6 +230,7 @@ class SettingsRulesTest {
         assertTrue(s.autocorrectEnabled)
         assertTrue(s.swipeEnabled)
         assertFalse(s.doubleSpacePeriod)
+        assertFalse(s.quotesEnabled)
         assertEquals("fa", s.keyboardLanguage)
 
         // Switching to gradient keeps the previous URI for when the user switches back.
@@ -249,6 +252,7 @@ class SettingsRulesTest {
         assertFalse(reset.autocorrectEnabled)
         assertFalse(reset.swipeEnabled)
         assertTrue(reset.doubleSpacePeriod)
+        assertFalse(reset.quotesEnabled)
         // Reset appearance leaves language pins and manual language untouched.
         assertEquals("fa", reset.keyboardLanguage)
         assertEquals(s.pinnedLanguages, reset.pinnedLanguages)

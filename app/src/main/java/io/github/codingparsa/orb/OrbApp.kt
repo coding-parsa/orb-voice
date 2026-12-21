@@ -10,6 +10,7 @@ import io.github.codingparsa.orb.data.SettingsStore
 import io.github.codingparsa.orb.engine.EngineController
 import io.github.codingparsa.orb.keyboard.EmojiCatalog
 import io.github.codingparsa.orb.keyboard.KeyboardData
+import io.github.codingparsa.orb.keyboard.QuoteCatalog
 
 class OrbApp : Application() {
     lateinit var graph: AppGraph
@@ -39,6 +40,16 @@ class AppGraph(context: Context) {
             } catch (_: Exception) {
                 null
             }
+        }
+    }
+
+    val quoteCatalog: QuoteCatalog by lazy {
+        val app = context.applicationContext
+        try {
+            val json = app.assets.open("keyboard/quotes.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            QuoteCatalog.parse(json)
+        } catch (_: Exception) {
+            QuoteCatalog.parse("{}")
         }
     }
 

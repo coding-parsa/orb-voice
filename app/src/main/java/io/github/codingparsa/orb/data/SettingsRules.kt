@@ -115,6 +115,7 @@ data class AppSettings(
     val autocorrectEnabled: Boolean = false,
     val swipeEnabled: Boolean = false,
     val doubleSpacePeriod: Boolean = true,
+    val quotesEnabled: Boolean = true,
     val keyboardLanguage: String? = null,
     /** App UI language: "system" follows the phone language; otherwise an [AppLocale] key. */
     val appLanguage: String = "system",
@@ -227,6 +228,8 @@ object SettingsRules {
     fun setSwipe(s: AppSettings, enabled: Boolean): AppSettings = s.copy(swipeEnabled = enabled)
 
     fun setDoubleSpacePeriod(s: AppSettings, enabled: Boolean): AppSettings = s.copy(doubleSpacePeriod = enabled)
+
+    fun setQuotesEnabled(s: AppSettings, enabled: Boolean): AppSettings = s.copy(quotesEnabled = enabled)
 
     fun setKeyboardLanguage(s: AppSettings, code: String?): AppSettings =
         s.copy(keyboardLanguage = code?.trim()?.takeIf { it.isNotEmpty() })

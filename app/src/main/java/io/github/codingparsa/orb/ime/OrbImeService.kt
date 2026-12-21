@@ -90,6 +90,7 @@ class OrbImeService : InputMethodService() {
                         OrbKeyboardScreen(
                             controller = controller,
                             emojiCatalog = graph.emojiCatalog,
+                            quoteCatalog = graph.quoteCatalog,
                             state = state,
                             keyboardState = keyboardState,
                             settings = settings,
