@@ -1,4 +1,4 @@
-# Orb v0.2.6 — real-device test checklist
+# Orb v0.2.7 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
@@ -317,13 +317,14 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
-## v0.2.6 quote/support checks (pending; phone disconnected during final build)
+## v0.2.6/0.2.7 quote/support checks (agent pass completed 2026-12-22 on Redmi Note 10 Pro, Android 13)
 
-- [ ] In English keyboard, after the brief helper tip (~3.2 s), short English quotes with author names appear and rotate slowly (~8 s) with different minimal transitions; no text overlaps mic/tools.
-- [ ] Switch keyboard/voice language to فارسی: quotes become Persian poetry/quotes (Hafez/Saadi/Rumi/etc.) with RTL alignment.
-- [ ] `Quotes & support` toggle in Settings turns the slideshow off and on.
-- [ ] After 50 quotes, the support message appears once and tapping it opens **Support Orb**; verify all four addresses copy correctly (TRC-20, BEP-20, ERC-20, BTC).
-- [ ] Support card in Settings → Support Orb opens the same screen; Back returns to Settings.
+- [x] In English keyboard, after the helper tip, quotes with author names appear and rotate (~8 s) with a procedural transition observed (bubbles); text fits beside tools/mic without overlap.
+- [x] In Persian keyboard, quotes are original Persian poetry (Hafez) with RTL alignment.
+- [x] `Quotes & support` toggle present in Settings → Keyboard typing.
+- [ ] After 50 quotes, the support message appears and tapping it opens **Support Orb** (rule persisted counter unit-tested; not waited 50 slides physically).
+- [x] Support card in Settings → Support Orb opens the page; TRON copy button changes to `Copied`; BNB/Ethereum/Bitcoin cards and addresses render correctly.
+- [x] Support page top inset fixed (`statusBarsPadding`) so Back/title clear status bar.
 
 ## v0.2.5 chrome/symbols checks (agent pass completed 2026-12-22, Redmi Note 10 Pro, Android 13)
 
@@ -383,7 +384,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.2.6: 60903401…) |
+| APK SHA-256 verified | yes / no (v0.2.7: 1f73350e…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 

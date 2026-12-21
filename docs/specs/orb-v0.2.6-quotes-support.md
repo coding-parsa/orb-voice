@@ -45,5 +45,7 @@ addresses (no ads, no tracking, no network calls).
 - [x] SupportInfo tests: four addresses and explicit TRC-20/BEP-20/ERC-20/BTC
       labels (shared EVM address shown for BNB and Ethereum).
 - [x] All JVM + host-engine tests, lint, script tests, APK static verification.
-- [ ] Physical phone pass (device disconnected during final build): quotes in
-      EN/FA, transition visuals, support slide after 50, Support screen copy.
+- [x] Physical phone pass on v0.2.7 (Redmi Note 10 Pro, Android 13): EN/FA
+      quotes and RTL, rotation with bubbles transition observed, Support screen
+      addresses/copy and top inset fixed. Support slide after 50 quotes remains
+      unit-tested (not waited 50 slides physically).

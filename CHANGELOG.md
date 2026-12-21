@@ -3,6 +3,48 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.7] - 2026-12-22
+
+Physical-pass + Support screen inset fix. Pre-release, ARM Android 8.0+,
+non-debuggable R8-minified build signed with the committed pre-release key.
+Installs as `io.github.codingparsa.orb`, version `0.2.7`, versionCode 10.
+
+Release artifact: `orb-voice-v0.2.7.apk`, **7,199,980 bytes**, SHA-256
+`1f73350e592f4594b9f8d309f3c3609a56c25df4057c67f2c787b0c091ac517f`.
+
+### Fixed
+
+- **Support screen top inset:** `SupportScreen` now applies
+  `statusBarsPadding()`, so the Back button and "SUPPORT ORB / Buy me a coffee"
+  header no longer overlap the status bar on edge-to-edge devices.
+
+### Verified on physical phone (Redmi Note 10 Pro, Android 13)
+
+- Fresh install + official English (`en-ru-uk`) and Persian (`fa`) model
+  downloads succeeded; auto-pinned languages worked.
+- Idle helper tip fades into the original-language quote slideshow: English
+  Shakespeare quotes (`To thine own self be true`, `All the world's a stage`,
+  `There is nothing either good or bad…`) and Persian Hafez quotes
+  (`الا یا ایها الساقی…`, `دوش دیدم که ملائک…`) aligned correctly RTL.
+- Rotation observed every ~8 s; screen-recording frames confirmed a procedural
+  transition effect (rising bubbles) between quotes with no overlap/crash.
+- Settings shows the `Quotes & support` toggle and the `Support Orb` card;
+  Support screen renders all four address cards, and **Copy address** changes
+  to **Copied** for the TRON address; BNB/Ethereum/Bitcoin labels and addresses
+  match `SupportInfo`.
+- Top inset fix visually verified (Back chip and header clear of status bar).
+
+### Verification
+
+- Local: **218 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **218 tests, 0 failures, 0 errors, 0 skipped** through
+  `scripts/test-host-engine.sh`; lint **0 errors, 33 warnings**; script tests
+  pass; `verify-apk.sh` passes for debug (17,350,188 bytes, SHA-256
+  `802cdc6609d7a11bc2c68b735a8d7c7639386723c7fb2a380fac1da7670d95e6`) and
+  release APKs.
+- Support message-every-50-quotes counter/rule is unit-tested; the 50-slide
+  physical wait was not separately completed (pending if desired).
+
 ## [0.2.6] - 2026-12-22
 
 Idle quote slideshow, minimal transitions and optional support. Pre-release, ARM
