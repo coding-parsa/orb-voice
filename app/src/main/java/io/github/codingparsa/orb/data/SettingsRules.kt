@@ -158,7 +158,7 @@ data class AppSettings(
     val keyboardVoiceSide: OrbKeyboardVoiceSide = OrbKeyboardVoiceSide.RIGHT,
     val keyboardVoiceMode: KeyboardVoiceMode = KeyboardVoiceMode.SYNC,
     val keyClickSound: Boolean = false,
-    val suggestionsEnabled: Boolean = true,
+    val suggestionsEnabled: Boolean = false,
     /** Off by default: silently rewriting correct/colloquial words is too intrusive. */
     val autocorrectEnabled: Boolean = false,
     val swipeEnabled: Boolean = false,
@@ -302,7 +302,7 @@ object SettingsRules {
         keyboardVoiceSide = OrbKeyboardVoiceSide.RIGHT,
         keyboardVoiceMode = KeyboardVoiceMode.SYNC,
         keyClickSound = false,
-        suggestionsEnabled = true,
+        suggestionsEnabled = false,
         autocorrectEnabled = false,
         swipeEnabled = false,
         doubleSpacePeriod = true,

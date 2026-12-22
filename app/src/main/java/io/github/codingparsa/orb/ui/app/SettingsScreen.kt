@@ -886,7 +886,7 @@ private fun KeyboardTypingCard(
         ToggleRow(
             icon = OrbIcons.Search,
             title = strings["Word suggestions"],
-            subtitle = strings["Show up to three suggestions above the keys."],
+            subtitle = strings["Show up to three suggestions in a strip above the microphone box."],
             checked = settings.suggestionsEnabled,
             onCheckedChange = { graph.settings.setSuggestions(it) },
         )

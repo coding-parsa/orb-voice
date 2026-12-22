@@ -60,7 +60,7 @@ class KeyboardControllerTest {
 
     @Test
     fun englishTypingUsesComposingAndNeverAutoReplacesEvenIfLegacySettingIsTrue() {
-        val h = Harness(settings = AppSettings(autocorrectEnabled = true))
+        val h = Harness(settings = AppSettings(autocorrectEnabled = true, suggestionsEnabled = true))
         val c = controller(h)
         type(c, "teh")
         assertEquals("teh", h.editor.composingValue())
@@ -521,7 +521,7 @@ class KeyboardControllerTest {
 
     @Test
     fun learnsColloquialWordsFromVoiceTextAndSuggestionsUseThem() {
-        val h = Harness()
+        val h = Harness(settings = AppSettings(suggestionsEnabled = true))
         val c = controller(h)
         c.learnFromText("hello zxqvoice good", "en")
         val saved = h.savedModels["en"]
@@ -552,7 +552,7 @@ class KeyboardControllerTest {
 
     @Test
     fun personalBigramContextRanksSuggestionsAndSuppressesKnownCollocationHint() {
-        val h = Harness(settings = AppSettings(autocorrectEnabled = true))
+        val h = Harness(settings = AppSettings(autocorrectEnabled = true, suggestionsEnabled = true))
         h.personalModels["en"] = PersonalLanguageSnapshot(
             bigrams = listOf(PersonalBigram("it", "teh", 1)),
         )
@@ -586,7 +586,7 @@ class KeyboardControllerTest {
 
     @Test
     fun userWordsAreSuggestedLearnedAndNotSavedForPasswords() {
-        val h = Harness()
+        val h = Harness(settings = AppSettings(suggestionsEnabled = true))
         h.personalModels["en"] = PersonalLanguageSnapshot(words = listOf(PersonalWord("orbtyping", 1, 1L)))
         val c = controller(h)
         type(c, "orb")
@@ -657,7 +657,7 @@ class KeyboardControllerTest {
 
     @Test
     fun contextResetsOnEditorAttachLanguageSwitchAndEnter() {
-        val h = Harness()
+        val h = Harness(settings = AppSettings(suggestionsEnabled = true))
         h.personalModels["en"] = PersonalLanguageSnapshot(
             words = listOf(PersonalWord("zxbar", 1, 1L), PersonalWord("zxfoo", 3, 1L)),
             bigrams = listOf(PersonalBigram("zxfoo", "zxbar", 5)),
@@ -671,6 +671,19 @@ class KeyboardControllerTest {
         h.editor.setText("")
         type(c, "zx")
         assertEquals("zxfoo", c.state.value.suggestions.first())
+    }
+
+    @Test
+    fun wordSuggestionsAreEmptyByDefaultWhileTyping() {
+        val h = Harness()
+        val c = controller(h)
+        type(c, "teh")
+        assertTrue("suggestions must stay off by default, got ${c.state.value.suggestions}", c.state.value.suggestions.isEmpty())
+        // Enabling the setting immediately lets suggestions flow again.
+        h.settings = AppSettings(suggestionsEnabled = true)
+        c.onSpace()
+        type(c, "teh")
+        assertTrue("expected suggestions after enabling", c.state.value.suggestions.isNotEmpty())
     }
 
     @Test

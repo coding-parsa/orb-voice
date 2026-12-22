@@ -205,13 +205,19 @@ fun OrbKeyboardScreen(
     val context = LocalContext.current
     val rowHeightDp = rowHeightFor(settings.keyboardHeight)
     val font = keyFont(settings.keyboardFont)
-    val hasSuggestionStrip = keyboardState.panel != KeyboardPanel.EMOJI && (
-        keyboardState.spellHint != null ||
-            keyboardState.candidates.isNotEmpty() ||
-            (settings.suggestionsEnabled && keyboardState.suggestions.isNotEmpty() && !keyboardState.passwordField) ||
-            keyboardState.composing.isNotEmpty()
+    val suggestionsActive = settings.suggestionsEnabled && !keyboardState.passwordField
+    val hasSuggestionContent = keyboardState.spellHint != null ||
+        keyboardState.candidates.isNotEmpty() ||
+        (suggestionsActive && keyboardState.suggestions.isNotEmpty()) ||
+        keyboardState.composing.isNotEmpty()
+    // Reserve the strip's constant height when suggestions/autocorrect are enabled so the mic
+    // box and keys never move while typing; the strip itself always sits ABOVE the mic box.
+    val reserveSuggestionStrip = keyboardState.panel != KeyboardPanel.EMOJI && (
+        suggestionsActive || settings.autocorrectEnabled || hasSuggestionContent
         )
-    val voiceBarHeightDp = if (keyboardState.panel == KeyboardPanel.EMOJI || hasSuggestionStrip) 58f else 92f
+    val showSuggestionStrip = reserveSuggestionStrip && hasSuggestionContent
+    // The microphone box keeps the same size for touch typing; only the emoji panel uses the compact bar.
+    val voiceBarHeightDp = if (keyboardState.panel == KeyboardPanel.EMOJI) 58f else 92f
 
     var background by remember(settings.keyboardBackgroundUri) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(settings.keyboardBackgroundMode, settings.keyboardBackgroundUri) {
@@ -318,6 +324,18 @@ fun OrbKeyboardScreen(
             ),
         )
         Column(Modifier.fillMaxWidth()) {
+            if (reserveSuggestionStrip) {
+                if (showSuggestionStrip) {
+                    SuggestionStrip(
+                        controller = controller,
+                        keyboard = keyboardState,
+                        settings = settings,
+                        palette = palette,
+                    )
+                } else {
+                    Spacer(Modifier.height(34.dp))
+                }
+            }
             AnimatedVisibility(
                 visible = state.arcExpanded,
                 enter = fadeIn(tween(150)) + expandVertically(tween(170), expandFrom = Alignment.Bottom),
@@ -362,14 +380,6 @@ fun OrbKeyboardScreen(
                     )
                 }
                 KeyboardPanel.SYMBOLS, KeyboardPanel.KEYS -> {
-                    if (hasSuggestionStrip) {
-                        SuggestionStrip(
-                            controller = controller,
-                            keyboard = keyboardState,
-                            settings = settings,
-                            palette = palette,
-                        )
-                    }
                     TouchKeys(
                         rows = touchRows,
                         layout = keyboardState.layout,

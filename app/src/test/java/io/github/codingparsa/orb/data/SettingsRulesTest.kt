@@ -160,6 +160,17 @@ class SettingsRulesTest {
     }
 
     @Test
+    fun wordSuggestionsAreOffByDefaultAndCanBeEnabledExplicitly() {
+        val defaults = AppSettings()
+        assertFalse("word suggestions must default off", defaults.suggestionsEnabled)
+        assertTrue(SettingsRules.setSuggestions(defaults, true).suggestionsEnabled)
+        assertFalse(SettingsRules.setSuggestions(SettingsRules.setSuggestions(defaults, true), false).suggestionsEnabled)
+        // Reset returns to the new default (off) even if they were enabled.
+        val reset = SettingsRules.resetKeyboardAppearance(SettingsRules.setSuggestions(defaults, true))
+        assertFalse(reset.suggestionsEnabled)
+    }
+
+    @Test
     fun keyboardDefaultsAndNormalization() {
         val d = AppSettings()
         assertEquals(OrbKeyboardTheme.ORB, d.keyboardTheme)
@@ -172,7 +183,7 @@ class SettingsRulesTest {
         assertEquals(OrbKeyboardVoiceSide.RIGHT, d.keyboardVoiceSide)
         assertEquals(KeyboardVoiceMode.SYNC, d.keyboardVoiceMode)
         assertFalse(d.keyClickSound)
-        assertTrue(d.suggestionsEnabled)
+        assertFalse(d.suggestionsEnabled)
         assertFalse(d.autocorrectEnabled)
         assertFalse(d.swipeEnabled)
         assertTrue(d.doubleSpacePeriod)
@@ -262,7 +273,7 @@ class SettingsRulesTest {
         assertEquals(OrbKeyboardVoiceSide.RIGHT, reset.keyboardVoiceSide)
         assertEquals(KeyboardVoiceMode.SYNC, reset.keyboardVoiceMode)
         assertFalse(reset.keyClickSound)
-        assertTrue(reset.suggestionsEnabled)
+        assertFalse(reset.suggestionsEnabled)
         assertFalse(reset.autocorrectEnabled)
         assertFalse(reset.swipeEnabled)
         assertTrue(reset.doubleSpacePeriod)

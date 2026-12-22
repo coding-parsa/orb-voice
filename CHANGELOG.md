@@ -3,6 +3,42 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-22
+
+Touch-typing polish: word suggestions are now OFF by default and, when
+enabled in Settings, appear in a strip above the microphone box without ever
+shrinking or moving the mic box. Version `1.1.1`, versionCode 19.
+
+Release artifacts:
+- `orb-voice-v1.1.1.apk`, **13,234,010 bytes**, SHA-256
+  `72a223b7e69c2a66ebd6880222aac0b7c72635b322d55a411422f87f8d5aaf29`
+- `orb-voice-v1.1.1.aab`, **15,517,979 bytes**, SHA-256
+  `a3e3f96c9f670055e3e59e3d44ae5b9f9f12b51d00e1f46666d53fb95516ba36`
+
+### Changed
+- **Word suggestions default OFF:** `suggestionsEnabled` now defaults to false
+  (including reset), with a one-time migration that turns it off for existing
+  installs; users can still enable it in Settings → Keyboard typing.
+- **No mic-box jump/shrink:** the microphone box stays a constant 92 dp for
+  touch typing; the optional suggestion strip (word suggestions, composing/CJK
+  candidates, spell hint) now sits ABOVE the mic box. When suggestions or
+  autocorrect are enabled, the strip's 34 dp height is reserved so the mic box
+  and keys never move while typing. Only the emoji panel keeps the compact bar.
+- **Copy:** Settings toggle description updated across all 7 locales to say
+  suggestions appear in a strip above the microphone box.
+
+### Verification
+- Local: **242 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **242 tests, 0 failures, 0 errors, 0 skipped** with host engine; lint
+  **0 errors, 30 warnings**; script tests pass; `verify-apk.sh` passes debug
+  (25,280,479 bytes, SHA-256
+  `078247630b8166bf70af1ee9cdbfbb2d75dd587ee469a1db18da0d2dc9dec33a`) and
+  release APKs; `jarsigner` verifies the AAB.
+- Physical: release v1.1.1 (versionCode 19) installed over v1.1.0 on Redmi
+  Note 10 Pro (Android 13): migration turned suggestions off, typing showed no
+  suggestions with full mic box, enabling the setting showed `the / ten / tea`
+  in a strip above the full-size mic box without moving keys or mic box.
+
 ## [1.1.0] - 2026-12-22
 
 Visual polish release: new product palette, redesigned Orb default theme,

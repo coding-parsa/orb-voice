@@ -102,7 +102,8 @@ class SettingsStore(context: Context) {
     private fun load(): AppSettings {
         val pinned = SettingsCodec.decodeList(prefs.getString(KEY_PINNED, null))
         val active = prefs.getString(KEY_ACTIVE, null)?.takeIf { it.isNotBlank() }
-        // Migrate the old default coral accent to the new Aurora mint palette once.
+        // One-time migrations: old default coral accent -> Aurora mint, and word
+        // suggestions off by default (they previously shrank the mic box while typing).
         val accentMigrated = prefs.getBoolean(KEY_ACCENT_MIGRATED, false)
         val storedAccent = prefs.getString(KEY_KB_ACCENT, null)
         val accentKey = if (!accentMigrated && (storedAccent == null || storedAccent == OrbKeyboardAccent.CORAL.key)) {
@@ -110,10 +111,18 @@ class SettingsStore(context: Context) {
         } else {
             storedAccent ?: OrbKeyboardAccent.MINT.key
         }
-        if (!accentMigrated) {
+        val suggestionsMigrated = prefs.getBoolean(KEY_SUGGESTIONS_MIGRATED, false)
+        val suggestionsEnabled = if (suggestionsMigrated) prefs.getBoolean(KEY_KB_SUGGESTIONS, false) else false
+        if (!accentMigrated || !suggestionsMigrated) {
             prefs.edit {
-                putBoolean(KEY_ACCENT_MIGRATED, true)
-                putString(KEY_KB_ACCENT, accentKey)
+                if (!accentMigrated) {
+                    putBoolean(KEY_ACCENT_MIGRATED, true)
+                    putString(KEY_KB_ACCENT, accentKey)
+                }
+                if (!suggestionsMigrated) {
+                    putBoolean(KEY_SUGGESTIONS_MIGRATED, true)
+                    putBoolean(KEY_KB_SUGGESTIONS, false)
+                }
             }
         }
         return SettingsRules.normalize(
@@ -134,7 +143,7 @@ class SettingsStore(context: Context) {
                 keyboardVoiceSide = OrbKeyboardVoiceSide.fromKey(prefs.getString(KEY_KB_VOICE_SIDE, OrbKeyboardVoiceSide.RIGHT.key)),
                 keyboardVoiceMode = KeyboardVoiceMode.fromKey(prefs.getString(KEY_KB_VOICE_MODE, KeyboardVoiceMode.SYNC.key)),
                 keyClickSound = prefs.getBoolean(KEY_KB_SOUND, false),
-                suggestionsEnabled = prefs.getBoolean(KEY_KB_SUGGESTIONS, true),
+                suggestionsEnabled = suggestionsEnabled,
                 // v2 key: existing installs default to the safer non-destructive behaviour (off).
                 autocorrectEnabled = prefs.getBoolean(KEY_KB_AUTOCORRECT, false),
                 swipeEnabled = prefs.getBoolean(KEY_KB_SWIPE, false),
@@ -156,6 +165,7 @@ class SettingsStore(context: Context) {
         const val KEY_THEME = "theme"
         const val KEY_APP_PALETTE = "app_palette"
         const val KEY_ACCENT_MIGRATED = "keyboard_accent_v2_migrated"
+        const val KEY_SUGGESTIONS_MIGRATED = "keyboard_suggestions_v2_migrated"
         const val KEY_KB_THEME = "keyboard_theme"
         const val KEY_KB_ACCENT = "keyboard_accent"
         const val KEY_KB_BG_MODE = "keyboard_bg_mode"

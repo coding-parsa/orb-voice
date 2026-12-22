@@ -1,17 +1,17 @@
-# Google Play release checklist (Orb Voice 1.1.0)
+# Google Play release checklist (Orb Voice 1.1.1)
 
-Package: `io.github.codingparsa.orb` · Version: `1.1.0` (versionCode 18) ·
+Package: `io.github.codingparsa.orb` · Version: `1.1.1` (versionCode 19) ·
 Min SDK 26 · Target SDK 36 · ABI: `arm64-v8a`, `armeabi-v7a`
 
 ## Artifact
 - Upload **AAB**: `app/build/outputs/bundle/release/app-release.aab`
-  (SHA-256 `5ce5dab044bfb735586e7c2210b26e2b6480aa0ef5c3156825a314d3cd988481`)
-- APK for direct install: `orb-voice-v1.1.0.apk`
-  (SHA-256 `c2edaa6670e72da037a0ead5fab6d3a1da73b90395b79b5fad115b2e58506562`)
+  (SHA-256 `a3e3f96c9f670055e3e59e3d44ae5b9f9f12b51d00e1f46666d53fb95516ba36`)
+- APK for direct install: `orb-voice-v1.1.1.apk`
+  (SHA-256 `72a223b7e69c2a66ebd6880222aac0b7c72635b322d55a411422f87f8d5aaf29`)
 
 ## Signing
 The AAB/APK are signed with the repository pre-release key
-(`keystore/orb-prerelease.jks`, alias `orb`) so v1.1.0 upgrades existing
+(`keystore/orb-prerelease.jks`, alias `orb`) so v1.1.1 upgrades existing
 installs. The key material is public in the repository; for a production Play
 release, enroll in **Play App Signing**, create a private upload key
 (`keytool -genkeypair ...`), sign the AAB with it (`jarsigner` or configure a
@@ -42,4 +42,4 @@ private `signingConfigs.release`), and never commit that private key.
 scripts/verify-apk.sh app/build/outputs/apk/release/app-release.apk
 scripts/test-host-engine.sh --offline
 ```
-All passed for 1.1.0 (240 JVM/host tests, 0 lint errors).
+All passed for 1.1.1 (242 JVM/host tests, 0 lint errors).

@@ -1,25 +1,44 @@
-# Orb — real-device test checklist (v1.1.0 visual pass)
+# Orb — real-device test checklist (v1.1.1 suggestions pass)
 
-> **Status: v1.1.0 visual-polish checks passed on the physical Redmi Note 10 Pro
-> (Android 13, API 33, arm64-v8a). Remaining owner checks (other apps, photo
-> background, rotation/split-screen, API 26–30 blur fallback, all 25 layouts,
-> haptics feel) remain open.**
-> Local verification on 2026-12-22: release v1.1.0 (versionCode 18) installed
-> over v1.0.0. Verified on device: Aurora Home/Settings palette, palette picker
-> switching to Ember (app + Orb preview/accent), light Porcelain glass keyboard,
-> dark Orb glass keyboard with distinct hero orb vs aurora backdrop, Warm Sand
-> camel mic box vs dune keyboard backdrop with animation across frames, Persian
-> RTL helper/quote copy, readable gradient CTA in the model sheet. Automated
-> checks: 240 JVM tests, 240/240 host tests, lint 0 errors / 30 warnings,
-> script tests, debug/release APK + AAB verification. See the v1.1.0 section
-> below and the "Agent-run physical checks" table at the bottom. The v1.0.0
-> round was blocked by the phone PIN lock screen; earlier v0.2.1 physical checks
-> and the v0.1.1 emulator CI run are historical records.
+> **Status: v1.1.1 suggestions-strip checks passed on the physical Redmi Note 10
+> Pro (Android 13, API 33, arm64-v8a), following the v1.1.0 visual checks.
+> Remaining owner checks (other apps, photo background, rotation/split-screen,
+> API 26–30 blur fallback, all 25 layouts, haptics feel) remain open.**
+> Local verification on 2026-12-22: release v1.1.1 (versionCode 19) installed
+> over v1.1.0. Verified on device: one-time migration turned word suggestions
+> off, typing with suggestions off kept the full-size mic box with no word
+> suggestions, enabling **Word suggestions** in Settings shows the strip copy
+> and typing `teh` in English shows `the / ten / tea` in a glass strip above
+> the unchanged 92 dp mic box without moving keys. Automated checks: 242 JVM
+> tests, 242/242 host tests, lint 0 errors / 30 warnings, script tests,
+> debug/release APK + AAB verification. See the v1.1.1 section below and the
+> "Agent-run physical checks" table at the bottom.
 
 Use this checklist on at least one ARM Android 8.0+ phone before treating the
 pre-release as production-ready. Copy the results table into the release notes
 or open an issue with failures.
 
+
+## v1.1.1 — suggestions strip checks (new)
+
+- [ ] **Default off:** Fresh install (or update from v1.1.0) opens
+      Settings → Keyboard typing with **Word suggestions OFF** by default.
+- [ ] **No mic-box shrink/jump:** With suggestions OFF, type words on the touch
+      keyboard: no suggestion strip appears above the mic box and the mic box
+      stays full height (92 dp); keys never shift.
+- [ ] **Enable explicitly:** Turn **Word suggestions ON** in
+      Settings → Keyboard typing; the description now reads "Show up to three
+      suggestions in a strip above the microphone box."
+- [ ] **Strip above, box unchanged:** Return to the keyboard and type a word
+      (e.g. English `teh`): suggestions (`the / ten / tea`) appear in a glass
+      strip **above** the mic box. The mic box stays 92 dp and the keys/mic box
+      stay at the same screen position whether the strip is empty or populated
+      (34 dp reserved while suggestions/autocorrect are enabled).
+- [ ] **Composing/CJK still works:** Typing Persian/composing text still shows
+      composing in that top strip without shrinking the mic box; CJK candidate
+      strips also use the top strip.
+- [ ] **Password fields:** Suggestions stay hidden in password fields.
+- [ ] **Reset:** Reset keyboard appearance returns Word suggestions to OFF.
 
 ## v1.1.0 — visual polish checks (new)
 
