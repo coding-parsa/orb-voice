@@ -3,6 +3,44 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-22
+
+First stable release: final hardening, security/privacy audit and signed Play
+AAB. ARM Android 8.0+, non-debuggable R8-minified build signed with the
+repository key for update continuity. Installs as `io.github.codingparsa.orb`,
+version `1.0.0`, versionCode 17.
+
+Release artifacts:
+- `orb-voice-v1.0.0.apk`, **13,201,230 bytes**, SHA-256
+  `294a84ef0233f8da9099c0ba2e6a9e251f8d61b21f825f97323bb5db3d6b0ade`
+- `orb-voice-v1.0.0.aab`, **15,465,075 bytes**, SHA-256
+  `0c289f1b18254c35ef8da1eb68613ae1ac751a067960f53d912ac5ae5a8dcd89`
+
+### Hardening
+- Added explicit `backup_rules.xml` and `data_extraction_rules.xml` excluding
+  all app data from cloud backup/device transfer; manifest references both plus
+  `allowBackup=false`.
+- Accent color now applies to all 30 animated themes with computed readable
+  `onAccent`; added palette contrast tests for every theme.
+- Added zero-size Canvas guards in scene renderers; replaced deprecated
+  `quadraticBezierTo` with `quadraticTo`.
+- Cleared Lint warning for intentional IME lifecycle owner and unused color
+  resource; fixed Compose modifier ordering/int-state hint.
+- Built signed `app-release.aab` for Google Play upload (same key as APK);
+  added `docs/PLAY_RELEASE.md` with upload/signing/privacy checklist.
+- Google Play publication itself was not possible here because no Play Console
+  account/service-account credentials or private upload key are present.
+
+### Verification
+- Local: **235 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **235 tests, 0 failures, 0 errors, 0 skipped** with host engine; lint
+  **0 errors, 31 warnings**; script tests pass; `verify-apk.sh` passes debug
+  (25,231,320 bytes, SHA-256
+  `b7cfb1c574375e6b39615d74d83fd5794c0a3dc3fd7ffc772a7bd4645ee4101e`) and
+  release APKs; `jarsigner` verifies the AAB.
+- Physical: release v1.0.0 installed via adb on Redmi Note 10 Pro (Android 13,
+  versionCode 17); visual smoke blocked by PIN lock screen.
+
 ## [0.3.3] - 2026-12-22
 
 30 animated keyboard themes, mic-box scenes, full-keyboard backdrops and

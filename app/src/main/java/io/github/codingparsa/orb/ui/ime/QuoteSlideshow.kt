@@ -22,6 +22,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -64,7 +65,7 @@ private sealed interface QuoteSlide {
 internal class QuoteOverlayState {
     var effect by mutableStateOf<QuoteEffect?>(null)
         private set
-    var key by mutableStateOf(0)
+    var key by mutableIntStateOf(0)
         private set
     var active by mutableStateOf(false)
         private set
@@ -119,8 +120,8 @@ internal fun IdleQuoteSlideshow(
     supportCta: String,
     onSupportTap: () -> Unit,
     overlayState: QuoteOverlayState,
-    expanded: Boolean = false,
     modifier: Modifier = Modifier,
+    expanded: Boolean = false,
 ) {
     val deck = remember(languageCode, catalog) { catalog.quotesFor(languageCode) }
     val rtl = remember(languageCode, catalog) { catalog.isRtl(languageCode) }

@@ -1,7 +1,11 @@
 package io.github.codingparsa.orb.data
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import io.github.codingparsa.orb.ui.ime.KeyboardThemeSpecs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import kotlin.math.abs
 import org.junit.Test
 import java.io.File
 
@@ -23,6 +27,19 @@ class KeyboardThemeCatalogTest {
         // Every theme has a distinct preview palette (no accidental copy-paste theme).
         for (theme in themes) {
             assertTrue(theme.key.isNotBlank() && theme.label.isNotBlank())
+        }
+    }
+
+    @Test
+    fun everyThemePaletteHasReadableForegroundAndAccentContrast() {
+        for (theme in OrbKeyboardTheme.entries) {
+            val palette = KeyboardThemeSpecs.palette(theme, Color(0xFFFF6B6B), dark = true)
+            val keyContrast = abs(palette.keyText.luminance() - palette.key.luminance())
+            assertTrue("low key/text contrast for ${theme.key}: $keyContrast", keyContrast >= 0.18f)
+            val specialContrast = abs(palette.specialText.luminance() - palette.special.luminance())
+            assertTrue("low special contrast for ${theme.key}: $specialContrast", specialContrast >= 0.18f)
+            val accentContrast = abs(palette.onAccent.luminance() - palette.accent.luminance())
+            assertTrue("low accent contrast for ${theme.key}: $accentContrast", accentContrast >= 0.15f)
         }
     }
 

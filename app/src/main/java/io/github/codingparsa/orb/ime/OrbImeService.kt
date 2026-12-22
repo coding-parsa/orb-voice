@@ -1,5 +1,6 @@
 package io.github.codingparsa.orb.ime
 
+import android.annotation.SuppressLint
 import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.AudioManager
@@ -182,6 +183,7 @@ class OrbImeService : InputMethodService() {
 }
 
 /** Minimal owners Compose needs outside an Activity, scoped to the IME service. */
+@SuppressLint("VisibleForTests")
 private class OrbImeViewOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
     private val lifecycleRegistry = LifecycleRegistry.createUnsafe(this)
     private val store = ViewModelStore()

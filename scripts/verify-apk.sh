@@ -29,16 +29,16 @@ trap 'rm -rf "$TMP"' EXIT
 "$AAPT2" dump permissions "$APK" > "$TMP/permissions.txt"
 "$AAPT2" dump xmltree "$APK" --file AndroidManifest.xml > "$TMP/manifest.txt"
 
-if grep -q "^package: name='io.github.codingparsa.orb.debug' versionCode='16' versionName='0.3.3-debug'" "$TMP/badging.txt"; then
+if grep -q "^package: name='io.github.codingparsa.orb.debug' versionCode='17' versionName='1.0.0-debug'" "$TMP/badging.txt"; then
     PKG="io.github.codingparsa.orb.debug"
-elif grep -q "^package: name='io.github.codingparsa.orb' versionCode='16' versionName='0.3.3'" "$TMP/badging.txt"; then
+elif grep -q "^package: name='io.github.codingparsa.orb' versionCode='17' versionName='1.0.0'" "$TMP/badging.txt"; then
     PKG="io.github.codingparsa.orb"
 else
     echo "FAIL: unexpected package/version" >&2
     cat "$TMP/badging.txt" | head -1 >&2
     exit 1
 fi
-echo "ok: package $PKG, version 0.3.3 (build $(grep -o "versionName='[^']*'" "$TMP/badging.txt" | head -1)), versionCode 16"
+echo "ok: package $PKG, version 1.0.0 (build $(grep -o "versionName='[^']*'" "$TMP/badging.txt" | head -1)), versionCode 17"
 
 grep -q "^minSdkVersion:'26'$" "$TMP/badging.txt" || { echo "FAIL: minSdkVersion is not 26" >&2; exit 1; }
 grep -q "^targetSdkVersion:'36'$" "$TMP/badging.txt" || { echo "FAIL: targetSdkVersion is not 36" >&2; exit 1; }

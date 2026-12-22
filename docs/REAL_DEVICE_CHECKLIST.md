@@ -1,4 +1,4 @@
-# Orb v0.3.3 — real-device test checklist
+# Orb v1.0.0 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
@@ -317,6 +317,15 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
+## v1.0.0 final hardening checks
+
+- [x] No-backup/data-extraction XML rules configured and referenced in manifest.
+- [x] Accent color applies to all 30 themes; palette contrast tests pass.
+- [x] Zero-size scene guards; deprecation/lint cleanup (0 lint errors / 31 warnings).
+- [x] 235 JVM + host tests, script tests, `verify-apk.sh`, AAB signed check pass.
+- [x] Release APK v1.0.0 installed via adb (versionCode 17); visual smoke blocked by PIN lock screen.
+- [ ] Google Play upload (requires Play Console credentials/private upload key; AAB + `docs/PLAY_RELEASE.md` prepared).
+
 ## v0.3.3 animated theme checks (automated pass; physical visual smoke blocked by PIN lock)
 
 - [x] 30 unique animated themes including default Orb Signature; legacy keys preserved.
@@ -436,7 +445,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.3.3: 1ec9ca00…) |
+| APK SHA-256 verified | yes / no (v1.0.0: 294a84ef…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 

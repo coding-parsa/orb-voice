@@ -49,7 +49,8 @@ internal object KeyboardThemeSpecs {
         )
     }
 
-    fun palette(theme: OrbKeyboardTheme, accent: Color, dark: Boolean): KeyboardPalette = when (theme) {
+    fun palette(theme: OrbKeyboardTheme, accent: Color, dark: Boolean): KeyboardPalette {
+        val p = when (theme) {
         OrbKeyboardTheme.ORB -> pal(
             0xFF100A1E, 0xFF1B1037, 0xFF2A2048, 0xFFF7F1FF, 0xFF21183A, 0xFFEDE4FF,
             0xFFC9BBE6, 0xFF4A3A73, 0xFFFF6B9A, overrideAccent = accent,
@@ -170,6 +171,9 @@ internal object KeyboardThemeSpecs {
             0xFF2A2A55, 0xFFF2A65A, 0xFF3B315C, 0xFFFFF6E8, 0xFF2B2448, 0xFFFBE8D2,
             0xFFD2B6B0, 0xFF6B5B8C, 0xFFFFD166,
         )
+    }
+        val onAccent = if (accent.luminance() > 0.55f) Color(0xFF141018) else Color.White
+        return p.copy(accent = accent, onAccent = onAccent)
     }
 
     fun previewColors(theme: OrbKeyboardTheme): List<Color> {

@@ -63,6 +63,7 @@ internal fun MicBoxThemeScene(
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier) {
+        if (size.width <= 0f || size.height <= 0f) return@Canvas
         val t = time()
         drawRect(Brush.verticalGradient(listOf(palette.sheetTop.copy(alpha = 0.94f), palette.sheetBottom.copy(alpha = 0.94f))))
         drawThemeScene(theme, palette, t, micBox = true)
@@ -84,6 +85,7 @@ internal fun KeyboardThemeBackdrop(
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier) {
+        if (size.width <= 0f || size.height <= 0f) return@Canvas
         drawThemeScene(theme, palette, time(), micBox = false)
     }
 }
@@ -263,7 +265,7 @@ private fun DrawScope.drawSeaweed(x: Float, baseY: Float, h: Float, t: Float, co
     for (i in 1..segs) {
         val p = i / segs.toFloat()
         val sway = sf(t * TAU * 1.4f + p * 4.2f + seed) * h * 0.12f * p
-        path.quadraticBezierTo(
+        path.quadraticTo(
             x + sway, baseY - h * (p - 0.08f),
             x + sway * 1.4f, baseY - h * p,
         )
@@ -299,7 +301,7 @@ private fun DrawScope.drawCow(x: Float, groundY: Float, s: Float, t: Float, faci
     // tail
     val tailPath = Path()
     tailPath.moveTo(x - dir * s * 0.62f, groundY - s * 0.62f)
-    tailPath.quadraticBezierTo(
+    tailPath.quadraticTo(
         x - dir * s * 0.95f, groundY - s * (0.48f + 0.1f * sf(t * TAU * 4f)),
         x - dir * s * 0.82f, groundY - s * 0.22f,
     )
@@ -399,8 +401,8 @@ private fun DrawScope.drawLeaf(x: Float, y: Float, s: Float, rot: Float, color: 
     rotate(rot, Offset(x, y)) {
         val p = Path()
         p.moveTo(x - s, y)
-        p.quadraticBezierTo(x - s * 0.1f, y - s * 0.62f, x + s, y)
-        p.quadraticBezierTo(x - s * 0.1f, y + s * 0.62f, x - s, y)
+        p.quadraticTo(x - s * 0.1f, y - s * 0.62f, x + s, y)
+        p.quadraticTo(x - s * 0.1f, y + s * 0.62f, x - s, y)
         p.close()
         drawPath(p, color)
         drawLine(vein, Offset(x - s * 0.75f, y), Offset(x + s * 0.75f, y), strokeWidth = max(1f, s * 0.08f), cap = StrokeCap.Round)
@@ -445,7 +447,7 @@ private fun DrawScope.drawJellyfish(x: Float, y: Float, s: Float, t: Float, colo
     val dome = Path()
     dome.moveTo(x - s * pulse, y)
     dome.cubicTo(x - s * pulse, y - s * 1.15f, x + s * pulse, y - s * 1.15f, x + s * pulse, y)
-    dome.quadraticBezierTo(x, y + s * 0.18f, x - s * pulse, y)
+    dome.quadraticTo(x, y + s * 0.18f, x - s * pulse, y)
     dome.close()
     drawPath(dome, color.copy(alpha = 0.72f))
     for (i in -2..2) {
@@ -465,9 +467,9 @@ private fun DrawScope.drawPalm(x: Float, baseY: Float, h: Float, t: Float, trunk
     val topY = baseY - h
     val trunkPath = Path()
     trunkPath.moveTo(x - h * 0.035f, baseY)
-    trunkPath.quadraticBezierTo(x + sway * 0.5f - h * 0.02f, baseY - h * 0.5f, topX, topY)
+    trunkPath.quadraticTo(x + sway * 0.5f - h * 0.02f, baseY - h * 0.5f, topX, topY)
     trunkPath.lineTo(topX + h * 0.045f, topY + h * 0.02f)
-    trunkPath.quadraticBezierTo(x + sway * 0.5f + h * 0.03f, baseY - h * 0.5f, x + h * 0.035f, baseY)
+    trunkPath.quadraticTo(x + sway * 0.5f + h * 0.03f, baseY - h * 0.5f, x + h * 0.035f, baseY)
     trunkPath.close()
     drawPath(trunkPath, trunk)
     for (i in 0 until 6) {
@@ -476,13 +478,13 @@ private fun DrawScope.drawPalm(x: Float, baseY: Float, h: Float, t: Float, trunk
         val flop = sf(t * TAU * 0.8f + i) * h * 0.025f
         val leafPath = Path()
         leafPath.moveTo(topX, topY)
-        leafPath.quadraticBezierTo(
+        leafPath.quadraticTo(
             topX + cf(a) * len * 0.55f,
             topY + sf(a) * len * 0.55f - len * 0.12f,
             topX + cf(a) * len,
             topY + sf(a) * len + flop,
         )
-        leafPath.quadraticBezierTo(
+        leafPath.quadraticTo(
             topX + cf(a) * len * 0.5f,
             topY + sf(a) * len * 0.5f + len * 0.07f,
             topX, topY,
@@ -495,8 +497,8 @@ private fun DrawScope.drawBird(x: Float, y: Float, s: Float, flap: Float, color:
     val wing = 0.25f + 0.75f * flap
     val p = Path()
     p.moveTo(x - s, y + s * 0.25f * wing)
-    p.quadraticBezierTo(x - s * 0.4f, y - s * 0.25f * wing, x, y)
-    p.quadraticBezierTo(x + s * 0.4f, y - s * 0.25f * wing, x + s, y + s * 0.25f * wing)
+    p.quadraticTo(x - s * 0.4f, y - s * 0.25f * wing, x, y)
+    p.quadraticTo(x + s * 0.4f, y - s * 0.25f * wing, x + s, y + s * 0.25f * wing)
     drawPath(p, color, style = Stroke(max(1f, s * 0.16f), cap = StrokeCap.Round))
 }
 
@@ -512,11 +514,11 @@ private fun DrawScope.drawLantern(x: Float, y: Float, s: Float, t: Float, color:
 private fun DrawScope.drawBook(x: Float, y: Float, s: Float, color: Color, page: Color) {
     val p = Path()
     p.moveTo(x - s, y)
-    p.quadraticBezierTo(x - s * 0.4f, y - s * 0.25f, x, y)
-    p.quadraticBezierTo(x + s * 0.4f, y - s * 0.25f, x + s, y)
+    p.quadraticTo(x - s * 0.4f, y - s * 0.25f, x, y)
+    p.quadraticTo(x + s * 0.4f, y - s * 0.25f, x + s, y)
     p.lineTo(x + s, y + s * 0.55f)
-    p.quadraticBezierTo(x + s * 0.4f, y + s * 0.3f, x, y + s * 0.55f)
-    p.quadraticBezierTo(x - s * 0.4f, y + s * 0.3f, x - s, y + s * 0.55f)
+    p.quadraticTo(x + s * 0.4f, y + s * 0.3f, x, y + s * 0.55f)
+    p.quadraticTo(x - s * 0.4f, y + s * 0.3f, x - s, y + s * 0.55f)
     p.close()
     drawPath(p, color)
     drawLine(page.copy(alpha = 0.7f), Offset(x, y + s * 0.08f), Offset(x, y + s * 0.5f), strokeWidth = max(1f, s * 0.08f))
@@ -556,6 +558,7 @@ private fun DrawScope.drawCitySkyline(baseY: Float, t: Float, building: Color, w
 private fun DrawScope.drawThemeScene(theme: OrbKeyboardTheme, p: KeyboardPalette, t: Float, micBox: Boolean) {
     val w = size.width
     val h = size.height
+    if (w <= 0f || h <= 0f) return
     val u = w / 360f
     val ground = h
     val dark = p.keyText.luminance() > 0.5f
@@ -1343,7 +1346,7 @@ private fun DrawScope.drawThemeScene(theme: OrbKeyboardTheme, p: KeyboardPalette
                 val vx = w * (0.15f + i * 0.23f)
                 val pth = Path()
                 pth.moveTo(vx, 0f)
-                pth.quadraticBezierTo(vx + sf(t * TAU * 0.4f + i) * 8f * u, h * 0.2f, vx + 3f * u, h * 0.34f)
+                pth.quadraticTo(vx + sf(t * TAU * 0.4f + i) * 8f * u, h * 0.2f, vx + 3f * u, h * 0.34f)
                 drawPath(pth, Color(0xFF2A7A4D).copy(alpha = 0.55f), style = Stroke(1.7f * u, cap = StrokeCap.Round))
             }
             // butterfly / toucan-like bird
