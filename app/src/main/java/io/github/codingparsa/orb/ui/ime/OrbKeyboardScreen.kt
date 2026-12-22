@@ -3,6 +3,7 @@ package io.github.codingparsa.orb.ui.ime
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -56,6 +57,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
@@ -92,6 +95,7 @@ import androidx.compose.foundation.Image
 import io.github.codingparsa.orb.data.AppSettings
 import io.github.codingparsa.orb.i18n.LocalOrbStrings
 import io.github.codingparsa.orb.data.KeyboardBackgroundMode
+import io.github.codingparsa.orb.data.OrbAppPalette
 import io.github.codingparsa.orb.data.OrbKeyboardAccent
 import io.github.codingparsa.orb.data.OrbKeyboardFont
 import io.github.codingparsa.orb.data.OrbKeyboardHeight
@@ -126,11 +130,7 @@ import io.github.codingparsa.orb.ime.SatellitePosition
 import io.github.codingparsa.orb.ui.KeyboardColors
 import io.github.codingparsa.orb.ui.OrbIcons
 import io.github.codingparsa.orb.ui.theme.LocalOrbDark
-import io.github.codingparsa.orb.ui.theme.OrbCoral
 import io.github.codingparsa.orb.ui.theme.OrbFontFamily
-import io.github.codingparsa.orb.ui.theme.OrbMagenta
-import io.github.codingparsa.orb.ui.theme.OrbPeach
-import io.github.codingparsa.orb.ui.theme.OrbViolet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -154,7 +154,7 @@ internal data class KeyboardPalette(
 )
 
 private fun buildPalette(settings: AppSettings, dark: Boolean): KeyboardPalette =
-    KeyboardThemeSpecs.palette(settings.keyboardTheme, KeyboardColors.accent(settings.keyboardAccent), dark)
+    KeyboardThemeSpecs.palette(settings.keyboardTheme, KeyboardColors.accent(settings.keyboardAccent), dark, settings.appPalette)
 
 private fun keyFont(font: OrbKeyboardFont): FontFamily = when (font) {
     OrbKeyboardFont.ROUNDED -> OrbFontFamily
@@ -198,7 +198,7 @@ fun OrbKeyboardScreen(
     settings: AppSettings,
 ) {
     val dark = LocalOrbDark.current
-    val palette = remember(settings.keyboardTheme, settings.keyboardAccent, dark) { buildPalette(settings, dark) }
+    val palette = remember(settings.keyboardTheme, settings.keyboardAccent, settings.appPalette, dark) { buildPalette(settings, dark) }
     val themeTime = rememberThemeTime()
     val sceneTranslucent = settings.keyboardTheme != OrbKeyboardTheme.HIGH_CONTRAST
     val translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME || sceneTranslucent
@@ -261,6 +261,7 @@ fun OrbKeyboardScreen(
             },
         )
     }
+    val blurAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val themeBrush = Brush.verticalGradient(listOf(palette.sheetTop, palette.sheetBottom))
     val backgroundBrush = when {
         settings.keyboardBackgroundMode == KeyboardBackgroundMode.IMAGE && background != null -> null
@@ -275,16 +276,45 @@ fun OrbKeyboardScreen(
                 bitmap = background!!,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize(),
+                modifier = Modifier.matchParentSize().then(
+                    if (blurAvailable) Modifier.blur(18.dp, edgeTreatment = BlurredEdgeTreatment.Rectangle) else Modifier,
+                ),
             )
-            Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = if (dark) 0.35f else 0.18f)))
+            Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = if (dark) 0.30f else 0.14f)))
         }
         KeyboardThemeBackdrop(
             theme = settings.keyboardTheme,
             palette = palette,
             time = { themeTime.value },
+            appPalette = settings.appPalette,
             modifier = Modifier.matchParentSize().graphicsLayer(
-                alpha = if (settings.keyboardBackgroundMode == KeyboardBackgroundMode.THEME) 1f else 0.72f,
+                alpha = if (settings.keyboardBackgroundMode == KeyboardBackgroundMode.THEME) 1f else 0.66f,
+            ).then(
+                if (blurAvailable) Modifier.blur(8.dp, edgeTreatment = BlurredEdgeTreatment.Rectangle) else Modifier,
+            ),
+        )
+        // Frosted scrim behind the glass keys: keeps foreground text readable on busy scenes/images.
+        val themeMode = settings.keyboardBackgroundMode == KeyboardBackgroundMode.THEME
+        val highContrast = settings.keyboardTheme == OrbKeyboardTheme.HIGH_CONTRAST
+        val scrimTop = when {
+            highContrast -> 0.10f
+            themeMode && blurAvailable -> 0.20f
+            themeMode -> 0.36f
+            blurAvailable -> 0.16f
+            else -> 0.34f
+        }
+        val scrimBottom = when {
+            highContrast -> 0.14f
+            themeMode && blurAvailable -> 0.28f
+            themeMode -> 0.46f
+            blurAvailable -> 0.22f
+            else -> 0.42f
+        }
+        Box(
+            Modifier.matchParentSize().background(
+                Brush.verticalGradient(
+                    listOf(palette.sheetTop.copy(alpha = scrimTop), palette.sheetBottom.copy(alpha = scrimBottom)),
+                ),
             ),
         )
         Column(Modifier.fillMaxWidth()) {
@@ -314,6 +344,7 @@ fun OrbKeyboardScreen(
                 barHeightDp = voiceBarHeightDp,
                 theme = settings.keyboardTheme,
                 time = { themeTime.value },
+                appPalette = settings.appPalette,
             )
             if (state.card !is ImeCard.None) {
                 CompactCardBanner(card = state.card, controller = controller, palette = palette)
@@ -490,6 +521,7 @@ private fun VoiceBar(
     barHeightDp: Float,
     theme: OrbKeyboardTheme,
     time: () -> Float,
+    appPalette: OrbAppPalette = OrbAppPalette.AURORA,
 ) {
     val strings = LocalOrbStrings.current
     val phase = state.phase
@@ -662,9 +694,15 @@ private fun VoiceBar(
         else -> Color.Transparent
     }
     val barBorder = if (recording || loading || finishing || pressed) {
-        palette.accent.copy(alpha = 0.8f)
+        Brush.verticalGradient(listOf(palette.accent.copy(alpha = 0.95f), palette.accent.copy(alpha = 0.65f)))
     } else {
-        palette.border.copy(alpha = 0.6f)
+        Brush.verticalGradient(
+            listOf(
+                Color.White.copy(alpha = 0.44f),
+                palette.border.copy(alpha = 0.55f),
+                Color.White.copy(alpha = 0.16f),
+            ),
+        )
     }
     Box(
         modifier = Modifier
@@ -672,7 +710,7 @@ private fun VoiceBar(
             .height(barHeightDp.dp)
             .padding(horizontal = 4.dp, vertical = 2.dp)
             .clip(barShape)
-            .border(1.dp, barBorder, barShape)
+            .border(1.1.dp, barBorder, barShape)
             .pointerInput(enabled) {
                 awaitEachGesture {
                     // Unconsumed only: tappable children (support slide, quick language bubbles)
@@ -710,6 +748,7 @@ private fun VoiceBar(
             theme = theme,
             palette = palette,
             time = time,
+            appPalette = appPalette,
             modifier = Modifier.matchParentSize(),
         )
         if (stateTint.alpha > 0f) {
@@ -790,7 +829,13 @@ private fun SuggestionStrip(
 ) {
     val strings = LocalOrbStrings.current
     Row(
-        modifier = Modifier.fillMaxWidth().height(34.dp).padding(horizontal = 4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(34.dp)
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(palette.sheetBottom.copy(alpha = 0.52f))
+            .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (keyboard.spellHint != null) {
@@ -1163,21 +1208,39 @@ private fun TouchKeys(
                 }
                 val bg = when {
                     isActiveModifier -> palette.accent
-                    isModifier -> palette.special.copy(alpha = if (translucentKeys) 0.80f else 1f)
-                    else -> palette.key.copy(alpha = if (translucentKeys) 0.76f else 0.96f)
+                    isModifier -> palette.special.copy(alpha = if (translucentKeys) 0.78f else 1f)
+                    else -> palette.key.copy(alpha = if (translucentKeys) 0.72f else 0.96f)
                 }
                 val contentColor = when {
                     isActiveModifier -> palette.onAccent
                     isModifier -> palette.specialText
                     else -> palette.keyText
                 }
+                val keyShape = RoundedCornerShape(9.dp)
                 Box(
                     modifier = Modifier
                         .offset(x = rect.x.dp, y = rect.y.dp)
                         .size(width = rect.w.dp, height = rect.h.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(keyShape)
                         .background(bg)
-                        .border(1.dp, palette.border.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = if (translucentKeys) 0.16f else 0.07f),
+                                    Color.White.copy(alpha = 0.02f),
+                                    Color.Black.copy(alpha = if (translucentKeys) 0.10f else 0.04f),
+                                ),
+                            ),
+                        )
+                        .border(
+                            width = if (translucentKeys) 1.1.dp else 1.dp,
+                            color = if (translucentKeys) {
+                                Color.White.copy(alpha = 0.28f)
+                            } else {
+                                palette.border.copy(alpha = 0.55f)
+                            },
+                            shape = keyShape,
+                        )
                         .semantics {
                             val desc = keyContentDescription(key, layout, strings)
                             if (desc != null) contentDescription = desc

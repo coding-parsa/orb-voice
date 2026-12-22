@@ -3,6 +3,64 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-22
+
+Visual polish release: new product palette, redesigned Orb default theme,
+frosted-glass keys/mic box, distinct mic-box vs keyboard scenes for all 30
+themes, and living scene details. ARM Android 8.0+, non-debuggable R8-minified
+build signed with the repository key. Installs as `io.github.codingparsa.orb`,
+version `1.1.0`, versionCode 18.
+
+Release artifacts:
+- `orb-voice-v1.1.0.apk`, **13,233,984 bytes**, SHA-256
+  `c2edaa6670e72da037a0ead5fab6d3a1da73b90395b79b5fad115b2e58506562`
+- `orb-voice-v1.1.0.aab`, **15,517,494 bytes**, SHA-256
+  `5ce5dab044bfb735586e7c2210b26e2b6480aa0ef5c3156825a314d3cd988481`
+
+### Changed
+- **New palette system & Orb redesign:** replaced the old coral/magenta/violet
+  palette with a default **Aurora** identity (mint, teal, sky, indigo) plus
+  selectable **Ember, Forest, Ocean, Graphite** app palettes, each with matching
+  light/dark schemes and brand gradients. Settings → Appearance has a palette
+  picker; the default Orb keyboard theme (palette, preview, scene and swatch)
+  follows it; default accent is now Mint with a one-time migration from the
+  old coral default. Filled CTA buttons use deeper gradients with verified
+  >= 4.5:1 white-label contrast.
+- **Distinct mic-box and keyboard scenes:** every one of the 30 themes now
+  renders a complementary keyboard backdrop different from the microphone-box
+  hero (e.g., Sand keeps the camel + sun in the mic box while the keyboard shows
+  dunes/grass/ripples; Orb keeps the orb hero in the mic box while the keyboard
+  shows ambient aurora curtains/stars; Porcelain mic blossoms/waves/clouds vs
+  keyboard lattice/willow; Rain clouds/ripples vs window bokeh/droplets; Ocean
+  jellyfish vs moonlit swells; Neon sun/grid vs light bars/rain, etc.).
+- **Frosted glass & readability:** keyboard/photo backdrop blur on Android
+  12+ with tinted scrim fallback on older APIs; translucent glass keys with top
+  sheen and rim highlights; glass suggestion strip; glass mic box with cream
+  sheen/rim while keeping the hero scene crisp; helper/quote/status copy stays
+  readable in dark and light themes.
+- **Living animation details:** articulated camel with four individually
+  stepping legs, knee/foot lift, neck/head bob, tail swish and ground shadow;
+  cows with individual leg gait, tail swish, ear flick and chewing; breathing
+  orb hero; richer ambient keyboard scenes (bamboo, porcelain willow/lattice,
+  Milky Way/constellations, coral/caustics, tent/embers, lantern garlands,
+  torii/petal breeze, rock garden, neon rain/light bars, confetti, etc.).
+- **Translations:** added palette/picker strings and labels across all 7 app
+  locales (en/fa/ar/tr/es/fr/de); fixed Persian Graphite label.
+
+### Verification
+- Local: **240 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **240 tests, 0 failures, 0 errors, 0 skipped** with host engine; lint
+  **0 errors, 30 warnings**; script tests pass; `verify-apk.sh` passes debug
+  (25,591,188 bytes, SHA-256
+  `369dff300a16e535221c661ef16563bc0915fb7560bfb34aa4edd6869506f8fc`) and
+  release APKs; `jarsigner` verifies the AAB.
+- Physical: **Redmi Note 10 Pro (Android 13)** was unlocked and visually
+  exercised with release v1.1.0 (versionCode 18 installed over v1.0.0): Aurora
+  Home/Settings, Ember palette switch, light Porcelain glass keyboard, dark
+  Orb glass keyboard, Warm Sand camel mic box vs dune keyboard backdrop,
+  Persian RTL text, readable gradient CTA. Animation confirmed across frames;
+  MIUI reverted default IME after `adb install -r` and Orb was re-selected.
+
 ## [1.0.0] - 2026-12-22
 
 First stable release: final hardening, security/privacy audit and signed Play

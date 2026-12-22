@@ -1,25 +1,57 @@
-# Orb v1.0.0 — real-device test checklist
+# Orb — real-device test checklist (v1.1.0 visual pass)
 
-> **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
-> over USB; remaining owner checks are open.**
-> Local verification on 2026-12-21: v0.2.1 release APK installed on the physical
-> Redmi Note 10 Pro (Android 13, API 33, arm64-v8a); Persian `fa` model downloaded
-> and auto-pinned (4/4 ready); Persian layout taps insert text (`سیب`) after the
-> InputConnection fix; touch typing/suggestions/backspace, symbols, emoji panel +
-> search mode, Latin/Persian layouts, swipe decoding, hold/tap voice recording
-> from the release APK, mixed voice+typing auto-resume, language fan, Midnight
-> theme live update, App language → فارسی live RTL UI, voice bubble on right and
-> release scroll performance were exercised. See the "Agent-run physical checks"
-> table at the bottom. The v0.1.1 emulator CI run
-> [`50782504093`](https://github.com/coding-parsa/orb-voice/actions/runs/50782504093)
-> is historical; the updated v0.2 emulator workflow has not been run here yet.
-> Remaining items (photo picker background, other apps, skin-tone picker on
-> device, reboot/offline, rotation/split-screen, all 25 layouts, haptics feel)
-> remain owner checks below.
+> **Status: v1.1.0 visual-polish checks passed on the physical Redmi Note 10 Pro
+> (Android 13, API 33, arm64-v8a). Remaining owner checks (other apps, photo
+> background, rotation/split-screen, API 26–30 blur fallback, all 25 layouts,
+> haptics feel) remain open.**
+> Local verification on 2026-12-22: release v1.1.0 (versionCode 18) installed
+> over v1.0.0. Verified on device: Aurora Home/Settings palette, palette picker
+> switching to Ember (app + Orb preview/accent), light Porcelain glass keyboard,
+> dark Orb glass keyboard with distinct hero orb vs aurora backdrop, Warm Sand
+> camel mic box vs dune keyboard backdrop with animation across frames, Persian
+> RTL helper/quote copy, readable gradient CTA in the model sheet. Automated
+> checks: 240 JVM tests, 240/240 host tests, lint 0 errors / 30 warnings,
+> script tests, debug/release APK + AAB verification. See the v1.1.0 section
+> below and the "Agent-run physical checks" table at the bottom. The v1.0.0
+> round was blocked by the phone PIN lock screen; earlier v0.2.1 physical checks
+> and the v0.1.1 emulator CI run are historical records.
 
 Use this checklist on at least one ARM Android 8.0+ phone before treating the
 pre-release as production-ready. Copy the results table into the release notes
 or open an issue with failures.
+
+
+## v1.1.0 — visual polish checks (new)
+
+- [ ] **Appearance palette:** Settings → Appearance shows color palette chips
+      (Aurora selected by default, plus Ember, Forest, Ocean, Graphite when
+      scrolled). Switching changes the whole app surface, buttons and icons.
+- [ ] **Orb theme + preview:** Keyboard appearance → Orb shows a deep glass
+      preview with a pearlescent orb, orbital ring and aurora ribbons; selecting
+      another app palette retints the preview and default Orb keyboard.
+- [ ] **Distinct scenes:** Open the keyboard (e.g., Practice field) on Warm
+      Sand: the mic box shows the camel + sun, while the keyboard backdrop shows
+      dunes/grass/ripples (no camel). Repeat for Orb (orb hero vs ambient
+      aurora curtains), Porcelain (blossoms/waves vs lattice/willow), Rain
+      (clouds/ripples vs window bokeh/droplets) and any other themes.
+- [ ] **Living details:** Watch the Sand camel for several seconds — legs step
+      one by one with knee/foot lift, head/neck bob and tail swish; Meadow cows
+      step individually; other scenes keep moving.
+- [ ] **Frosted glass + readability:** Keys are translucent with a glass sheen
+      and rim; mic box has glass tint/sheen while the hero scene stays visible;
+      helper, quote/author and suggestion text remain readable in dark and
+      light app themes and busy scenes (test Warm Sand, Porcelain, Aquarium,
+      City and High Contrast). On Android 8–11 expect scrim fallback instead of
+      blur.
+- [ ] **Palette accent pairing:** Switching palette from Aurora to Ember with
+      the default accent selected updates the accent to Coral; a custom accent
+      is preserved. Reset keyboard appearance returns to Orb + current palette's
+      default accent.
+- [ ] **RTL/copy:** Persian/Arabic UI shows translated palette labels and
+      helper/quote copy without clipping in the mic box.
+- [ ] **Update path:** Installing v1.1.0 over v1.0.0 keeps pinned languages and
+      settings; old default coral accent migrates once to Mint. (On MIUI, if the
+      default keyboard reverts to Gboard after adb update, re-select Orb Voice.)
 
 ## What you need
 

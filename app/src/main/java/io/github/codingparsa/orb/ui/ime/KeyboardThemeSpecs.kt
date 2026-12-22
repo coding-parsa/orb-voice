@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import io.github.codingparsa.orb.R
+import io.github.codingparsa.orb.data.OrbAppPalette
 import io.github.codingparsa.orb.data.OrbKeyboardAccent
 import io.github.codingparsa.orb.data.OrbKeyboardTheme
 import io.github.codingparsa.orb.ui.KeyboardColors
@@ -49,12 +50,37 @@ internal object KeyboardThemeSpecs {
         )
     }
 
-    fun palette(theme: OrbKeyboardTheme, accent: Color, dark: Boolean): KeyboardPalette {
-        val p = when (theme) {
-        OrbKeyboardTheme.ORB -> pal(
-            0xFF100A1E, 0xFF1B1037, 0xFF2A2048, 0xFFF7F1FF, 0xFF21183A, 0xFFEDE4FF,
-            0xFFC9BBE6, 0xFF4A3A73, 0xFFFF6B9A, overrideAccent = accent,
+    private fun orbPalette(appPalette: OrbAppPalette, accent: Color): KeyboardPalette = when (appPalette) {
+        OrbAppPalette.AURORA -> pal(
+            0xFF061620, 0xFF0B2A36, 0xFF12313F, 0xFFEAFBF7, 0xFF0B2532, 0xFFD5F6EF,
+            0xFF9AC8C4, 0xFF2C5D68, 0xFF5EEAD4, overrideAccent = accent,
         )
+        OrbAppPalette.EMBER -> pal(
+            0xFF1B100A, 0xFF2D1A10, 0xFF3A2317, 0xFFFFF3E6, 0xFF291710, 0xFFFBE3CC,
+            0xFFD0AE93, 0xFF5D3B27, 0xFFFDBA74, overrideAccent = accent,
+        )
+        OrbAppPalette.FOREST -> pal(
+            0xFF07160F, 0xFF0E2A1C, 0xFF143727, 0xFFECFDF3, 0xFF0B2418, 0xFFD5F5E0,
+            0xFF9BC8AB, 0xFF2A5A41, 0xFF86EFAC, overrideAccent = accent,
+        )
+        OrbAppPalette.OCEAN -> pal(
+            0xFF04131F, 0xFF082A3F, 0xFF0E334A, 0xFFE8F8FF, 0xFF072236, 0xFFD0EEFF,
+            0xFF94C4DD, 0xFF1D5270, 0xFF38BDF8, overrideAccent = accent,
+        )
+        OrbAppPalette.GRAPHITE -> pal(
+            0xFF0E0D0C, 0xFF1D1A18, 0xFF2A2624, 0xFFF7F4F1, 0xFF1B1816, 0xFFE7E1DC,
+            0xFFB8AFA8, 0xFF4A423C, 0xFFE7C99B, overrideAccent = accent,
+        )
+    }
+
+    fun palette(
+        theme: OrbKeyboardTheme,
+        accent: Color,
+        dark: Boolean,
+        appPalette: OrbAppPalette = OrbAppPalette.AURORA,
+    ): KeyboardPalette {
+        val p = when (theme) {
+        OrbKeyboardTheme.ORB -> orbPalette(appPalette, accent)
         OrbKeyboardTheme.INK -> pal(
             0xFFF8F2E6, 0xFFEFE4CF, 0xFFFFFCF5, 0xFF2B2520, 0xFFE8DCC6, 0xFF4C4137,
             0xFF786A5B, 0xFFD7C5A7, 0xFFA8322A, overrideAccent = accent,
@@ -176,8 +202,9 @@ internal object KeyboardThemeSpecs {
         return p.copy(accent = accent, onAccent = onAccent)
     }
 
-    fun previewColors(theme: OrbKeyboardTheme): List<Color> {
-        val p = palette(theme, KeyboardColors.accent(OrbKeyboardAccent.CORAL), false)
+    fun previewColors(theme: OrbKeyboardTheme, appPalette: OrbAppPalette = OrbAppPalette.AURORA): List<Color> {
+        val defaultAccent = OrbKeyboardAccent.fromKey(appPalette.defaultAccentKey)
+        val p = palette(theme, KeyboardColors.accent(defaultAccent), false, appPalette)
         return listOf(p.sheetTop, p.sheetBottom, p.accent)
     }
 
@@ -221,8 +248,9 @@ internal fun KeyboardThemePreview(
     theme: OrbKeyboardTheme,
     accent: OrbKeyboardAccent,
     modifier: Modifier = Modifier,
+    appPalette: OrbAppPalette = OrbAppPalette.AURORA,
 ) {
-    val palette = KeyboardThemeSpecs.palette(theme, KeyboardColors.accent(accent), false)
+    val palette = KeyboardThemeSpecs.palette(theme, KeyboardColors.accent(accent), false, appPalette)
     val shape = RoundedCornerShape(18.dp)
     val timeState = rememberThemeTime()
     Box(
@@ -236,6 +264,7 @@ internal fun KeyboardThemePreview(
             theme = theme,
             palette = palette,
             time = { timeState.value },
+            appPalette = appPalette,
             modifier = Modifier.fillMaxSize(),
         )
     }

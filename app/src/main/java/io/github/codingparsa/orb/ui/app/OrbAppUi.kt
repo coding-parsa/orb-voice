@@ -126,7 +126,7 @@ fun OrbAppRoot(
     val strings = remember(settings.appLanguage, deviceLocale) {
         OrbStrings.forSetting(settings.appLanguage, deviceLocale)
     }
-    OrbTheme(settings.theme) {
+    OrbTheme(settings.theme, settings.appPalette) {
         val dark = LocalOrbDark.current
         SystemBarStyling(dark)
         CompositionLocalProvider(

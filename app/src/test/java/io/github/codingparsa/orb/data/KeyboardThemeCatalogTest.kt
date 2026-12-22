@@ -2,8 +2,11 @@ package io.github.codingparsa.orb.data
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import io.github.codingparsa.orb.ui.KeyboardColors
 import io.github.codingparsa.orb.ui.ime.KeyboardThemeSpecs
+import io.github.codingparsa.orb.ui.theme.orbBrand
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import kotlin.math.abs
 import org.junit.Test
@@ -41,6 +44,37 @@ class KeyboardThemeCatalogTest {
             val accentContrast = abs(palette.onAccent.luminance() - palette.accent.luminance())
             assertTrue("low accent contrast for ${theme.key}: $accentContrast", accentContrast >= 0.15f)
         }
+    }
+
+    @Test
+    fun everyAppPaletteProducesDistinctReadableOrbTheme() {
+        val brands = OrbAppPalette.entries.map { orbBrand(it) }
+        assertEquals("app palette brands must be distinct", brands.size, brands.map { it.start to it.deep }.toSet().size)
+        val orbPalettes = OrbAppPalette.entries.map { palette ->
+            val accent = KeyboardColors.accent(OrbKeyboardAccent.fromKey(palette.defaultAccentKey))
+            KeyboardThemeSpecs.palette(OrbKeyboardTheme.ORB, accent, dark = true, appPalette = palette)
+        }
+        assertEquals("Orb keyboard palette must follow the app palette", orbPalettes.size, orbPalettes.map { it.sheetTop to it.accent }.toSet().size)
+        for ((idx, palette) in OrbAppPalette.entries.withIndex()) {
+            val p = orbPalettes[idx]
+            assertTrue("low key contrast for ${palette.key} Orb", abs(p.keyText.luminance() - p.key.luminance()) >= 0.25f)
+            assertTrue("low special contrast for ${palette.key} Orb", abs(p.specialText.luminance() - p.special.luminance()) >= 0.25f)
+            val onAccent = KeyboardColors.accent(OrbKeyboardAccent.fromKey(palette.defaultAccentKey))
+            assertNotEquals("missing default accent for ${palette.key}", 0f, onAccent.alpha)
+            val preview = KeyboardThemeSpecs.previewColors(OrbKeyboardTheme.ORB, palette)
+            assertEquals(3, preview.size)
+            assertEquals(p.sheetTop, preview[0])
+        }
+    }
+
+    @Test
+    fun appPaletteDefaultAccentsAreValidKeyboardAccents() {
+        for (palette in OrbAppPalette.entries) {
+            val accent = OrbKeyboardAccent.fromKey(palette.defaultAccentKey)
+            assertEquals("unknown default accent for ${palette.key}", palette.defaultAccentKey, accent.key)
+        }
+        // Old default coral must not silently become the default for new installs.
+        assertEquals(OrbKeyboardAccent.MINT, AppSettings().keyboardAccent)
     }
 
     @Test

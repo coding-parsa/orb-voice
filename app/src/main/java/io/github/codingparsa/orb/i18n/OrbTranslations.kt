@@ -241,7 +241,6 @@ private val faStrings: Map<String, String> = mapOf(
     "Tap space twice to insert a period and a space." to "دو بار روی فاصله بزن تا نقطه و فاصله درج بشه.",
     "Tap here to try again" to "برای تلاش دوباره همین‌جا بزن",
     "Teal" to "فیروزه‌ای",
-    "The Orb palette: warm coral, magenta and violet." to "پالت ارب: مرجانی گرم، سرخابی و بنفش.",
     "The globe key cycles installed/pinned languages; this choice overrides the voice language." to "کلید کره زمین بین زبان‌های نصب‌شده/پین‌شده می‌چرخه؛ این انتخاب روی زبان ویس اولویت داره.",
     "Theme" to "تم",
     "This deletes every downloaded model, the voice activity detector and all pinned languages. You can download packs again at any time." to "این کار همهٔ مدل‌های دانلودشده، تشخیص‌دهندهٔ صدا و همهٔ زبان‌های پین‌شده رو حذف می‌کنه. هر وقت بخوای می‌تونی دوباره پک‌ها رو دانلود کنی.",
@@ -327,6 +326,11 @@ private val faStrings: Map<String, String> = mapOf(
     "Floating Lanterns" to "فانوس‌های شناور",
     "Meditation Mandala" to "ماندالای مدیتیشن",
     "Dawn Birds" to "پرندگان سپیده‌دم",
+    "Color palette" to "پالت رنگی",
+    "Choose the color palette for Orb. It applies across the app and the default Orb keyboard theme." to "پالت رنگی ارب رو انتخاب کن؛ روی کل برنامه و تم پیش‌فرض کیبورد Orb اعمال می‌شه.",
+    "Ember" to "اخگر",
+    "Forest" to "جنگل",
+    "Graphite" to "گرافیت",
 )
 
 private val arStrings: Map<String, String> = mapOf(
@@ -559,7 +563,6 @@ private val arStrings: Map<String, String> = mapOf(
     "Tap space twice to insert a period and a space." to "اضغط مرتين على المسافة لإدراج نقطة ومسافة.",
     "Tap here to try again" to "اضغط هنا للمحاولة مجددًا",
     "Teal" to "أزرق مخضر",
-    "The Orb palette: warm coral, magenta and violet." to "لوحة Orb: مرجاني دافئ وأرجواني وبنفسجي.",
     "The globe key cycles installed/pinned languages; this choice overrides the voice language." to "مفتاح الكرة الأرضية يتنقل بين اللغات المثبتة/المثبّتة؛ هذا الاختيار يتجاوز لغة الصوت.",
     "Theme" to "السمة",
     "This deletes every downloaded model, the voice activity detector and all pinned languages. You can download packs again at any time." to "سيحذف هذا كل النماذج المنزّلة وكاشف نشاط الصوت وكل اللغات المثبّتة. يمكنك تنزيل الحزم مجددًا في أي وقت.",
@@ -645,6 +648,11 @@ private val arStrings: Map<String, String> = mapOf(
     "Floating Lanterns" to "فوانيس طائرة",
     "Meditation Mandala" to "ماندالا التأمل",
     "Dawn Birds" to "طيور الفجر",
+    "Color palette" to "لوحة الألوان",
+    "Choose the color palette for Orb. It applies across the app and the default Orb keyboard theme." to "اختر لوحة ألوان Orb؛ تُطبَّق على التطبيق كله وسمة لوحة مفاتيح Orb الافتراضية.",
+    "Ember" to "جمر",
+    "Forest" to "غابة",
+    "Graphite" to "جرافيت",
 )
 
 private val trStrings: Map<String, String> = mapOf(
@@ -877,7 +885,6 @@ private val trStrings: Map<String, String> = mapOf(
     "Tap space twice to insert a period and a space." to "Nokta ve boşluk eklemek için boşluğa iki kez dokun.",
     "Tap here to try again" to "Tekrar denemek için buraya dokun",
     "Teal" to "Deniz Yeşili",
-    "The Orb palette: warm coral, magenta and violet." to "Orb paleti: sıcak mercan, macenta ve mor.",
     "The globe key cycles installed/pinned languages; this choice overrides the voice language." to "Dünya tuşu kurulu/sabitli diller arasında geçiş yapar; bu seçim ses dilini geçersiz kılar.",
     "Theme" to "Tema",
     "This deletes every downloaded model, the voice activity detector and all pinned languages. You can download packs again at any time." to "Bu işlem indirilen tüm modelleri, ses etkinliği algılayıcıyı ve tüm sabitli dilleri siler. Paketleri istediğin zaman yeniden indirebilirsin.",
@@ -963,6 +970,11 @@ private val trStrings: Map<String, String> = mapOf(
     "Floating Lanterns" to "Yüzen Fenerler",
     "Meditation Mandala" to "Meditasyon Mandalası",
     "Dawn Birds" to "Şafak Kuşları",
+    "Color palette" to "Renk paleti",
+    "Choose the color palette for Orb. It applies across the app and the default Orb keyboard theme." to "Orb için renk paletini seç. Tüm uygulamada ve varsayılan Orb klavye temasında geçerli olur.",
+    "Ember" to "Kor",
+    "Forest" to "Orman",
+    "Graphite" to "Grafit",
 )
 
 private val esStrings: Map<String, String> = mapOf(
@@ -1195,7 +1207,6 @@ private val esStrings: Map<String, String> = mapOf(
     "Tap space twice to insert a period and a space." to "Toca espacio dos veces para insertar un punto y un espacio.",
     "Tap here to try again" to "Toca aquí para intentarlo de nuevo",
     "Teal" to "Verde azulado",
-    "The Orb palette: warm coral, magenta and violet." to "La paleta Orb: coral cálido, magenta y violeta.",
     "The globe key cycles installed/pinned languages; this choice overrides the voice language." to "La tecla del globo recorre los idiomas instalados/fijados; esta elección tiene prioridad sobre el idioma de voz.",
     "Theme" to "Tema",
     "This deletes every downloaded model, the voice activity detector and all pinned languages. You can download packs again at any time." to "Esto borra todos los modelos descargados, el detector de actividad de voz y todos los idiomas fijados. Puedes volver a descargar los paquetes cuando quieras.",
@@ -1281,6 +1292,11 @@ private val esStrings: Map<String, String> = mapOf(
     "Floating Lanterns" to "Farolillos flotantes",
     "Meditation Mandala" to "Mandala de meditación",
     "Dawn Birds" to "Aves del amanecer",
+    "Color palette" to "Paleta de colores",
+    "Choose the color palette for Orb. It applies across the app and the default Orb keyboard theme." to "Elige la paleta de colores de Orb. Se aplica en toda la app y en el tema de teclado Orb predeterminado.",
+    "Ember" to "Brasa",
+    "Forest" to "Bosque",
+    "Graphite" to "Grafito",
 )
 
 private val frStrings: Map<String, String> = mapOf(
@@ -1513,7 +1529,6 @@ private val frStrings: Map<String, String> = mapOf(
     "Tap space twice to insert a period and a space." to "Touchez espace deux fois pour insérer un point et un espace.",
     "Tap here to try again" to "Touchez ici pour réessayer",
     "Teal" to "Bleu-vert",
-    "The Orb palette: warm coral, magenta and violet." to "La palette Orb : corail chaud, magenta et violet.",
     "The globe key cycles installed/pinned languages; this choice overrides the voice language." to "La touche globe fait défiler les langues installées/épinglées ; ce choix prime sur la langue vocale.",
     "Theme" to "Thème",
     "This deletes every downloaded model, the voice activity detector and all pinned languages. You can download packs again at any time." to "Cela supprime tous les modèles téléchargés, le détecteur d'activité vocale et toutes les langues épinglées. Vous pourrez retélécharger les paquets quand vous voulez.",
@@ -1599,6 +1614,11 @@ private val frStrings: Map<String, String> = mapOf(
     "Floating Lanterns" to "Lanternes flottantes",
     "Meditation Mandala" to "Mandala de méditation",
     "Dawn Birds" to "Oiseaux de l'aube",
+    "Color palette" to "Palette de couleurs",
+    "Choose the color palette for Orb. It applies across the app and the default Orb keyboard theme." to "Choisissez la palette de couleurs d’Orb. Elle s’applique à toute l’app et au thème de clavier Orb par défaut.",
+    "Ember" to "Braise",
+    "Forest" to "Forêt",
+    "Graphite" to "Graphite",
 )
 
 private val deStrings: Map<String, String> = mapOf(
@@ -1831,7 +1851,6 @@ private val deStrings: Map<String, String> = mapOf(
     "Tap space twice to insert a period and a space." to "Zweimal Leertaste tippen für Punkt und Leerzeichen.",
     "Tap here to try again" to "Tippe hier, um es erneut zu versuchen",
     "Teal" to "Petrol",
-    "The Orb palette: warm coral, magenta and violet." to "Die Orb-Palette: warmes Korall, Magenta und Violett.",
     "The globe key cycles installed/pinned languages; this choice overrides the voice language." to "Die Globus-Taste wechselt durch installierte/angepinnte Sprachen; diese Wahl überschreibt die Sprachsprache.",
     "Theme" to "Design",
     "This deletes every downloaded model, the voice activity detector and all pinned languages. You can download packs again at any time." to "Dies löscht alle heruntergeladenen Modelle, den Sprachaktivitätsdetektor und alle angepinnten Sprachen. Du kannst Pakete jederzeit wieder herunterladen.",
@@ -1917,5 +1936,10 @@ private val deStrings: Map<String, String> = mapOf(
     "Floating Lanterns" to "Schwebende Laternen",
     "Meditation Mandala" to "Meditations-Mandala",
     "Dawn Birds" to "Morgenvögel",
+    "Color palette" to "Farbpalette",
+    "Choose the color palette for Orb. It applies across the app and the default Orb keyboard theme." to "Wähle die Farbpalette für Orb. Sie gilt für die gesamte App und das Standard-Orb-Tastaturthema.",
+    "Ember" to "Glut",
+    "Forest" to "Wald",
+    "Graphite" to "Graphit",
 )
 

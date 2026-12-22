@@ -104,7 +104,7 @@ class OrbImeService : InputMethodService() {
                 val strings = remember(settings.appLanguage, deviceLocale) {
                     OrbStrings.forSetting(settings.appLanguage, deviceLocale)
                 }
-                OrbTheme(settings.theme) {
+                OrbTheme(settings.theme, settings.appPalette) {
                     CompositionLocalProvider(
                         LocalOrbStrings provides strings,
                         // Keys and the voice bubble keep physical left-to-right positions even

@@ -69,6 +69,7 @@ import io.github.codingparsa.orb.data.OrbKeyboardFont
 import io.github.codingparsa.orb.data.OrbKeyboardHeight
 import io.github.codingparsa.orb.data.OrbKeyboardTheme
 import io.github.codingparsa.orb.data.OrbKeyboardVoiceSide
+import io.github.codingparsa.orb.data.OrbAppPalette
 import io.github.codingparsa.orb.data.OrbThemeMode
 import io.github.codingparsa.orb.data.SettingsRules
 import io.github.codingparsa.orb.i18n.AppLocale
@@ -83,6 +84,7 @@ import io.github.codingparsa.orb.ui.OrbPill
 import io.github.codingparsa.orb.ui.OrbSegmentedChoice
 import io.github.codingparsa.orb.ui.ime.KeyboardThemePreview
 import io.github.codingparsa.orb.ui.ime.KeyboardThemeSpecs
+import io.github.codingparsa.orb.ui.theme.orbBrand
 
 @Composable
 fun SettingsScreen(
@@ -311,7 +313,7 @@ fun SettingsScreen(
         OrbCard {
             OrbCardHeader(
                 title = strings["Appearance"],
-                subtitle = strings["The Orb palette: warm coral, magenta and violet."],
+                subtitle = strings["Choose the color palette for Orb. It applies across the app and the default Orb keyboard theme."],
                 icon = OrbIcons.Palette,
             )
             Spacer(Modifier.height(12.dp))
@@ -327,6 +329,51 @@ fun SettingsScreen(
                 onSelect = { key -> graph.settings.setTheme(OrbThemeMode.fromKey(key)) },
                 modifier = Modifier.fillMaxWidth(),
             )
+            Spacer(Modifier.height(12.dp))
+            Text(strings["Color palette"], style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OrbAppPalette.entries.forEach { palette ->
+                    val selected = settings.appPalette == palette
+                    val brand = orbBrand(palette)
+                    Surface(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable(role = Role.RadioButton) {
+                            val accentWasPaletteDefault = settings.keyboardAccent.key == settings.appPalette.defaultAccentKey
+                            graph.settings.setAppPalette(palette)
+                            if (accentWasPaletteDefault) {
+                                graph.settings.setKeyboardAccent(OrbKeyboardAccent.fromKey(palette.defaultAccentKey))
+                            }
+                        },
+                        shape = RoundedCornerShape(50),
+                        color = if (selected) colors.primary else colors.surfaceContainerHigh,
+                        border = BorderStroke(1.dp, if (selected) colors.primary else colors.outlineVariant),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(14.dp)
+                                    .clip(CircleShape)
+                                    .background(brand.accentBrush),
+                            )
+                            Text(
+                                text = strings[palette.label],
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (selected) colors.onPrimary else colors.onSurface,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         // Keyboard appearance & behavior (everything the keyboard itself does not show)
@@ -620,6 +667,7 @@ private fun KeyboardAppearanceCard(
         KeyboardThemePreview(
             theme = settings.keyboardTheme,
             accent = settings.keyboardAccent,
+            appPalette = settings.appPalette,
             modifier = Modifier.fillMaxWidth().height(88.dp),
         )
         Spacer(Modifier.height(8.dp))
@@ -646,7 +694,7 @@ private fun KeyboardAppearanceCard(
                             modifier = Modifier
                                 .size(14.dp)
                                 .clip(CircleShape)
-                                .background(Brush.linearGradient(KeyboardThemeSpecs.previewColors(theme))),
+                                .background(Brush.linearGradient(KeyboardThemeSpecs.previewColors(theme, settings.appPalette))),
                         )
                         Text(
                             text = strings[theme.label],

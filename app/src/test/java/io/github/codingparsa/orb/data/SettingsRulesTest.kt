@@ -148,10 +148,22 @@ class SettingsRulesTest {
     }
 
     @Test
+    fun appPalettesDefaultToAuroraAndRoundTrip() {
+        assertEquals(OrbAppPalette.AURORA, AppSettings().appPalette)
+        assertEquals(OrbAppPalette.AURORA, OrbAppPalette.fromKey(null))
+        assertEquals(OrbAppPalette.AURORA, OrbAppPalette.fromKey("bogus"))
+        for (p in OrbAppPalette.entries) {
+            assertEquals(p, OrbAppPalette.fromKey(p.key))
+            assertEquals(p, SettingsRules.setAppPalette(AppSettings(), p).appPalette)
+        }
+        assertEquals(5, OrbAppPalette.entries.size)
+    }
+
+    @Test
     fun keyboardDefaultsAndNormalization() {
         val d = AppSettings()
         assertEquals(OrbKeyboardTheme.ORB, d.keyboardTheme)
-        assertEquals(OrbKeyboardAccent.CORAL, d.keyboardAccent)
+        assertEquals(OrbKeyboardAccent.MINT, d.keyboardAccent)
         assertEquals(KeyboardBackgroundMode.THEME, d.keyboardBackgroundMode)
         assertEquals("aurora", d.keyboardBackgroundPreset)
         assertNull(d.keyboardBackgroundUri)
@@ -174,7 +186,7 @@ class SettingsRulesTest {
 
         // Unknown persisted keys fall back to defaults.
         assertEquals(OrbKeyboardTheme.ORB, OrbKeyboardTheme.fromKey("bogus"))
-        assertEquals(OrbKeyboardAccent.CORAL, OrbKeyboardAccent.fromKey(null))
+        assertEquals(OrbKeyboardAccent.MINT, OrbKeyboardAccent.fromKey(null))
         assertEquals(KeyboardBackgroundMode.THEME, KeyboardBackgroundMode.fromKey("x"))
         assertEquals(OrbKeyboardFont.ROUNDED, OrbKeyboardFont.fromKey("x"))
         assertEquals(OrbKeyboardHeight.STANDARD, OrbKeyboardHeight.fromKey("x"))
@@ -242,7 +254,7 @@ class SettingsRulesTest {
 
         val reset = SettingsRules.resetKeyboardAppearance(s)
         assertEquals(OrbKeyboardTheme.ORB, reset.keyboardTheme)
-        assertEquals(OrbKeyboardAccent.CORAL, reset.keyboardAccent)
+        assertEquals(OrbKeyboardAccent.MINT, reset.keyboardAccent)
         assertEquals(KeyboardBackgroundMode.THEME, reset.keyboardBackgroundMode)
         assertNull(reset.keyboardBackgroundUri)
         assertEquals(OrbKeyboardFont.ROUNDED, reset.keyboardFont)

@@ -18,6 +18,7 @@ object KeyboardColors {
     )
 
     fun accent(accent: OrbKeyboardAccent): Color = when (accent) {
+        OrbKeyboardAccent.MINT -> Color(0xFF5EEAD4)
         OrbKeyboardAccent.CORAL -> Color(0xFFFF6B6B)
         OrbKeyboardAccent.MAGENTA -> Color(0xFFFF4D8D)
         OrbKeyboardAccent.VIOLET -> Color(0xFF7C5CFF)

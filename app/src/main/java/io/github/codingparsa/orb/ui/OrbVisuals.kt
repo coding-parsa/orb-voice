@@ -53,24 +53,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.codingparsa.orb.ime.DictationPhase
+import io.github.codingparsa.orb.ui.theme.LocalOrbBrand
 import io.github.codingparsa.orb.ui.theme.LocalOrbDark
-import io.github.codingparsa.orb.ui.theme.OrbAccentBrush
-import io.github.codingparsa.orb.ui.theme.OrbCoral
-import io.github.codingparsa.orb.ui.theme.OrbMagenta
-import io.github.codingparsa.orb.ui.theme.OrbPeach
-import io.github.codingparsa.orb.ui.theme.OrbViolet
-import io.github.codingparsa.orb.ui.theme.OrbWarmBrush
 
-/** The Orb brand mark: a coral-to-violet sphere with a white microphone glyph and voice arc. */
+/** The Orb brand mark: a glossy brand-gradient sphere with a white microphone glyph and voice arc. */
 @Composable
 fun OrbMark(modifier: Modifier = Modifier, size: Dp = 40.dp, withGlow: Boolean = true) {
+    val brand = LocalOrbBrand.current
     Canvas(modifier.size(size)) {
         val r = this.size.minDimension / 2f
         val c = center
         if (withGlow) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(OrbMagenta.copy(alpha = 0.35f), Color.Transparent),
+                    colors = listOf(brand.end.copy(alpha = 0.35f), Color.Transparent),
                     center = c,
                     radius = r * 1.28f,
                 ),
@@ -80,7 +76,7 @@ fun OrbMark(modifier: Modifier = Modifier, size: Dp = 40.dp, withGlow: Boolean =
         }
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(OrbPeach, OrbCoral, OrbMagenta, OrbViolet),
+                colors = listOf(brand.start, brand.mid, brand.end, brand.deep),
                 center = Offset(c.x - r * 0.34f, c.y - r * 0.4f),
                 radius = r * 1.85f,
             ),
@@ -146,6 +142,7 @@ fun OrbMicButton(
     diameter: Dp = 88.dp,
 ) {
     val dark = LocalOrbDark.current
+    val brand = LocalOrbBrand.current
     val transition = rememberInfiniteTransition(label = "orb-motion")
     val breathe by transition.animateFloat(
         initialValue = 0.96f,
@@ -192,7 +189,7 @@ fun OrbMicButton(
                 val haloR = baseR * (if (recording) 1.36f + 0.34f * smoothLevel else 1.24f)
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(OrbMagenta.copy(alpha = haloAlpha), OrbMagenta.copy(alpha = 0f)),
+                        colors = listOf(brand.end.copy(alpha = haloAlpha), brand.end.copy(alpha = 0f)),
                         center = c,
                         radius = haloR,
                     ),
@@ -211,7 +208,7 @@ fun OrbMicButton(
             // sphere
             val sphereBrush = if (enabled) {
                 Brush.radialGradient(
-                    colors = listOf(OrbPeach, OrbCoral, OrbMagenta, OrbViolet),
+                    colors = listOf(brand.start, brand.mid, brand.end, brand.deep),
                     center = Offset(c.x - radius * 0.34f, c.y - radius * 0.4f),
                     radius = radius * 1.9f,
                 )
@@ -260,7 +257,7 @@ fun OrbMicButton(
                 val alpha = 0.35f + 0.55f * smoothLevel
                 for (centerAngle in listOf(180f, 0f)) {
                     drawArc(
-                        color = OrbCoral.copy(alpha = alpha),
+                        color = brand.mid.copy(alpha = alpha),
                         startAngle = centerAngle - sweep / 2f,
                         sweepAngle = sweep,
                         useCenter = false,
@@ -296,7 +293,7 @@ private fun ValGlyph(modifier: Modifier, tint: Color) {
     )
 }
 
-/** Primary action button filled with the Orb coral-magenta gradient. */
+/** Primary action button filled with the active Orb brand gradient. */
 @Composable
 fun OrbGradientButton(
     text: String,
@@ -306,7 +303,8 @@ fun OrbGradientButton(
     icon: ImageVector? = null,
 ) {
     val shape = RoundedCornerShape(50)
-    val background = if (enabled) Modifier.background(OrbAccentBrush) else Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+    val brand = LocalOrbBrand.current
+    val background = if (enabled) Modifier.background(brand.buttonBrush) else Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
     Row(
         modifier = modifier
             .clip(shape)
@@ -471,13 +469,14 @@ fun StatusDot(color: Color, modifier: Modifier = Modifier) {
 /** Decorative gradient glow behind hero elements. */
 @Composable
 fun OrbGlowBackdrop(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val brand = LocalOrbBrand.current
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        OrbMagenta.copy(alpha = 0.30f),
-                        OrbCoral.copy(alpha = 0.14f),
+                        brand.end.copy(alpha = 0.30f),
+                        brand.mid.copy(alpha = 0.14f),
                         Color.Transparent,
                     ),
                     center = center,
@@ -492,8 +491,9 @@ fun OrbGlowBackdrop(modifier: Modifier = Modifier, content: @Composable BoxScope
 /** Small warm gradient strip used as a section eyebrow accent. */
 @Composable
 fun GradientEyebrow(text: String, modifier: Modifier = Modifier) {
+    val brand = LocalOrbBrand.current
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(width = 14.dp, height = 3.dp).clip(RoundedCornerShape(50)).background(OrbWarmBrush))
+        Box(Modifier.size(width = 14.dp, height = 3.dp).clip(RoundedCornerShape(50)).background(brand.warmBrush))
         Text(
             text = text.uppercase(),
             style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp),

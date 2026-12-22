@@ -12,6 +12,28 @@ enum class OrbThemeMode(val key: String, val label: String) {
     }
 }
 
+enum class OrbAppPalette(val key: String, val label: String) {
+    AURORA("aurora", "Aurora"),
+    EMBER("ember", "Ember"),
+    FOREST("forest", "Forest"),
+    OCEAN("ocean", "Ocean"),
+    GRAPHITE("graphite", "Graphite");
+
+    /** Accent paired with this palette when the user has not picked a custom accent. */
+    val defaultAccentKey: String
+        get() = when (this) {
+            AURORA -> "mint"
+            EMBER -> "coral"
+            FOREST -> "green"
+            OCEAN -> "blue"
+            GRAPHITE -> "teal"
+        }
+
+    companion object {
+        fun fromKey(key: String?): OrbAppPalette = entries.firstOrNull { it.key == key } ?: AURORA
+    }
+}
+
 enum class OrbKeyboardTheme(val key: String, val label: String) {
     ORB("orb", "Orb"),
     INK("ink", "Ink"),
@@ -50,6 +72,7 @@ enum class OrbKeyboardTheme(val key: String, val label: String) {
 }
 
 enum class OrbKeyboardAccent(val key: String, val label: String) {
+    MINT("mint", "Mint"),
     CORAL("coral", "Coral"),
     MAGENTA("magenta", "Magenta"),
     VIOLET("violet", "Violet"),
@@ -59,7 +82,7 @@ enum class OrbKeyboardAccent(val key: String, val label: String) {
     AMBER("amber", "Amber");
 
     companion object {
-        fun fromKey(key: String?): OrbKeyboardAccent = entries.firstOrNull { it.key == key } ?: CORAL
+        fun fromKey(key: String?): OrbKeyboardAccent = entries.firstOrNull { it.key == key } ?: MINT
     }
 }
 
@@ -123,9 +146,10 @@ data class AppSettings(
     val maxRecordingSeconds: Int = 60,
     val hapticsEnabled: Boolean = true,
     val theme: OrbThemeMode = OrbThemeMode.SYSTEM,
+    val appPalette: OrbAppPalette = OrbAppPalette.AURORA,
     // Keyboard appearance and behavior (all configured in the companion app).
     val keyboardTheme: OrbKeyboardTheme = OrbKeyboardTheme.ORB,
-    val keyboardAccent: OrbKeyboardAccent = OrbKeyboardAccent.CORAL,
+    val keyboardAccent: OrbKeyboardAccent = OrbKeyboardAccent.MINT,
     val keyboardBackgroundMode: KeyboardBackgroundMode = KeyboardBackgroundMode.THEME,
     val keyboardBackgroundPreset: String = "aurora",
     val keyboardBackgroundUri: String? = null,
@@ -222,6 +246,8 @@ object SettingsRules {
 
     fun setTheme(s: AppSettings, theme: OrbThemeMode): AppSettings = s.copy(theme = theme)
 
+    fun setAppPalette(s: AppSettings, palette: OrbAppPalette): AppSettings = s.copy(appPalette = palette)
+
     fun setKeyboardTheme(s: AppSettings, theme: OrbKeyboardTheme): AppSettings = s.copy(keyboardTheme = theme)
 
     fun setKeyboardAccent(s: AppSettings, accent: OrbKeyboardAccent): AppSettings = s.copy(keyboardAccent = accent)
@@ -267,7 +293,7 @@ object SettingsRules {
 
     fun resetKeyboardAppearance(s: AppSettings): AppSettings = s.copy(
         keyboardTheme = OrbKeyboardTheme.ORB,
-        keyboardAccent = OrbKeyboardAccent.CORAL,
+        keyboardAccent = OrbKeyboardAccent.fromKey(s.appPalette.defaultAccentKey),
         keyboardBackgroundMode = KeyboardBackgroundMode.THEME,
         keyboardBackgroundPreset = "aurora",
         keyboardBackgroundUri = null,
