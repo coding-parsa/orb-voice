@@ -838,6 +838,13 @@ private fun KeyboardTypingCard(
             onCheckedChange = { graph.settings.setDoubleSpacePeriod(it) },
         )
         ToggleRow(
+            icon = OrbIcons.Keyboard,
+            title = strings["Persian digits"],
+            subtitle = strings["Show ۰۱۲۳۴۵۶۷۸۹ on Persian keyboards. Turn off for English digits."],
+            checked = settings.persianDigits,
+            onCheckedChange = { graph.settings.setPersianDigits(it) },
+        )
+        ToggleRow(
             icon = OrbIcons.Coffee,
             title = strings["Quotes & support"],
             subtitle = strings["While idle, show short quotes in your keyboard language and a support message every 50 quotes."],

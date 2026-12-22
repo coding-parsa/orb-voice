@@ -115,6 +115,8 @@ data class AppSettings(
     val autocorrectEnabled: Boolean = false,
     val swipeEnabled: Boolean = false,
     val doubleSpacePeriod: Boolean = true,
+    /** Persian/Arabic/Urdu keyboards show local digits (۰۱۲۳۴۵۶۷۸۹) by default; can switch to English digits. */
+    val persianDigits: Boolean = true,
     val quotesEnabled: Boolean = true,
     val keyboardLanguage: String? = null,
     /** App UI language: "system" follows the phone language; otherwise an [AppLocale] key. */
@@ -229,6 +231,8 @@ object SettingsRules {
 
     fun setDoubleSpacePeriod(s: AppSettings, enabled: Boolean): AppSettings = s.copy(doubleSpacePeriod = enabled)
 
+    fun setPersianDigits(s: AppSettings, enabled: Boolean): AppSettings = s.copy(persianDigits = enabled)
+
     fun setQuotesEnabled(s: AppSettings, enabled: Boolean): AppSettings = s.copy(quotesEnabled = enabled)
 
     fun setKeyboardLanguage(s: AppSettings, code: String?): AppSettings =
@@ -252,6 +256,7 @@ object SettingsRules {
         autocorrectEnabled = false,
         swipeEnabled = false,
         doubleSpacePeriod = true,
+        persianDigits = true,
     )
 }
 

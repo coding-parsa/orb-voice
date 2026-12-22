@@ -214,6 +214,7 @@ class SettingsRulesTest {
         s = SettingsRules.setAutocorrect(s, true)
         s = SettingsRules.setSwipe(s, true)
         s = SettingsRules.setDoubleSpacePeriod(s, false)
+        s = SettingsRules.setPersianDigits(s, false)
         s = SettingsRules.setQuotesEnabled(s, false)
         s = SettingsRules.setKeyboardLanguage(s, "fa")
 
@@ -230,6 +231,7 @@ class SettingsRulesTest {
         assertTrue(s.autocorrectEnabled)
         assertTrue(s.swipeEnabled)
         assertFalse(s.doubleSpacePeriod)
+        assertFalse(s.persianDigits)
         assertFalse(s.quotesEnabled)
         assertEquals("fa", s.keyboardLanguage)
 
@@ -252,10 +254,18 @@ class SettingsRulesTest {
         assertFalse(reset.autocorrectEnabled)
         assertFalse(reset.swipeEnabled)
         assertTrue(reset.doubleSpacePeriod)
+        assertTrue(reset.persianDigits)
         assertFalse(reset.quotesEnabled)
         // Reset appearance leaves language pins and manual language untouched.
         assertEquals("fa", reset.keyboardLanguage)
         assertEquals(s.pinnedLanguages, reset.pinnedLanguages)
+    }
+
+    @Test
+    fun persianDigitsDefaultsOn() {
+        assertTrue(AppSettings().persianDigits)
+        assertFalse(SettingsRules.setPersianDigits(AppSettings(), false).persianDigits)
+        assertTrue(SettingsRules.setPersianDigits(AppSettings(persianDigits = false), true).persianDigits)
     }
 
     @Test

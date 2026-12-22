@@ -1,20 +1,20 @@
-enHold to speak · %sTap for hands-free · release to stop
-faنگه دار تا حرف بزنی · %sیه بار بزن شروع می‌شه، باز بزن تموم می‌شه
-arاضغط مطولًا للتحدث · %sاضغط للأوامر الصوتية الحرة · أفلت للتوقف
-trBasılı tut ve konuş · %sEller serbest için dokun · durdurmak için bırak
-esMantén pulsado y habla · %sToca para manos libres · suelta para parar
-frMaintenez pour parler · %sTouchez pour mains libres · relâchez pour arrêter
-deGedrückt halten und sprechen · %sTippen für Freisprechen · loslassen zum Stoppen
-ruУдерживайте, чтобы говорить · %sНажмите для свободных рук · отпустите, чтобы остановить
-itTieni premuto per parlare · %sTocca per vivavoce · rilascia per fermare
-ptSegure para falar · %sToque para mãos livres · solte para parar
-zh按住说话 · %s点按免提 · 松开结束
-ja長押しで話す · %sタップでハンズフリー · 離して停止
-ko길게 눌러 말하기 · %s탭하여 핸즈프리 · 놓아서 중지
-hiबोलने के लिए दबाए रखें · %sहैंड्स-फ़्री के लिए टैप करें · रोकने के लिए छोड़ें
-urبولنے کے لیے دبائے رکھیں · %sہینڈز فری کے لیے ٹیپ کریں · روکنے کے لیے چھوڑیں
-heהחזיקו כדי לדבר · %sהקישו למצב ידיים חופשיות · שחררו לעצירה
-nlHoud ingedrukt om te praten · %sTik voor handen vrij · laat los om te stoppen
-plPrzytrzymaj, aby mówić · %sDotknij, aby mówić bez rąk · puść, aby zatrzymać
-ukУтримуйте, щоб говорити · %sТоркніться для вільних рук · відпустіть, щоб зупинити
-idTahan untuk berbicara · %sKetuk untuk bebas tangan · lepas untuk berhenti
+enHold to speak · %sTap for hands-free · release to stopOrb is free and private. If it helps you, buy me a coffee ☕Tap to support Orb
+faنگه دار تا حرف بزنی · %sیه بار بزن شروع می‌شه، باز بزن تموم می‌شهOrb رایگان و خصوصیه. اگه به کارت میاد، یه قهوه مهمونم کن ☕برای حمایت از Orb بزن
+arاضغط مطولًا للتحدث · %sاضغط للأوامر الصوتية الحرة · أفلت للتوقفOrb مجاني وخاص. إذا أفادك، اشترِ لي قهوة ☕اضغط لدعم Orb
+trBasılı tut ve konuş · %sEller serbest için dokun · durdurmak için bırakOrb ücretsiz ve gizlidir. İşine yaradıysa bana bir kahve ısmarla ☕Orb'u desteklemek için dokun
+esMantén pulsado y habla · %sToca para manos libres · suelta para pararOrb es gratis y privado. Si te ayuda, invítame a un café ☕Toca para apoyar a Orb
+frMaintenez pour parler · %sTouchez pour mains libres · relâchez pour arrêterOrb est gratuit et privé. Si cela vous aide, offrez-moi un café ☕Touchez pour soutenir Orb
+deGedrückt halten und sprechen · %sTippen für Freisprechen · loslassen zum StoppenOrb ist kostenlos und privat. Wenn es dir hilft, spendier mir einen Kaffee ☕Tippen, um Orb zu unterstützen
+ruУдерживайте, чтобы говорить · %sНажмите для свободных рук · отпустите, чтобы остановитьOrb бесплатен и приватный. Если он тебе помогает, угости меня кофе ☕Нажми, чтобы поддержать Orb
+itTieni premuto per parlare · %sTocca per vivavoce · rilascia per fermareOrb è gratuito e privato. Se ti aiuta, offrimi un caffè ☕Tocca per sostenere Orb
+ptSegure para falar · %sToque para mãos livres · solte para pararO Orb é grátis e privado. Se ajuda você, me pague um café ☕Toque para apoiar o Orb
+zh按住说话 · %s点按免提 · 松开结束Orb 免费且私密。如果它帮到你，请我喝杯咖啡 ☕点按支持 Orb
+ja長押しで話す · %sタップでハンズフリー · 離して停止Orbは無料でプライベートです。役に立ったらコーヒーをごちそうしてください ☕タップしてOrbを支援
+ko길게 눌러 말하기 · %s탭하여 핸즈프리 · 놓아서 중지Orb는 무료이며 개인적입니다. 도움이 되었다면 커피 한 잔 사주세요 ☕탭하여 Orb 후원하기
+hiबोलने के लिए दबाए रखें · %sहैंड्स-फ़्री के लिए टैप करें · रोकने के लिए छोड़ेंOrb मुफ़्त और निजी है। अगर यह आपके काम आए, तो मुझे एक कॉफ़ी पिलाइए ☕Orb का समर्थन करने के लिए टैप करें
+urبولنے کے لیے دبائے رکھیں · %sہینڈز فری کے لیے ٹیپ کریں · روکنے کے لیے چھوڑیںOrb مفت اور نجی ہے۔ اگر یہ آپ کے کام آئے تو مجھے ایک کافی پلا دیں ☕Orb کی حمایت کے لیے ٹیپ کریں
+heהחזיקו כדי לדבר · %sהקישו למצב ידיים חופשיות · שחררו לעצירהOrb חינמי ופרטי. אם הוא עוזר לך, קנה לי קפה ☕הקישו כדי לתמוך ב-Orb
+nlHoud ingedrukt om te praten · %sTik voor handen vrij · laat los om te stoppenOrb is gratis en privé. Als het je helpt, trakteer me op een koffie ☕Tik om Orb te steunen
+plPrzytrzymaj, aby mówić · %sDotknij, aby mówić bez rąk · puść, aby zatrzymaćOrb jest darmowy i prywatny. Jeśli Ci pomaga, postaw mi kawę ☕Dotknij, aby wesprzeć Orb
+ukУтримуйте, щоб говорити · %sТоркніться для вільних рук · відпустіть, щоб зупинитиOrb безкоштовний і приватний. Якщо він тобі допомагає, пригости мене кавою ☕Торкніться, щоб підтримати Orb
+idTahan untuk berbicara · %sKetuk untuk bebas tangan · lepas untuk berhentiOrb gratis dan privat. Jika membantu, traktir saya kopi ☕Ketuk untuk mendukung Orb

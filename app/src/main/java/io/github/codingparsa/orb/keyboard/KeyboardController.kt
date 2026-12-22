@@ -363,6 +363,11 @@ class KeyboardController(
 
     fun onSpace() {
         val ed = editor ?: return
+        val fromSymbols = panel == KeyboardPanel.SYMBOLS
+        if (fromSymbols) {
+            panel = KeyboardPanel.KEYS
+            symbolsPage = 0
+        }
         if (currentWord.isEmpty()) {
             clearSpellHint(recordRejection = true)
         } else {
@@ -423,6 +428,7 @@ class KeyboardController(
             ed.deleteBackward(1)
             ed.commitText(". ")
             previousWord = null
+            if (layout.hasCase && shift != ShiftMode.CAPS_LOCK) shift = ShiftMode.SHIFTED
         } else {
             ed.commitText(" ")
         }
@@ -447,7 +453,12 @@ class KeyboardController(
         }
         ed.performEnter(enterAction)
         previousWord = null
+        val fromSymbols = panel == KeyboardPanel.SYMBOLS
         resetTransientState(keepPanel = true)
+        if (fromSymbols) {
+            panel = KeyboardPanel.KEYS
+            symbolsPage = 0
+        }
         if (layout.hasCase && shift != ShiftMode.CAPS_LOCK) shift = ShiftMode.OFF
         publish()
     }

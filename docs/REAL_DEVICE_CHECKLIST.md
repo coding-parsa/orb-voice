@@ -1,4 +1,4 @@
-# Orb v0.2.9 — real-device test checklist
+# Orb v0.3.0 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
@@ -317,6 +317,17 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
+## v0.3.0 centered/symbols checks (agent pass completed 2026-12-22, Redmi Note 10 Pro, Android 13)
+
+- [x] Helper and quote copy centered in keyboard language; author accent color only, no `—` dash.
+- [x] Language chip removed beside the mic; long-press globe opens FA/EN/settings fan (short tap still cycles).
+- [x] Recorded quote transition (lightning) spans entire voice bar behind the mic.
+- [x] FA symbols show `؟ ، ؛ ٪ «»` and `۱۲۳۴۵۶۷۸۹۰`; tapping `؟` then space inserted space and returned to letters.
+- [x] EN symbols show ASCII punctuation and no `؟،؛٪«»`; space returned to letters.
+- [x] Settings → Keyboard typing shows **Persian digits** toggle ON by default.
+- [x] Quote rotation still ~15–22 s; helper only within first 2 days (window unit-tested).
+- [ ] Optional owner check: toggle Persian digits OFF and confirm English digits; wait 50 quotes for support slide in FA/EN (unit-tested).
+
 ## v0.2.9 localized-helper checks (agent pass completed 2026-12-22, Redmi Note 10 Pro, Android 13)
 
 - [x] English keyboard helper is in English (`Hold to speak · English` / `Tap for hands-free · release to stop`).
@@ -399,7 +410,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.2.9: e49baadc…) |
+| APK SHA-256 verified | yes / no (v0.3.0: f6c1ad20…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 

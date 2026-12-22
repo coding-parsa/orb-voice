@@ -522,7 +522,8 @@ class ImeController(context: Context, private val graph: AppGraph) {
         }
     }
 
-    fun onChipTap() {
+    /** Toggles the language/Orb-settings fan (long-press the globe key; the old chip was removed). */
+    fun onLanguageFanTap() {
         when (machine.phase) {
             is DictationPhase.Loading, is DictationPhase.Recording, is DictationPhase.Finishing -> return
             else -> Unit

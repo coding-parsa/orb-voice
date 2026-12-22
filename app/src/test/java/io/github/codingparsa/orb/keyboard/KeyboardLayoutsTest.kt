@@ -134,22 +134,65 @@ class KeyboardLayoutsTest {
         assertEquals("japanese", KeyboardLayouts.languageFor("ja-Kana").layoutId)
     }
 
+    private fun symbolChars(page: Int, lang: String, localDigits: Boolean = true): List<String> =
+        KeyboardLayouts.symbolsRows(page, lang, localDigits)
+            .flatten()
+            .mapNotNull { (it.action as? KeyAction.Char)?.text }
+
     @Test
     fun symbolsLayerHasDigitsAndPunctuationAcrossTwoPages() {
-        val page0 = KeyboardLayouts.symbolsRows(0).flatten().mapNotNull { (it.action as? KeyAction.Char)?.text }
-        val page1 = KeyboardLayouts.symbolsRows(1).flatten().mapNotNull { (it.action as? KeyAction.Char)?.text }
-        val all = (page0 + page1 + listOf(".", ",")).toSet()
+        val page0 = symbolChars(0, "en")
+        val page1 = symbolChars(1, "en")
+        val bottom = KeyboardLayouts.symbolsBottomRow(0, "en")
+            .mapNotNull { (it.action as? KeyAction.Char)?.text }
+        val all = (page0 + page1 + bottom).toSet()
         for (d in '0'..'9') assertTrue("missing digit $d", d.toString() in all)
-        // Every standard ASCII punctuation symbol is reachable on one of the two symbol pages.
+        // Every standard ASCII punctuation symbol is reachable on one of the two English symbol pages.
         val asciiPunctuation = "!\"#\$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
         for (p in asciiPunctuation) assertTrue("missing ASCII symbol $p", p.toString() in all)
-        for (p in listOf("؟", "،", "؛", "٪", "€", "£", "¥", "©", "™", "✓", "×", "÷", "±")) {
+        for (p in listOf("€", "£", "¥", "©", "™", "✓", "×", "÷", "±")) {
             assertTrue("missing symbol $p", p in all)
         }
-        assertTrue(KeyboardLayouts.symbolsRows(0).flatten().any { it.action == KeyAction.Backspace })
-        assertTrue(KeyboardLayouts.symbolsRows(1).flatten().any { it.action == KeyAction.Backspace })
-        assertTrue(KeyboardLayouts.symbolsBottomRow(0).any { it.action == KeyAction.SymbolsPage && it.label == "#+=" })
-        assertTrue(KeyboardLayouts.symbolsBottomRow(1).any { it.action == KeyAction.SymbolsPage && it.label == "123" })
+        // Language-specific punctuation must not leak into the English symbol layer.
+        for (p in listOf("؟", "،", "؛", "٪", "«", "»")) {
+            assertFalse("English symbols should not contain $p", p in all)
+        }
+        assertTrue(KeyboardLayouts.symbolsRows(0, "en").flatten().any { it.action == KeyAction.Backspace })
+        assertTrue(KeyboardLayouts.symbolsRows(1, "en").flatten().any { it.action == KeyAction.Backspace })
+        assertTrue(KeyboardLayouts.symbolsBottomRow(0, "en").any { it.action == KeyAction.SymbolsPage && it.label == "#+=" })
+        assertTrue(KeyboardLayouts.symbolsBottomRow(1, "en").any { it.action == KeyAction.SymbolsPage && it.label == "123" })
+    }
+
+    @Test
+    fun persianSymbolsUsePersianPunctuationAndDigitsByDefault() {
+        val fa0 = symbolChars(0, "fa")
+        val fa1 = symbolChars(1, "fa")
+        val faComma = KeyboardLayouts.symbolsBottomRow(0, "fa").first { (it.action as? KeyAction.Char)?.text == "،" }
+        assertEquals(listOf(","), faComma.popups)
+        val allFa = (fa0 + fa1 + listOf("،", ".")).toSet()
+        for (p in listOf("؟", "،", "؛", "٪", "«", "»")) {
+            assertTrue("missing Persian symbol $p", p in allFa)
+        }
+        for (d in "۰۱۲۳۴۵۶۷۸۹") assertTrue("missing Persian digit $d", d.toString() in fa0)
+        for (d in '0'..'9') assertFalse("English digit $d leaked into default Persian symbols", d.toString() in allFa)
+        // Long-press on a Persian digit offers the English digit, and vice versa.
+        val five = KeyboardLayouts.symbolsRows(0, "fa").first().first { (it.action as? KeyAction.Char)?.text == "۵" }
+        assertEquals(listOf("5"), five.popups)
+        val englishFive = KeyboardLayouts.symbolsRows(0, "fa", localDigits = false).first()
+            .first { (it.action as? KeyAction.Char)?.text == "5" }
+        assertEquals(listOf("۵"), englishFive.popups)
+        // Turning the setting off gives English digits while keeping Persian punctuation.
+        val faLatin = symbolChars(0, "fa", localDigits = false)
+        for (d in '0'..'9') assertTrue("missing English digit $d when local digits off", d.toString() in faLatin)
+        for (d in "۰۱۲۳۴۵۶۷۸۹") assertFalse(d.toString() in faLatin)
+        assertTrue("؟" in faLatin)
+        // Arabic uses Arabic-Indic digits by default, Urdu uses Persian-style digits.
+        for (d in "٠١٢٣٤٥٦٧٨٩") assertTrue("missing Arabic-Indic digit $d", d.toString() in symbolChars(0, "ar-EG"))
+        for (d in "۰۱۲۳۴۵۶۷۸۹") assertTrue("missing Urdu digit $d", d.toString() in symbolChars(0, "ur"))
+        // Spanish keeps inverted punctuation; English does not.
+        val es = symbolChars(0, "es")
+        assertTrue("¿" in es && "¡" in es)
+        assertFalse("¿" in symbolChars(0, "en"))
     }
 
     @Test

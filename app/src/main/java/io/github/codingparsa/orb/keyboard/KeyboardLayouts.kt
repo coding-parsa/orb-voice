@@ -19,32 +19,101 @@ object KeyboardLayouts {
         KeySpec("⏎", KeyAction.Enter, weight = 1.45f, modifier = true),
     )
 
-    val symbolsBottomRow: List<KeySpec> get() = symbolsBottomRow(0)
+    val symbolsBottomRow: List<KeySpec> get() = symbolsBottomRow(0, "en")
 
-    fun symbolsBottomRow(page: Int): List<KeySpec> = listOf(
-        KeySpec("ABC", KeyAction.Letters, weight = 1.25f, modifier = true),
-        KeySpec(if (page == 1) "123" else "#+=", KeyAction.SymbolsPage, weight = 1.1f, modifier = true),
-        KeySpec(",", KeyAction.Char(","), weight = 0.85f),
-        KeySpec("☺", KeyAction.Emoji, weight = 0.85f, modifier = true),
-        KeySpec("🌐", KeyAction.LanguageSwitch, weight = 0.85f, modifier = true),
-        KeySpec("space", KeyAction.Space, weight = 3.4f, modifier = true),
-        KeySpec(".", KeyAction.Char("."), weight = 0.8f),
-        KeySpec("⏎", KeyAction.Enter, weight = 1.25f, modifier = true),
+    fun symbolsBottomRow(page: Int, languageCode: String? = "en"): List<KeySpec> {
+        val profile = symbolProfile(languageCode)
+        val commaKey = if (profile.arabicScript) {
+            KeySpec("،", KeyAction.Char("،"), weight = 0.85f, popups = listOf(","))
+        } else {
+            KeySpec(",", KeyAction.Char(","), weight = 0.85f)
+        }
+        return listOf(
+            KeySpec("ABC", KeyAction.Letters, weight = 1.25f, modifier = true),
+            KeySpec(if (page == 1) "123" else "#+=", KeyAction.SymbolsPage, weight = 1.1f, modifier = true),
+            commaKey,
+            KeySpec("☺", KeyAction.Emoji, weight = 0.85f, modifier = true),
+            KeySpec("🌐", KeyAction.LanguageSwitch, weight = 0.85f, modifier = true),
+            KeySpec("space", KeyAction.Space, weight = 3.4f, modifier = true),
+            KeySpec(".", KeyAction.Char("."), weight = 0.8f),
+            KeySpec("⏎", KeyAction.Enter, weight = 1.25f, modifier = true),
+        )
+    }
+
+    val symbolsRows: List<List<KeySpec>> get() = symbolsRows(0, "en", true)
+
+    private data class SymbolProfile(
+        val arabicScript: Boolean,
+        val localDigits: String,
+        val latinDigits: String = "1234567890",
+        val spanish: Boolean = false,
+        val cyrillicExtra: Boolean = false,
     )
 
-    val symbolsRows: List<List<KeySpec>> get() = symbolsRows(0)
+    private fun symbolProfile(languageCode: String?): SymbolProfile {
+        val raw = languageCode?.trim()?.lowercase().orEmpty()
+        val code = when {
+            raw.startsWith("ar") -> "ar"
+            raw.startsWith("fa") -> "fa"
+            raw.startsWith("ur") -> "ur"
+            raw == "ku-sorani" || raw == "ckb" -> "ckb"
+            raw.startsWith("es") -> "es"
+            raw.startsWith("ru") -> "ru"
+            raw.startsWith("uk") -> "uk"
+            else -> raw.substringBefore('-').substringBefore('_')
+        }
+        return when (code) {
+            "fa", "ur" -> SymbolProfile(arabicScript = true, localDigits = "۱۲۳۴۵۶۷۸۹۰")
+            "ar", "ckb" -> SymbolProfile(arabicScript = true, localDigits = "١٢٣٤٥٦٧٨٩٠")
+            "es" -> SymbolProfile(arabicScript = false, localDigits = "1234567890", spanish = true)
+            "ru", "uk" -> SymbolProfile(arabicScript = false, localDigits = "1234567890", cyrillicExtra = true)
+            else -> SymbolProfile(arabicScript = false, localDigits = "1234567890")
+        }
+    }
 
-    fun symbolsRows(page: Int): List<List<KeySpec>> = if (page == 1) {
-        listOf(
-            charKeys("~`|•√π÷×±٪%", emptyMap()),
-            charKeys("£¢€¥^°={}\\", emptyMap()),
-            charKeys("©®™✓[]<>؛", emptyMap()) + backspaceKey,
-        )
-    } else {
-        listOf(
-            charKeys("1234567890", emptyMap()),
+    private fun digitKeys(profile: SymbolProfile, useLocalDigits: Boolean): List<KeySpec> {
+        val primary = if (useLocalDigits) profile.localDigits else profile.latinDigits
+        val alternate = if (useLocalDigits) profile.latinDigits else profile.localDigits
+        val hasAlternate = primary != alternate
+        return primary.mapIndexed { index, ch ->
+            val alt = if (hasAlternate) listOf(alternate[index].toString()) else emptyList()
+            KeySpec(label = ch.toString(), action = KeyAction.Char(ch.toString()), popups = alt)
+        }
+    }
+
+    fun symbolsRows(
+        page: Int,
+        languageCode: String? = "en",
+        localDigits: Boolean = true,
+    ): List<List<KeySpec>> {
+        val profile = symbolProfile(languageCode)
+        if (page == 1) {
+            val row1 = if (profile.arabicScript) "~`|•√π÷×±٪%" else "~`|•√π÷×±‰%"
+            val row3 = if (profile.arabicScript) "©®™✓[]<>؛" else "©®™✓[]<>§"
+            return listOf(
+                charKeys(if (profile.cyrillicExtra) row1 + "№" else row1, emptyMap()),
+                charKeys("£¢€¥^°={}\\", emptyMap()),
+                charKeys(row3, emptyMap()) + backspaceKey,
+            )
+        }
+        val lastRow = when {
+            profile.arabicScript -> charKeys(
+                "*\"'«»!؟،؛:",
+                mapOf(
+                    "؟" to listOf("?"),
+                    "،" to listOf(","),
+                    "؛" to listOf(";"),
+                    "«" to listOf("\""),
+                    "»" to listOf("\""),
+                ),
+            )
+            profile.spanish -> charKeys("*\"':;!?¿¡", mapOf("¿" to listOf("?"), "¡" to listOf("!")))
+            else -> charKeys("*\"':;!?", emptyMap())
+        }
+        return listOf(
+            digitKeys(profile, localDigits),
             charKeys("@#\$_&-+()/", emptyMap()),
-            charKeys("*\"':;!?؟،", emptyMap()) + backspaceKey,
+            lastRow + backspaceKey,
         )
     }
 

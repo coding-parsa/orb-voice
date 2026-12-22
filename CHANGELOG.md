@@ -3,6 +3,80 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-22
+
+Centered keyboard-language copy, language chip removal, full-bar quote
+transitions, language-specific symbols/digits and smart typing flow.
+Pre-release, ARM Android 8.0+, non-debuggable R8-minified build signed with the
+committed pre-release key. Installs as `io.github.codingparsa.orb`, version
+`0.3.0`, versionCode 13.
+
+Release artifact: `orb-voice-v0.3.0.apk`, **7,405,291 bytes**, SHA-256
+`f6c1ad20e7536f033323bb770001c568055544b9c2b4ed50e9db8c3dfb2fb83d`.
+
+### Changed
+
+- **Helper, support and quotes: keyboard language + centered.** The first-use
+  helper, periodic support request and quote slides all use the active
+  keyboard language and are center-aligned (text, author and support CTA). Quote
+  authors are shown only in accent color; the `—` prefix was removed. Support
+  slide/CTA strings now come from `voice_hints.txt` per keyboard language (app
+  UI fallback for uncurated languages).
+- **Language chip removed.** The circular `EN`/`FA` shortcut beside the mic is
+  gone. The language/Orb-settings fan opens by **long-pressing the globe key**
+  (short tap still cycles pinned languages).
+- **Quote transitions cover the full voice bar.** `QuoteBarEffectOverlay` is
+  rendered as the bottom layer of the voice-bar section, with text, quick
+  bubbles and the mic drawn above it, so the 24 transition effects span the full
+  width/height and pass behind the mic. The bar is clipped so effects do not
+  bleed into the keys.
+- **Language-specific symbols & digits.** `symbolsRows`/`symbolsBottomRow`
+  accept the keyboard language and digit preference:
+  - Persian/Urdu/Arabic/Sorani show `؟ ، ؛ ٪ «»` with `،` bottom-row comma
+    (long-press `,`); English/French/Spanish symbol pages no longer include
+    Persian punctuation.
+  - Persian/Urdu digits `۱۲۳۴۵۶۷۸۹۰`, Arabic/Sorani `١٢٣٤٥٦٧٨٩٠` by default;
+    long-press offers the other digit script.
+  - Spanish adds `¿¡`; Russian/Ukrainian add `№`; non-RTL pages use `‰`/`§`
+    instead of Arabic `٪`/`؛` while keeping all ASCII punctuation reachable.
+  - New Settings → Keyboard typing **Persian digits** toggle, default **ON**
+    (`keyboard_persian_digits`), switchable to English digits; translated in
+    all 7 app locales.
+- **Smart typing flow (Gboard-style):**
+  - Space in the symbols panel inserts a space, returns to letters and resets
+    to symbol page 0 (auto-capitalization from the punctuation is preserved).
+  - Enter in the symbols panel performs the action/newline and returns to
+    letters on page 0.
+  - Double-space period now also auto-capitalizes the next sentence; sentence
+    punctuation `.!?؟` already schedules Shift and continues to do so from
+    symbol keys.
+  - Long-press commune/digit popups, shift double-tap caps lock,
+    hold-to-repeat/accelerating backspace, suggestions/personal model, swipe
+    (optional), emoji recents/search and mixed voice+typing remain.
+- Added spec `docs/specs/orb-v0.3.0-centered-quotes-symbols.md`.
+
+### Verification
+
+- Local: **226 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **226 tests, 0 failures, 0 errors, 0 skipped** with host engine; lint
+  **0 errors, 35 warnings**; script tests pass; `verify-apk.sh` passes for
+  debug (17,598,044 bytes, SHA-256
+  `124f1aa37b19459779ccb22540f4ed49dc41596bed9c6624f93363d33f9050f6`) and
+  release APKs.
+- New coverage: language-specific symbols (English excludes `؟،؛٪«»`, Persian
+  has them + Persian digits by default and English digits when toggled),
+  Arabic-Indic/Urdu digits, Spanish inverted punctuation, long-press digit
+  alternates, symbols+space returning to letters, symbols+Enter returning,
+  double-space auto-capitalization, Persian digit input, Persian-digits setting
+  default/setter/reset.
+- **Physical Redmi Note 10 Pro (Android 13):** helper/quotes centered in FA and
+  EN with author accent only; no language chip; long-press globe opens the
+  EN/FA/settings fan; FA symbols show `؟ ، ؛` + Persian digits and `؟` + space
+  returns to letters; EN symbols have no Persian punctuation; Settings shows
+  Persian digits toggle ON; screen-recorded transition frames show lightning
+  spanning the full voice bar behind the mic. 48-hour helper expiry remains
+  unit-tested.
+
 ## [0.2.9] - 2026-12-22
 
 Localized helper + first-2-days helper hint. Pre-release, ARM Android 8.0+,

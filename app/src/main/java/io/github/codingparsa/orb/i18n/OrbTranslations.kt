@@ -300,6 +300,8 @@ private val faStrings: Map<String, String> = mapOf(
     "Bitcoin" to "بیت‌کوین",
     "Orb is free and private. If it helps you, buy me a coffee ☕" to "Orb رایگان و خصوصیه. اگه به کارت میاد، یه قهوه مهمونم کن ☕",
     "Tap to support Orb" to "برای حمایت از Orb بزن",
+    "Persian digits" to "اعداد فارسی",
+    "Show ۰۱۲۳۴۵۶۷۸۹ on Persian keyboards. Turn off for English digits." to "اعداد فارسی (۰۱۲۳۴۵۶۷۸۹) روی کیبورد فارسی نشون داده بشه. اگه اعداد انگلیسی می‌خوای خاموشش کن.",
 )
 
 private val arStrings: Map<String, String> = mapOf(
@@ -591,6 +593,8 @@ private val arStrings: Map<String, String> = mapOf(
     "Bitcoin" to "بيتكوين",
     "Orb is free and private. If it helps you, buy me a coffee ☕" to "Orb مجاني وخاص. إذا أفادك، اشترِ لي قهوة ☕",
     "Tap to support Orb" to "اضغط لدعم Orb",
+    "Persian digits" to "الأرقام الفارسية",
+    "Show ۰۱۲۳۴۵۶۷۸۹ on Persian keyboards. Turn off for English digits." to "إظهار ۰۱۲۳۴۵۶۷۸۹ في لوحات المفاتيح الفارسية. أوقفها لاستخدام الأرقام الإنجليزية.",
 )
 
 private val trStrings: Map<String, String> = mapOf(
@@ -882,6 +886,8 @@ private val trStrings: Map<String, String> = mapOf(
     "Bitcoin" to "Bitcoin",
     "Orb is free and private. If it helps you, buy me a coffee ☕" to "Orb ücretsiz ve gizlidir. İşine yaradıysa bana bir kahve ısmarla ☕",
     "Tap to support Orb" to "Orb'u desteklemek için dokun",
+    "Persian digits" to "Farsça rakamlar",
+    "Show ۰۱۲۳۴۵۶۷۸۹ on Persian keyboards. Turn off for English digits." to "Farsça klavyelerde ۰۱۲۳۴۵۶۷۸۹ gösterilsin. İngilizce rakamlar için kapatın.",
 )
 
 private val esStrings: Map<String, String> = mapOf(
@@ -1173,6 +1179,8 @@ private val esStrings: Map<String, String> = mapOf(
     "Bitcoin" to "Bitcoin",
     "Orb is free and private. If it helps you, buy me a coffee ☕" to "Orb es gratis y privado. Si te ayuda, invítame a un café ☕",
     "Tap to support Orb" to "Toca para apoyar a Orb",
+    "Persian digits" to "Dígitos persas",
+    "Show ۰۱۲۳۴۵۶۷۸۹ on Persian keyboards. Turn off for English digits." to "Mostrar ۰۱۲۳۴۵۶۷۸۹ en los teclados persas. Desactívalo para usar dígitos ingleses.",
 )
 
 private val frStrings: Map<String, String> = mapOf(
@@ -1464,6 +1472,8 @@ private val frStrings: Map<String, String> = mapOf(
     "Bitcoin" to "Bitcoin",
     "Orb is free and private. If it helps you, buy me a coffee ☕" to "Orb est gratuit et privé. Si cela vous aide, offrez-moi un café ☕",
     "Tap to support Orb" to "Touchez pour soutenir Orb",
+    "Persian digits" to "Chiffres persans",
+    "Show ۰۱۲۳۴۵۶۷۸۹ on Persian keyboards. Turn off for English digits." to "Afficher ۰۱۲۳۴۵۶۷۸۹ sur les claviers persans. Désactivez pour des chiffres anglais.",
 )
 
 private val deStrings: Map<String, String> = mapOf(
@@ -1755,5 +1765,7 @@ private val deStrings: Map<String, String> = mapOf(
     "Bitcoin" to "Bitcoin",
     "Orb is free and private. If it helps you, buy me a coffee ☕" to "Orb ist kostenlos und privat. Wenn es dir hilft, spendier mir einen Kaffee ☕",
     "Tap to support Orb" to "Tippen, um Orb zu unterstützen",
+    "Persian digits" to "Persische Ziffern",
+    "Show ۰۱۲۳۴۵۶۷۸۹ on Persian keyboards. Turn off for English digits." to "۰۱۲۳۴۵۶۷۸۹ auf persischen Tastaturen anzeigen. Zum Ausschalten für englische Ziffern.",
 )
 

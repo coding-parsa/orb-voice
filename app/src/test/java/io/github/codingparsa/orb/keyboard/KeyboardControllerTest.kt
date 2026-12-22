@@ -198,6 +198,70 @@ class KeyboardControllerTest {
     }
 
     @Test
+    fun spaceInSymbolsInsertsSpaceThenReturnsToLettersAndAutoCapitalizes() {
+        val h = Harness()
+        val c = controller(h)
+        type(c, "hi")
+        c.onKey(KeyboardLayouts.latin.bottomRow.first { it.action == KeyAction.Symbols })
+        assertEquals(KeyboardPanel.SYMBOLS, c.state.value.panel)
+        val question = KeyboardLayouts.symbolsRows(0, "en").flatten()
+            .first { (it.action as? KeyAction.Char)?.text == "?" }
+        c.onKey(question)
+        assertEquals("hi?", h.editor.text.toString())
+        assertEquals(ShiftMode.SHIFTED, c.state.value.shift)
+        c.onSpace()
+        assertEquals("hi? ", h.editor.text.toString())
+        assertEquals(KeyboardPanel.KEYS, c.state.value.panel)
+        assertEquals(0, c.state.value.symbolsPage)
+        // Next sentence starts capitalized after the symbol + space flow.
+        c.onCharInput("n")
+        assertEquals("hi? N", h.editor.text.toString())
+        assertEquals(ShiftMode.OFF, c.state.value.shift)
+    }
+
+    @Test
+    fun enterInSymbolsPerformsActionAndReturnsToLetters() {
+        val h = Harness(editor = FakeKeyboardEditor(enterAction = EnterAction.SEARCH))
+        val c = controller(h)
+        c.onKey(KeyboardLayouts.latin.bottomRow.first { it.action == KeyAction.Symbols })
+        c.onKey(KeyboardLayouts.symbolsBottomRow(0).first { it.action == KeyAction.SymbolsPage })
+        assertEquals(1, c.state.value.symbolsPage)
+        c.onKey(KeyboardLayouts.symbolsBottomRow(1).first { it.action == KeyAction.Enter })
+        assertEquals(listOf(EnterAction.SEARCH), h.editor.performedEnters)
+        assertEquals(KeyboardPanel.KEYS, c.state.value.panel)
+        assertEquals(0, c.state.value.symbolsPage)
+    }
+
+    @Test
+    fun doubleSpacePeriodAutoCapitalizesNextSentence() {
+        val h = Harness()
+        val c = controller(h)
+        type(c, "hi")
+        h.now = 5000L
+        c.onSpace()
+        h.now = 5200L
+        c.onSpace()
+        assertEquals("hi. ", h.editor.text.toString())
+        assertEquals(ShiftMode.SHIFTED, c.state.value.shift)
+        c.onCharInput("t")
+        assertEquals("hi. T", h.editor.text.toString())
+        assertEquals(ShiftMode.OFF, c.state.value.shift)
+    }
+
+    @Test
+    fun persianDigitSymbolsCommitPersianDigits() {
+        val h = Harness(settings = AppSettings(keyboardLanguage = "fa", persianDigits = true))
+        val c = controller(h)
+        c.sync(null)
+        c.onKey(KeyboardLayouts.languageFor("fa")?.let { KeyboardLayouts.layoutFor("fa").bottomRow.first { it.action == KeyAction.Symbols } }!!)
+        assertEquals(KeyboardPanel.SYMBOLS, c.state.value.panel)
+        val seven = KeyboardLayouts.symbolsRows(0, "fa", true).flatten()
+            .first { (it.action as? KeyAction.Char)?.text == "۷" }
+        c.onKey(seven)
+        assertEquals("۷", h.editor.text.toString())
+    }
+
+    @Test
     fun emojiSearchInsertRecentsAndPasswordPrivacy() {
         val h = Harness()
         val c = controller(h)

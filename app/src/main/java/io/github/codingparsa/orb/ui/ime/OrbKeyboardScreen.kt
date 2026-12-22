@@ -57,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -271,9 +272,20 @@ fun OrbKeyboardScreen(
         } else null
     }
 
-    val touchRows = remember(keyboardState.panel, keyboardState.layout, keyboardState.secondaryPage, keyboardState.symbolsPage) {
+    val touchRows = remember(
+        keyboardState.panel,
+        keyboardState.layout,
+        keyboardState.secondaryPage,
+        keyboardState.symbolsPage,
+        keyboardState.languageCode,
+        settings.persianDigits,
+    ) {
         val rows = if (keyboardState.panel == KeyboardPanel.SYMBOLS) {
-            KeyboardLayouts.symbolsRows(keyboardState.symbolsPage) + listOf(KeyboardLayouts.symbolsBottomRow(keyboardState.symbolsPage))
+            KeyboardLayouts.symbolsRows(
+                keyboardState.symbolsPage,
+                keyboardState.languageCode,
+                settings.persianDigits,
+            ) + listOf(KeyboardLayouts.symbolsBottomRow(keyboardState.symbolsPage, keyboardState.languageCode))
         } else {
             val letterRows = if (keyboardState.secondaryPage && keyboardState.layout.secondaryRows != null) {
                 keyboardState.layout.secondaryRows!!
@@ -295,6 +307,9 @@ fun OrbKeyboardScreen(
                     controller.onTypingFeedback()
                     controller.onSwipeDecoded(word)
                 }
+            },
+            onLongPress = { key ->
+                if (key.action == KeyAction.LanguageSwitch) controller.onLanguageFanTap()
             },
         )
     }
@@ -521,7 +536,9 @@ private fun VoiceBar(
     val recording = phase is DictationPhase.Recording
     val loading = phase is DictationPhase.Loading
     val finishing = phase is DictationPhase.Finishing
-    val canOpenArc = state.pinned.isNotEmpty() && (phase is DictationPhase.Idle || phase is DictationPhase.Error)
+    val active = state.active
+    val keyboardHint = voiceHintCatalog.hintFor(quoteLanguage)
+    val overlayState = remember { QuoteOverlayState() }
     val bubble: @Composable () -> Unit = {
         Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
             VoiceBubble(
@@ -533,44 +550,11 @@ private fun VoiceBar(
             )
         }
     }
-    val active = state.active
-    val languageChip: @Composable () -> Unit = {
-        if (active != null) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .clickable(
-                        enabled = canOpenArc,
-                        role = Role.Button,
-                        onClick = { controller.onChipTap() },
-                    )
-                    .semantics { contentDescription = strings.f("Language: %s", active.name) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(palette.key)
-                        .border(1.dp, palette.border, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = active.short,
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 10.sp),
-                        color = palette.keyText,
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-    }
     val textBlock: @Composable RowScope.() -> Unit = {
         val idleHint = phase is DictationPhase.Idle && active != null
         val helperAllowed = remember { controller.helperHintAllowed() }
         var idleHintVisible by remember { mutableStateOf(helperAllowed) }
-        LaunchedEffect(active?.code, voiceOnRight, helperAllowed) {
+        LaunchedEffect(active?.code, quoteLanguage, helperAllowed) {
             if (active != null) {
                 if (helperAllowed) {
                     idleHintVisible = true
@@ -581,28 +565,41 @@ private fun VoiceBar(
                 }
             }
         }
-        val localizedHint = active?.let { voiceHintCatalog.hintFor(it.code) }
-        val holdText = localizedHint?.hold?.replace("%s", active?.nativeName.orEmpty())
-            ?: strings.f("Hold to speak · %s", if (strings.locale == io.github.codingparsa.orb.i18n.AppLocale.ENGLISH) active?.name.orEmpty() else active?.nativeName.orEmpty())
-        val tapText = localizedHint?.tap ?: strings["Tap for hands-free · release to stop"]
+        val holdText = keyboardHint?.hold?.replace("%s", active?.nativeName.orEmpty())
+            ?: strings.f(
+                "Hold to speak · %s",
+                if (strings.locale == io.github.codingparsa.orb.i18n.AppLocale.ENGLISH) active?.name.orEmpty() else active?.nativeName.orEmpty(),
+            )
+        val tapText = keyboardHint?.tap ?: strings["Tap for hands-free · release to stop"]
+        val supportText = keyboardHint?.support?.takeIf { it.isNotBlank() }
+            ?: strings["Orb is free and private. If it helps you, buy me a coffee ☕"]
+        val supportCta = keyboardHint?.supportCta?.takeIf { it.isNotBlank() }
+            ?: strings["Tap to support Orb"]
         Column(Modifier.weight(1f)) {
             if (idleHint) {
-                Box(Modifier.fillMaxWidth().height((barHeightDp - 8f).dp), contentAlignment = Alignment.CenterStart) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height((barHeightDp - 8f).dp),
+                    contentAlignment = Alignment.Center,
+                ) {
                     if (idleHintVisible) {
-                        Column {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = holdText,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = palette.keyText,
+                                textAlign = TextAlign.Center,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.fillMaxWidth(),
                             )
                             Text(
                                 text = tapText,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = palette.hint,
+                                textAlign = TextAlign.Center,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
                     }
@@ -612,9 +609,10 @@ private fun VoiceBar(
                             catalog = quoteCatalog,
                             languageCode = quoteLanguage,
                             palette = palette,
-                            supportText = strings["Orb is free and private. If it helps you, buy me a coffee ☕"],
-                            supportCta = strings["Tap to support Orb"],
+                            supportText = supportText,
+                            supportCta = supportCta,
                             onSupportTap = { controller.onSupportTap() },
+                            overlayState = overlayState,
                             expanded = barHeightDp > 60f,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -627,21 +625,25 @@ private fun VoiceBar(
                     loading -> strings["Getting the engine ready…"] to strings["On-device model loading"]
                     phase is DictationPhase.Error -> strings["Dictation problem"] to strings["Tap the bubble to try again"]
                     state.active == null -> strings["Touch typing ready"] to strings["Add a voice model to dictate"]
-                    else -> strings.f("Hold to speak · %s", if (strings.locale == io.github.codingparsa.orb.i18n.AppLocale.ENGLISH) state.active.name else state.active.nativeName) to strings["Tap for hands-free · release to stop"]
+                    else -> holdText to tapText
                 }
                 Text(
                     text = headline,
                     style = MaterialTheme.typography.labelMedium,
                     color = palette.keyText,
+                    textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
                     text = sub,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (recording) palette.accent else palette.hint,
+                    textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
@@ -681,24 +683,29 @@ private fun VoiceBar(
             }
         }
     }
-    Row(
-        modifier = Modifier.fillMaxWidth().height(barHeightDp.dp).padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Box(
+        modifier = Modifier.fillMaxWidth().height(barHeightDp.dp).clipToBounds(),
     ) {
-        if (voiceOnRight) {
-            textBlock()
-            quickVoiceBubbles()
-            Spacer(Modifier.width(2.dp))
-            languageChip()
-            Spacer(Modifier.width(2.dp))
-            bubble()
-        } else {
-            bubble()
-            Spacer(Modifier.width(2.dp))
-            languageChip()
-            Spacer(Modifier.width(2.dp))
-            quickVoiceBubbles()
-            textBlock()
+        QuoteBarEffectOverlay(
+            state = overlayState,
+            palette = palette,
+            modifier = Modifier.matchParentSize(),
+        )
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (voiceOnRight) {
+                textBlock()
+                quickVoiceBubbles()
+                Spacer(Modifier.width(2.dp))
+                bubble()
+            } else {
+                bubble()
+                Spacer(Modifier.width(2.dp))
+                quickVoiceBubbles()
+                textBlock()
+            }
         }
     }
 }
@@ -1005,6 +1012,7 @@ private class KeyCallbacks(
     val onKey: (KeySpec) -> Unit,
     val onPopupChar: (String) -> Unit,
     val onSwipe: (List<SwipePoint>, Map<Char, SwipePoint>) -> Unit,
+    val onLongPress: (KeySpec) -> Unit = {},
 )
 
 private fun computeKeyRects(rows: List<List<KeySpec>>, widthDp: Float, rowHeightDp: Float): Pair<List<KeyRect>, Float> {
@@ -1059,6 +1067,7 @@ private fun TouchKeys(
     val flowOnKey by rememberUpdatedState(callbacks.onKey)
     val flowOnPopup by rememberUpdatedState(callbacks.onPopupChar)
     val flowOnSwipe by rememberUpdatedState(callbacks.onSwipe)
+    val flowOnLongPress by rememberUpdatedState(callbacks.onLongPress)
     val scope = rememberCoroutineScope()
     val pressedRects = remember { mutableStateOf<Set<Int>>(emptySet()) }
     val swipeTrail = remember { mutableStateOf<List<Offset>>(emptyList()) }
@@ -1122,6 +1131,7 @@ private fun TouchKeys(
                                     val swipeCandidate = swipeEnabled && key.isCharacter &&
                                         layout.composition == io.github.codingparsa.orb.keyboard.CompositionMode.NONE
                                     val canEmitOnDown = key.action != KeyAction.Backspace &&
+                                        key.action != KeyAction.LanguageSwitch &&
                                         key.popups.isEmpty() && !swipeCandidate
                                     if (key.action == KeyAction.Backspace) {
                                         // Immediate first deletion, then hold-to-repeat with drag acceleration.
@@ -1150,6 +1160,15 @@ private fun TouchKeys(
                                                 if (active[id] === pointer && !pointer.swiping && !pointer.handledOnDown) {
                                                     pointer.longPressFired = true
                                                     popup = KeyPopupState(key.popups)
+                                                }
+                                            }
+                                        } else if (key.action == KeyAction.LanguageSwitch) {
+                                            // Short tap cycles languages on release; long press opens the language fan.
+                                            pointer.job = scope.launch {
+                                                delay(420)
+                                                if (active[id] === pointer && !pointer.swiping && !pointer.handledOnDown) {
+                                                    pointer.longPressFired = true
+                                                    flowOnLongPress(key)
                                                 }
                                             }
                                         }

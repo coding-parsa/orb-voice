@@ -34,6 +34,9 @@ class VoiceHintsTest {
             val h = hints.hintFor(lang)
             assertNotNull("missing helper hint for $lang", h)
             assertTrue(h!!.hold.isNotBlank() && h.tap.isNotBlank())
+            assertTrue("missing support copy for $lang", h.support.isNotBlank())
+            assertTrue("missing support CTA for $lang", h.supportCta.isNotBlank())
+            assertTrue("support copy must reflect keyboard language for $lang", h.support != hints.hintFor("en")!!.support || lang == "en")
         }
         assertNull(hints.hintFor("uz-Latn"))
         assertNull(hints.hintFor(null))
