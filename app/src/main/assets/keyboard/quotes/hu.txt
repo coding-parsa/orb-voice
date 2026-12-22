@@ -1,5 +1,3 @@
-Válaszolj minden olyan hívásra, amely felpezsdíti a lelkedet.Rumi
-A testtartásnak stabilnak és kényelmesnek kell lennie.Patanjali
 Valóban sokrétű a bennünk lévő viszály, atyák; súlyos belső háborúink vannak itthon, rosszabbak, mint a polgárháborúk.Pico della Mirandola
 Ezek azok az idők, amelyek próbára teszik a férfiak lelkét.Thomas Paine
 Szárnyaim tele vannak az ég vágyával.Rabindranath Tagore
@@ -33,7 +31,6 @@ Az ember eszméjének része, hogy végső céljának elérhetetlennek kell lenn
 A lélek meggyógyul, ha gyerekekkel van.Fjodor Dosztojevszkij
 Mint egy hajó, amelyik vihar sürget, saját próbái által biztosabbá válik a lelkünk.Fernando Pessoa
 Egy kis lázadás időnként jó dolog.Thomas Jefferson
-Ahol az Önszeretet száműzve van, ott lakozik Isten Szeretete.Jakob Böhme
 A hazugságnak nem lenne értelme, hacsak az igazságot nem éreznék veszélyesnek.Alfred Adler
 A burzsoázia a személyes értéket csereértékké oldotta fel.Karl Marx
 Nem változtathatunk semmit, amíg el nem fogadjuk. Az elítélés nem felszabadít, hanem elnyom.Carl Jung
@@ -45,7 +42,6 @@ A tapasztalat jó iskola. De a díjak magasak.Heinrich Heine
 Az önellátás legnagyobb gyümölcse a szabadság.Epikurosz
 A példa az emberiség iskolája, és nem fognak máshol tanulni.Edmund Burke
 Az irritáló kétség küzdelmet okoz a hit állapotának eléréséért.Charles Sanders Peirce
-Isten mindig készen áll, de mi nagyon készületlenek vagyunk. Isten közel van hozzánk, de mi távol vagyunk Tőle.Eckhart mester
 Másokban élni a szó legigazibb értelmében életet jelent.Auguste Comte
 Amit a hit, hitvallás, vélemény választ el, azt a szeretet egyesít.Ludwig Feuerbach
 A szavak természetesen az emberiség legerősebb kábítószerei.Rudyard Kipling
@@ -53,23 +49,19 @@ A közvélemény nem ér semmit.Oscar Wilde
 Így a tudatlanság és a szűk nevelés lefektette a gonoszság alapját, az utánzás és a szokás pedig ezt emeli ki.Mary Astell
 Az igazi élet akkor él, ha apró változások történnek.Lev Tolsztoj
 Annak, akinek a kicsi semmi, a nagy nem nagy.José Ortega y Gasset
-Bízz az álmokban, mert bennük van elrejtve az örökkévalóság kapuja.Khalil Gibran
 A házasság az egyetlen tényleges rabság, amelyet törvényünk ismer.John Stuart Mill
 Az igazság védelmében és keresésében az első kötelesség az igazságosság.Jean le Rond d'Alembert
 A melankólia vonz, míg a rossz humor taszít.Arthur Schopenhauer
 A dolgok alapos ismerete tökéletességünk biztos jele.Christian Wolff
-Valójában a hazugság egy átkozott bűn.Michel de Montaigne
 Aki szeret másokat, azt azok folyamatosan szeretik.Mencius
 A szülést követő többinek édesebbnek kell lennie, mint a pihenést követő többinek.Albert Pike
 Soha nem vagyunk olyan védtelenek a szenvedéssel szemben, mint amikor szeretünk.Sigmund Freud
-A minket melegítő tűz is felemészthet; nem a tűz hibája.Swami Vivekananda
 A nemes ember születésénél fogva nem különbözik másoktól; egyszerűen jól tudják használni a dolgokat.Xunzi
 Röviden, amint azt minden orvos tudja, nincs olyan tonik, mint a boldogság.Herbert Spencer
 Csak a rossz próbálkozás a jó megsértésére.Seneca
 A legerősebb, szükségszerű, mert mindent ural.Milétosz Thalésze
 Egy félő embernek semmi sem ad több bátorságot, mint a másik félelme.Umberto Eco
 Szó szerint féltünk szegények lenni.William James
-Minél tovább megy valaki, annál kevésbé tudja.Lao-ce
 Csak a legbölcsebb és legostobább ember nem változik meg soha.Konfuciusz
 Lehet, hogy néhány év alatt sokat teszünk, és lehet, hogy semmit sem teszünk egy életen át.Albert Pike
 Az a regény, amely nem fedi fel a létezés egy addig ismeretlen szegmensét, erkölcstelen. A tudás a regény egyetlen erkölcse.Milan Kundera
@@ -95,21 +87,17 @@ Egyél, ne tompulásig; ne igyon magasra.Benjamin Franklin
 Minél több tudás van egy dologról, annál több a szeretet.Paracelsus
 Az én tudásom hiányos, mint az összes többi férfié.Ernst Haeckel
 Merd tudni! Legyen bátorságod használni a saját értelmedet.Immanuel Kant
-A tudás túllép önmagán, ha csak jól érti magát.Rudolf Steiner
 A jó lelkiismeret egy állandó karácsony.Benjamin Franklin
 Nem mondhatjuk magunkat kereszténynek.Benedetto Croce
 A közöny a történelem holtteherje.Antonio Gramsci
-Az értelem az igazság természetes rendje, de a képzelet a jelentés szerve.C. S. Lewis
 A legértékesebb javakat nem keresni, hanem várni kell.Simone Weil
 Az ember határozza meg a napot, a hónapot, az évet.Cicero
-A szeretet a boldogság magva, és az Isten iránti szeretetet az imádat segíti elő és fejleszti.Al-Ghazali
 Az álom szentírás, és sok szentírás nem más, mint álom.Umberto Eco
 Az unalmas lét titka az, hogy mindent elmond.Voltaire
 Ez az a csoda, ami minden alkalommal megtörténik azokkal, akik igazán szeretnek: minél többet adnak, annál többet birtokolnak.Rainer Maria Rilke
 Bármely idióta szembesülhet válsággal – a mindennapi élet az, ami kimerít.Anton Csehov
 Tanuljatok magatokat, mert minden intelligenciánkra szükségünk lesz.Antonio Gramsci
 Oszd fel az egyes nehézségeket annyi részre, amennyi megvalósítható és szükséges a megoldáshoz.René Descartes
-A szeretet felelős az életünk szilárd és tartós boldogságának kilenctizedéért.C. S. Lewis
 Maradj csendben, vagy mondj valami jobbat, mint a csend.Pythagoras
 A tegnapi feladat megoldása segíti a tanulót a mai feladat elsajátításában.Herbert Spencer
 Olyan elhagyatottak vagyunk, mint az erdőben elveszett gyerekek.Franz Kafka
@@ -118,7 +106,6 @@ A törvény azért adatott, hogy a kegyelmet kérni lehessen, és el is nyerik.
 Minden eddig létező társadalom története az osztályharcok története.Friedrich Engels
 Az intellektust az élet felfogásának természetes képtelensége jellemzi.Henri Bergson
 Nyilvánvaló tehát, hogy a tudás és a tanítás természetes az ember számára.Ibn Khaldun
-Az értékek nélküli oktatás, akármilyen hasznos is, inkább okosabb ördöggé teszi az embert.C. S. Lewis
 Mert a tudás nem abban van, ami ismert, hanem abban, ami ismer.Proclus
 Aki csapadékkal halad előre, az gyorsan visszavonul.Mencius
 Soha nem felejtjük el, amit igyekszünk elfelejteni.Friedrich Nietzsche
@@ -129,7 +116,6 @@ Az igazságról semmit sem tudunk, mert az igazság a kútban van.Demokritosz
 A szabadság az, amit azzal teszel, amit veled tettek.Jean-Paul Sartre
 A tettek soha nem olyanok, mint amilyennek látjuk.Friedrich Nietzsche
 Nincs hatalmunk a gondolkodásra jelek nélkül.Charles Sanders Peirce
-A szeretet magasabb, mint a Legmagasabb. A szerelem nagyobb, mint a Legnagyobb.Jakob Böhme
 Az igazi gyakorlat a boldogságot hozó tettek végrehajtása és a nyomorúságot hozó tettek elkerülése.Averroes
 Az emberi elme természetesen hajlamos az egyformaság örömére.Giambattista Vico
 Az új ötlettel rendelkező ember Crank lesz, amíg az ötlet nem sikerül.Mark Twain
@@ -137,10 +123,8 @@ Nem léphetsz kétszer ugyanabba a folyóba.Hérakleitosz
 Sok örömet szerezhet a haszontalan tudás.Bertrand Russell
 Korábban pozitívumamat, vizsgálat nélkül, előítéletekre alapozták; de most, vizsgálat után, bizonyítékokra.George Berkeley
 Az egyetemes megtévesztés idejében – az igazmondás forradalmi tett.George Orwell
-Így minden szépség forrása Isten; Isten minden szeretet forrása.Marsilio Ficino
 A szabadság élvezetéhez uralkodnunk kell magunkon.Virginia Woolf
 Maga az élet továbbra is nagyon hatékony terapeuta marad.Karen Horney
-Egyszóval a mennyországban megöregedni annyi, mint megfiatalítani.Emanuel Swedenborg
 Amíg álmodnak, nem tudják, hogy álmodnak.Zhuangzi
 Ha csak kalapácsod van, hajlamos vagy minden problémát szögnek tekinteni.Abraham Maslow
 A farkasok szabadsága halál a bárányoknak.Isaiah Berlin
@@ -149,8 +133,6 @@ A hit a munkahipotézis szinonimája.William James
 A tanokat akkor kell elkezdeni, amikor az általuk kezelt ügyek elkezdődnek.Giambattista Vico
 Az élet szinte minden férfit. A halál felfedi a kiemelkedőt.George Bernard Shaw
 Terveznünk kell a szabadságot, és nem csak a biztonságot, ha másért nem, mint hogy csak a szabadság teheti biztossá a biztonságot.Karl Popper
-Az ezoterikus iskola azt tanítja, hogy az univerzum belülről működik és irányítja.Helena Blavatsky
-Ilyen bűnökhöz vezet a vallás.Lucretius
 A hatalom hajlamos korrumpálni, az abszolút hatalom pedig abszolút korrumpál.Lord Acton
 A pénz olyan, mint a sár, nem jó, csak ha szétszórják.Francis Bacon
 Mert a megismerésnek két módja van, mégpedig érveléssel és tapasztalattal.Roger Bacon
@@ -162,7 +144,6 @@ Ha igazat mond, nem kell semmire sem emlékeznie.Mark Twain
 A szerelem abban áll, hogy két magány védi és érinti és üdvözli egymást.Rainer Maria Rilke
 A legveszélyesebb valótlanságok a mérsékelten torz igazságok.Georg Christoph Lichtenberg
 A félelem legyőzése a bölcsesség kezdete.Bertrand Russell
-Saját önmegvalósításod a legnagyobb szolgálat, amit a világnak nyújthatsz.Ramana Maharshi
 A lélek az élő test oka.Arisztotelész
 A szerelem, ha valódi, mindig fényre vágyik, hogy elérje céljait.Auguste Comte
 Egy emberi lény többre képes, mint gondolná; de még a legmagasabbra törekedve is csak egy részét érik el.Friedrich Schleiermacher
@@ -170,7 +151,6 @@ Kölcsönös kapcsolatainkat semmiképpen sem arra alapozzuk, amit végérvénye
 Az emberben van az igazság forrása.Benedetto Croce
 A kérelmező részéről is alázatra van szükség, mert el kell ismernie saját szükségleteit.Aquinói Tamás
 Jobb megelőzni a bűncselekményeket, mint megbüntetni őket.Cesare Beccaria
-Egy másik embert szeretni annyi, mint látni Isten arcát.Victor Hugo
 A hűség önuralom nélkül lehetetlen.Josiah Royce
 A logika a társadalmi elvben gyökerezik.Charles Sanders Peirce
 Az életnek el kell hoznia minket valahonnan, és a halálnak vissza kell hoznia.Zhuangzi
@@ -180,11 +160,9 @@ Ugyanez vonatkozik a gondolkodásra és a létezésre.Parmenides
 Az életet csak visszafelé lehet megérteni, de előre kell élni.Søren Kierkegaard
 Ha nem hiszünk az általunk megvetett emberek véleménynyilvánítási szabadságában, akkor egyáltalán nem hiszünk benne.Noam Chomsky
 Az igazság védelme nem olyasvalami, amit az ember kötelességtudatból vagy a bűntudat-komplexusok enyhítésére tesz, hanem önmagában jutalom.Simone de Beauvoir
-Semmi sem élesebb a szenvedésnél, semmi sem édesebb, mint a szenvedés.Eckhart mester
 Az igazság az, ami kiállja a tapasztalat próbáját.Albert Einstein
 A család a természet egyik remekműve.George Santayana
 Bármilyen véges jó esetében meg lehet érteni egy nagyobb jót.Duns Scotus
-A társadalmi rend szent jog, amely minden más jog alapja.Jean-Jacques Rousseau
 Minden kiváló dolog olyan nehéz, mint amilyen ritka.Baruch Spinoza
 Amit kevesebbel meg lehet csinálni, azt hiába csinálják többel.Ockhami Vilmos
 Az ember szabadnak születik, és mindenhol láncra verve van.Jean-Jacques Rousseau
@@ -196,7 +174,6 @@ Az erő mindig vonzza az alacsony erkölcsű embereket.Albert Einstein
 A lélek a végső okok törvényei szerint cselekszik az étvágyon, a célokon és az eszközökön keresztül.Gottfried Wilhelm Leibniz
 A meg nem vizsgált életet nem érdemes élni.Szókratész
 Semmi esetre sem hiábavaló az igazi figyelem erőfeszítése.Simone Weil
-A használat mindenki életének öröme.Emanuel Swedenborg
 A szabadság nem más, mint egy esély a jobbá válásra.Albert Camus
 Vigyázz az egészségedre, és törekedj arra, hogy vidám legyél.Wolfgang Amadeus Mozart
 Egy embernek kell lennie, akár jó, akár rossz.Epiktétosz
@@ -204,23 +181,18 @@ Emellett úgy érezzük, hogy az elme a léthez a testtel együtt jön, a test n
 A politika a kemény deszkák erős, lassú unását jelenti, szenvedéllyel és arányérzékkel egyszerre.Max Weber
 Az igazi barátság egységes, mosoly nélkül.Zhuangzi
 Szeretni olvasni annyit jelent, mint az unalom óráit felcserélni az öröm órákkal.Montesquieu
-Ha ragaszkodsz a látszatokhoz, miközben jelentést keresel, nem fogsz találni semmit.Bodhidharma
-A természet törvénye annyira megváltoztathatatlan, hogy azt még maga Isten sem tudja megváltoztatni.Hugo Grotius
 Szerencsére nem az elemzés az egyetlen módja a belső konfliktusok megoldásának. Maga az élet továbbra is nagyon hatékony terapeuta marad.Karen Horney
 A világon semmi nagyot nem valósult meg szenvedély nélkül.Georg Wilhelm Friedrich Hegel
-A legnagyobb vallás az, ha hűek vagyunk saját természetünkhöz. Bízz magadban.Swami Vivekananda
 A tudomány tényei mindig elméleti, ami szimbolikus elemet jelent.Ernst Cassirer
 Az erény az, ami birtokosát és a munkáját is jóvá teszi.Aquinói Tamás
 A tudatlanok sem keresik a bölcsességet.Plató
 A suttogás olyan gyorsan repülhet, és olyan veszedelmes lehet, mint egy röpirat.David Hume
 Amikor az igazságot keresed, Istent keresed, akár tudod, akár nem.Edith Stein
-A barátság szent szó, szent dolog.Étienne de La Boétie
 Bármire is alkalmazza magát az ember, a természet erre szánta.Denis Diderot
 Az elemi tűz ég, a mennyei tűz megelevenít, a szupermennyei tűz szeret.Pico della Mirandola
 A szerelmes emberek számára a legbölcsebb dolog házasodni.George Bernard Shaw
 Az igazság gyakran az agresszió szörnyű fegyvere. Az igazsággal hazudni, sőt gyilkolni is lehet.Alfred Adler
 Az absztrakciók csak akkor fejlődnek, ha valódi emberek viszik előre.Mihail Bakunin
-A jóga az elme ingadozásainak csillapítása.Patanjali
 Az igazi racionális, a racionális pedig valóságos.G.W.F. Hegel
 A bánat, amelyet barátunkra bízunk, már félig begyógyult.Ludwig Feuerbach
 Hisszük, hogy örökkévalók vagyunk, mert a lelkünk érzi a természet szépségét.Friedrich Hölderlin
@@ -230,8 +202,6 @@ Az embernek cselekednie kellett a félelem ellen, amikor egyszer megragadta.Rai
 Minden rossz költészet valódi érzésből fakad.Oscar Wilde
 A prezentáció minden felfedezés útjelzője.Edmund Husserl
 Nem lehet szeretni és bölcsnek lenni.Francis Bacon
-A világ olyan, mint egy megterített asztal az érkező és menő vendégek egymás utáni közvetítésére.Al-Ghazali
-Az önzés alapvetően konzervatív, és utálja, ha megzavarják.Helena Blavatsky
 Minden élet egyetlen pillanatból áll, abból a pillanatból, amikor az ember egyszer s mindenkorra rájön, hogy ki is ő.Jorge Luis Borges
 A legfőbb veszély az életben, hogy túl sok óvintézkedést tesz.Alfred Adler
 A fájdalom és a szenvedés mindig elkerülhetetlen egy nagy intelligenciához és egy mély szívhez.Fjodor Dosztojevszkij
@@ -239,10 +209,8 @@ A puritán elhívásban akart dolgozni; kénytelenek vagyunk megtenni.Max Weber
 Élet és halál hiányzott az életemből.Jorge Luis Borges
 Az üres gyomor nem jó politikai tanácsadó.Albert Einstein
 Hiszen más évszázadosokkal beszélgetni szinte ugyanaz, mint utazni.René Descartes
-Az őszinte szavak nem jók; a szép szavak nem őszinték.Lao-ce
 Amint az akarat, a döntés, az ok vagy a cselekvés megválasztásának kérdései felmerülnek, az emberi tudomány vesztésre áll.Noam Chomsky
 Az igazi és hatékony fegyelem, amelyet egy munkás felett gyakorolnak, az ügyfeleié.Adam Smith
-A lélek kibontakozik, mint egy lótusz számtalan szirom.Khalil Gibran
 A rossz cselekedetek megvallása a jó cselekedetek első kezdete.Víziló Ágoston
 Mindenki, aki a hírnévre vágyik, nem szabad, mintha nyerne belőle valami jót.Cleanthes
 A természet csatlakozott minden ember igazságához, boldogságához és erényéhez.de Condorcet márki
@@ -280,27 +248,21 @@ Egy dologról alkotott jó vélemény, vagy a vizsgálódás hanyagsága elfáty
 Minél világosabb az igazság, annál könnyebb.Kuzai Miklós
 A szerelemben az a paradoxon történik, hogy két lény eggyé válik, és mégis kettő marad.Erich Fromm
 A tűz az arannyal, a szerencsétlenség a bátor férfiakkal próbálkozik.Seneca
-A szerelemben nem lehet önzés; egymással szemben állnak.Jakob Böhme
 A szenvtelen tárgyilagosság maga is szenvedély a valóság és az igazság iránt.Abraham Maslow
 A legnagyobb boldogságot a legtöbben osztják meg.Cesare Beccaria
 Az ember sajátja, hogy még azokat is szereti, akik rosszat tesznek.Marcus Aurelius
 A bölcs ember arányosítja hitét a bizonyítékokkal.David Hume
-Adja el az okosságát, és vásároljon megzavarodottságot.Rumi
-Ahol bánat van, ott szent föld.Oscar Wilde
 A szabadság a mások általi ellenőrzés megakadályozása.Lord Acton
 Az utazik a leggyorsabban, aki egyedül utazik.Rudyard Kipling
 Néhányan arra vágynak, hogy külföldön gazdagnak tartsák őket, és mégis készek arra, hogy otthon éhezzenek.Rotterdami Erasmus
 A hit éppen az a paradoxon, hogy az egyetlen egyén magasabb, mint az egyetemes.Søren Kierkegaard
 Az információ értéke nem éli túl azt a pillanatot, amikor új volt.Walter Benjamin
 Azok, akiknek soha nincs idejük, azok a legkevesebbek.Georg Christoph Lichtenberg
-Egy nagy államot irányítani olyan, mint kis halat főzni.Lao-ce
 Minden baj elviselése ingerültség és önsajnálat nélkül; ez a helyes Kitartás.Adi Shankara
 Az irigység tudatlanság, az utánzás öngyilkosság.Ralph Waldo Emerson
 A betegség az az orvos, akinek a legjobban odafigyelünk a kedvességre, a tudásra, csak fájdalmat ígérünk, aminek engedelmeskedünk.Marcel Proust
 Senki sem tanít, csak az, aki tanult, akár úgy, hogy tanítják, akár úgy, hogy saját maga fedezte fel.Duns Scotus
 Az ember tévedések sorozatán keresztül közelíti meg az elérhetetlen igazságot.Aldous Huxley
-Az őszinteség önmagában szilárd bizalmat teremt az uralkodókban; ugyanígy a valótlanság a legmélyebb bizalmatlanságot kelti irántuk.Nagarjuna
-Kötelességünk életben tartani az emberben lelki intuícióit.Helena Blavatsky
 A múlt csak annyira hősies, ahogy mi látjuk.Henry David Thoreau
 Az univerzum egyetlen élőlény, amely magában foglalja az összes élőlényt.Plotinus
 Az elmét csak cselekvésként és cselekvésként lehet felfogni.Wilhelm von Humboldt
@@ -315,12 +277,10 @@ Senki sem sejtheti, mit akar a másik: ki kell mondania.Christian Wolff
 A nyelv szegénysége arra kényszeríti, hogy ugyanazokat a szavakat használjuk olyan dolgokra, amelyek nem azonosak.Hugo Grotius
 Aki kinyitja az iskola ajtaját, bezárja a börtönt.Victor Hugo
 A természetet az elmének láthatóvá kell tennie, az elmének a láthatatlan természetnek.Friedrich Wilhelm Joseph Schelling
-Isten egy, a legfelsőbb istenek és emberek között, és nem olyan, mint a halandók testben vagy elmében.Xenophanes
 Ahhoz, hogy tovább élhessünk, meg kell próbálnunk elkerülni a perfekcionizmussal járó halált.Hannah Arendt
 Az igazi boldogság a jól végzett tettek öröméből, az új dolgok létrehozásának öröméből fakad.Antoine de Saint-Exupéry
 A szerelem egy kísérlet egy másik lénybe való behatolásra, de csak akkor lehet sikeres, ha az önátadás kölcsönös.Octavio Paz
 Élvezd a saját életedet anélkül, hogy összehasonlítanád máséval.de Condorcet márki
-Mert a férfiak semmiképpen sem mindig olvassák jól a saját céljaikat.Rudolf Steiner
 A zsarnok meghal, és uralma véget ér, a mártír meghal, és uralma megkezdődik.Søren Kierkegaard
 A szépség egyfajta pompa, amely magához vonzza az emberi lelket.Marsilio Ficino
 Tudassa vele, hogy semmi sem díszíti jobban az embert, mint a bőséges ellátás, amely megfelel annak, amit megérdemel.Avicenna
@@ -330,7 +290,6 @@ A lélek soha nem gondolkodik mentális kép nélkül.Arisztotelész
 Semmi sem aljasabb, mint a félelemen alapuló tisztelet.Albert Camus
 Embernek lenni nem azt jelenti, hogy az ember eszményét teljesítjük, hanem önmagunkat, az egyént fejezzük ki.Max Stirner
 A szerelem tehát, a szépségtől kezdve, örömben ér véget.Marsilio Ficino
-Ahogy a szilárd sziklát nem ráz meg a szél, a bölcsek nem tántorognak a hibáztatás és dicséret közepette.Buddha
 Az élet a legnagyobb jó és a halál a legrosszabb rossz.Heinrich Heine
 A valódi tudomány minden erőfeszítése az igazság megismeréséhez vezet.Ernst Haeckel
 Ő tehát egyszerre a szépség elve és célja.Plotinus
@@ -346,12 +305,10 @@ Az emberek nem veszik észre, hogy tél van vagy nyár, amikor boldogok.Anton C
 A furcsa paradoxon az, hogy ha elfogadom magam olyannak, amilyen vagyok, akkor tudok változni.Carl Rogers
 Változtasd meg az életed még ma. Ne kockáztasson a jövőn, cselekedjen most, késedelem nélkül.Simone de Beauvoir
 Mindent kitaláltak, kivéve azt, hogyan kell élni.Jean-Paul Sartre
-Az emberek létrehozhatnak karmát, de a karma nem teremthet embereket.Bodhidharma
 Minden lény alapelve és első oka a jó.Proclus
 A dogma halála az erkölcs születése.Immanuel Kant
 Egy kreatív író számára az „igazság” birtoklása kevésbé fontos, mint az érzelmi őszinteség.George Orwell
 A sok tanulás nem tanít megértésre.Hérakleitosz
-Az Én itt és most van; ez az egyetlen Valóság. Nincs más.Ramana Maharshi
 Az igazi emberi jóság teljes tisztaságában és szabadságában csak akkor kerülhet előtérbe, ha befogadójának nincs hatalma.Milan Kundera
 Egy üres zacskót nehéz egyenesen állni.Benjamin Franklin
 A nyelv a Lét igazságának háza.Martin Heidegger
@@ -362,7 +319,6 @@ Aki engedelmeskedni akar, annak tudnia kell parancsolni.Niccolò Machiavelli
 Az élet célja a természettel való egyetértés.Citiumi Zénón
 A demokráciának minden generációban újjá kell születnie, és az oktatás a szülésznő.John Dewey
 Ha egy oroszlán beszélni tudna, mi nem tudnánk megérteni.Ludwig Wittgenstein
-Házad ne horgony legyen, hanem árboc.Khalil Gibran
 Aki igazságot akar tanítani nekünk, helyezzen el minket úgy, hogy mi magunk fedezzük fel.José Ortega y Gasset
 Minden élvezet emeli az élet áradatát; minden fájdalom csökkenti az élet dagályát.Herbert Spencer
 Minden változatos, és ebben rejlik a természet szépsége.Olympe de Gouges
@@ -378,7 +334,6 @@ Az a tévedés, amely nem kapcsolódik a makacssághoz, nem akadálya a szentsé
 Csupa érdem, de költőileg mégis e földön lakik az ember.Friedrich Hölderlin
 A jó élet egy folyamat, nem egy létállapot. Ez egy irány, nem egy cél.Carl Rogers
 A burzsoázia történelmileg a legforradalmibb szerepet játszott.Karl Marx
-Az elme a gyökér, amelyből minden dolog kinő.Bodhidharma
 Szükséges, hogy amiről beszélni és gondolni lehet, az legyen.Parmenides
 A megbocsátás a cselekvés és a szabadság kulcsa.Hannah Arendt
 A puszta jóság keveset ér el a természet erejével szemben.Georg Wilhelm Friedrich Hegel
@@ -396,7 +351,6 @@ Nem elég hódítani; meg kell tanulni csábítani.Voltaire
 Ne olvasd a Timest. Olvassa el az Örökkévalóságot.Henry David Thoreau
 Alkossunk olyan törvényeket, amelyek nem annyira a férfiak osztályainak, mint inkább maguknak a férfiaknak kedveznek.Cesare Beccaria
 Az időjárás változása elegendő ahhoz, hogy újrateremtsük a világot és önmagunkat.Marcel Proust
-Ezer üres szónál jobb egy szó, amely békét hoz.Buddha
 A halál nem gonosz. Csak a halálfélelem gonosz.Al-Kindi
 Minél robusztusabb a képzelet, annál gyengébb az érvelés.Giambattista Vico
 A háborút nem lehet elkerülni; csak halogatni lehet mások javára.Niccolò Machiavelli
@@ -405,13 +359,10 @@ Szégyellje magát mások véleményét követni abban, ami a legszentebb!Fried
 Soha nem szabad félnünk attól, hogy túl messzire megyünk, mert az igazság túlmutat.Marcel Proust
 A háború mindennek atyja és mindenek királya.Hérakleitosz
 Minden megéri, ha nem kicsi a lélek.Fernando Pessoa
-Minél inkább menekül az ember a teremtmények elől, annál gyorsabban siet hozzá a teremtőjük.Eckhart mester
 A bátor embert semmi sem sokkolhatja, csak a tompaság.Henry David Thoreau
 A stílus a maga legfinomabb értelmében a művelt elme utolsó szerzeménye; az is a leghasznosabb.Alfred North Whitehead
 Egy vallásért könnyebb meghalni, mint teljes mértékben megélni azt.Jorge Luis Borges
 A nehézségek annál nagyobbak, minél közelebb érünk célunkhoz.Johann Wolfgang von Goethe
-Egy bűnösben két dolgot kell figyelembe vennünk: a természetét, amelyet Isten szeret; az ő hibája, amit Isten gyűlöl.Aquinói Tamás
-A személyes szabadság nagy misztériuma, amit maga Isten állít meg előtte.Edith Stein
 Nem szabad beleegyeznünk abba, hogy szerencsétlenek legyünk, amikor képesek vagyunk boldogok lenni.Al-Kindi
 Írónak lenni nem azt jelenti, hogy igazságot hirdetünk, hanem azt, hogy felfedezzük az igazságot.Milan Kundera
 A rossz nem engedheti meg magának a vereséget, de a Jobb igen.Rabindranath Tagore
@@ -430,7 +381,6 @@ Az élettapasztalat az életről való reflexióból fakad.Wilhelm Dilthey
 A jó rend minden jó dolog alapja.Edmund Burke
 Verset olvasni annyi, mint a szemünkkel hallani, hallani annyit jelent, mint a fülünkkel látni.Octavio Paz
 Minden dolog együtt végtelen volt mind számban, mind kicsinységben; mert a kicsi is végtelen volt.Anaxagoras
-A mennyei házasság két ember együttállása egy elmében.Emanuel Swedenborg
 A férfiaknak ritkán van nyugodt és racionális hozzáállása idegenekkel vagy csak részben ismert személyekkel szemben.Georg Simmel
 A hülyeség nagyjából ugyanaz az egész világon.John Stuart Mill
 Az ember mindig meghal, mielőtt teljesen megszületne.Erich Fromm
@@ -486,15 +436,11 @@ A józan ész egy őrültség, amelyet ésszerűen használnak fel.George Santa
 A Virág, amely egykor örökre kinyílt, meghal.Omar Khayyam
 Inkább válaszd azt, hogy lélekben erős legyél, mint erős testben.Pythagoras
 Csak a tudatlanok számíthatnak az uralkodók közötti barátság állandóságára.Pierre Bayle
-Ahogy az eső áttör egy rossz nádfedeles házon, a szenvedély áttör a nem tükröződő elmén.Buddha
 Az élet a virág, aminek a szeretet a méz.Victor Hugo
-A szépség az a bélyeg, amelyet Isten az erényre helyez.Ralph Waldo Emerson
 Az állam a konkrét szabadság megtestesítője.G.W.F. Hegel
 Az élet fesztiválok nélkül hosszú út fogadó nélkül.Demokritosz
 A haladás fogalmának a katasztrófa gondolatán kell alapulnia.Walter Benjamin
-A test azonos az elmével; látszat és valóság egy és ugyanaz.Dogen Zenji
 Vannak dolgok, amelyek a hatalmunkban vannak, mások pedig nem.Epiktétosz
 A kapacitás nélküli rajongók az igazán veszélyes emberek.Georg Christoph Lichtenberg
-A vallás igazi természete a végtelen iránti érzék és ízlés.Friedrich Schleiermacher
 Az egyes korok uralkodó eszméi mindig is uralkodó osztályának eszméi voltak.Karl Marx
 Az igazság nem mond ellent az igazságnak.Averroes

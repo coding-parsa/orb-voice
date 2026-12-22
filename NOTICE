@@ -91,6 +91,15 @@ Quote decks (assets/keyboard/quotes/<lang>.txt; 72 keyboard languages)
     "MaralGPT/persian_quotes"
     (https://huggingface.co/datasets/MaralGPT/persian_quotes, MIT); poetry,
     unknown-attribution and self-help clichés removed, corrupt rows repaired.
+  - Final content curation (v1.3.0): all 72 decks filtered to remove quotes by
+    religious figures/founders/theologians/saints/mystics/clergy (e.g. Prophet
+    Muhammad, Jesus, Buddha, Rumi, Khalil Gibran, Aquinas, Augustine, Mother
+    Teresa, Dalai Lama, Lao Tzu and others) and religious/preachy wording or
+    scripture references; the Persian deck also received a line-by-line
+    naturalness review that culled awkward/unintelligible machine translations.
+    Catalog reduced from 140,683 to 125,711 quotes (Persian 5,403 to 3,560);
+    remaining machine translations in other languages were filtered for
+    religious/offensive terms and author names but were not line-edited.
   - Other decks / additions: selected core quotes from Sagius and m-ric
     translated into the target keyboard language via Google Translate, then
     filtered, length-checked, deduplicated and shuffled; author names are

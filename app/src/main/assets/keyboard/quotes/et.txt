@@ -1,12 +1,8 @@
-Suure riigi valitsemine on nagu väikeste kalade küpsetamine.Lao Tzu
-Armastus on õnne seeme ning armastust Jumala vastu soodustab ja arendab kummardamine.Al-Ghazali
 Parandamine teeb palju, aga julgustamine rohkem.Johann Wolfgang von Goethe
 Kohutav vabadusmeri pole kunagi ilma laineta.Thomas Jefferson
 Geenius saab vabalt hingata ainult vabaduse õhkkonnas.John Stuart Mill
 Inimene määrab päeva, kuu, aasta.Cicero
-Jumal on alati valmis, aga meie oleme väga valmis. Jumal on meie lähedal, aga meie oleme Temast kaugel.Meister Eckhart
 Kes avab kooliukse, see sulgeb vangla.Viktor Hugo
-Asend peaks olema ühtlane ja mugav.Patanjali
 Maailmas on puudus õiglusest, mitte heategevusest.Mary Wollstonecraft
 Mis on hea, on rõõmus; mis on rõõmus, on auväärne; mis on auväärne, on aus.Chrysippus
 Võim kipub korrumpeerima ja absoluutne võim rikub absoluutselt.Lord Acton
@@ -16,7 +12,6 @@ Kõigi olendite põhimõte ja esimene põhjus on hea.Proclus
 Spekuleerimine on luksus, samas kui tegutsemine on vajalik.Henri Bergson
 Minu teadmised on puudulikud, nagu kõigil teistelgi meestel.Ernst Haeckel
 Iga riigi vundament on tema noorte haridus.Sinope Diogenes
-See on isikliku vabaduse suur müsteerium, mille Jumal ise peatab selle ees.Edith Stein
 Kui katsealusel ei ole oma süütuse tagamiseks tara, pole tal seda ka vabaduse jaoks.Montesquieu
 Tuli proovib kulda, ebaõnn julgeid mehi.Seneca
 Mida saab teha vähemaga, tehakse asjata rohkemaga.Ockhami William
@@ -29,18 +24,14 @@ On vaja, et see, millest saab rääkida ja mõelda, on.Parmenides
 Universum on üks, lõpmatu, liikumatu.Giordano Bruno
 Kurbused, mille me oma sõbrale usaldame, on juba pooleldi paranenud.Ludwig Feuerbach
 Tühjal kotil on raske püsti seista.Benjamin Franklin
-Hing on elava keha põhjus.Aristoteles
 Iseseisvuse suurim vili on vabadus.Epikuros
 Miski pole põlastusväärsem kui hirmul põhinev austus.Albert Camus
-Kiindumus vastutab üheksa kümnendiku meie elus leiduvast kindlast ja püsivast õnnest.C. S. Lewis
 Mitte keegi ei õpeta peale selle, kes on õppinud, kas siis õpetades või ise avastades.Duns Scotus
 Surm ei ole kuri. Ainult surmahirm on kurjast.Al-Kindi
-Sõprus on püha sõna, püha asi.Étienne de La Boétie
 Inimene läheneb kättesaamatule tõele läbi vigade jada.Aldous Huxley
 Iga elu koosneb ühest hetkest, hetkest, mil mees saab lõplikult teada, kes ta on.Jorge Luis Borges
 Võtke hoiatus teiste kogemata, et teised ei võtaks teie hoiatust.Saadi
 Reaalne on ratsionaalne ja ratsionaalne on reaalne.G.W.F. Hegel
-Siirad sõnad ei sobi; ilusad sõnad ei ole siirad.Lao Tzu
 Varem või hiljem juhivad arvamust need, kes mõtlevad ja kirjutavad; ja arvamus, nagu teate, juhib maailma.Jean le Rond d'Alembert
 Tehke seadusi, et eelistada mitte niivõrd meeste klasse, kuivõrd mehi endid.Cesare Beccaria
 Mõistust saab ette kujutada ainult tegevuses ja tegevusena.Wilhelm von Humboldt
@@ -54,7 +45,6 @@ Sest armastus ühendab armastaja armastatuga.Nikolai Kusast
 Midagi suurt maailmas pole kunagi saavutatud ilma kireta.Georg Wilhelm Friedrich Hegel
 Hirmu vastu tuli midagi ette võtta, kui see kord kätte sai.Rainer Maria Rilke
 Varem rajanes minu positiivsus ilma läbivaatamata eelarvamustele; aga nüüd, pärast uurimist, tõendite peale.George Berkeley
-Ühiskondlik kord on püha õigus, mis on kõigi teiste õiguste aluseks.Jean-Jacques Rousseau
 Elu saab mõista ainult tagurpidi, kuid seda tuleb elada edasi.Søren Kierkegaard
 Valige pigem olla tugev hingelt kui tugev kehalt.Pythagoras
 Keele vaesus sunnib kasutama samu sõnu asjade jaoks, mis ei ole samad.Hugo Grotius
@@ -67,21 +57,18 @@ Eeskuju on inimkonna kool ja nad ei õpi ühestki teisest.Edmund Burke
 Keel on mõtlemise kujundav organ.Wilhelm von Humboldt
 Sisuliselt puudub rahvaste zooloogia.Edmund Husserl
 Sest keegi ei saa ära anda seda, mida tal endal ei ole.Hugo Grotius
-Mida rohkem inimene olendite eest põgeneb, seda kiiremini kiirustab tema juurde nende looja.Meister Eckhart
 Valitsuse lõpp on inimkonna hüvanguks.John Locke
 Inimmõistus kipub loomupäraselt ühtsuse üle rõõmu tundma.Giambattista Vico
 Tõeline sõprus on üksmeel ilma naeratusteta.Zhuangzi
 Teadus on see, mida sa tead, filosoofia on see, mida sa ei tea.Bertrand Russell
 Vähesed mehed mõtlevad; ometi on kõigil oma arvamus. Seetõttu on meeste arvamused pealiskaudsed ja segased.George Berkeley
 Tark mees jagab oma uskumuse tõenditega.David Hume
-Usalda unistusi, sest neis on peidus värav igavikku.Khalil Gibran
 Esitlus on viidaks igale avastusele.Edmund Husserl
 Põnematu tõe võib varjutada haarav vale.Aldous Huxley
 Omal moel valesti minna on parem kui kellegi teise omaga õigesti minna.Fjodor Dostojevski
 Need monaadid on tõelised looduse aatomid ja ühesõnaga asjade elemendid.Gottfried Wilhelm Leibniz
 Sõda on kõigi isa ja kõigi kuningas.Herakleitos
 Enda vastu täiesti aus olemine on hea harjutus.Sigmund Freud
-Suurim religioon on olla truu oma olemusele. Uskuge endasse.Swami Vivekananda
 Me pole kunagi kannatuste vastu nii kaitsetud kui siis, kui me armastame.Sigmund Freud
 Armastus annab andeks isegi armastatu kire.Friedrich Nietzsche
 Kogu halb luule tuleneb ehtsast tundest.Oscar Wilde
@@ -103,14 +90,10 @@ Me ei tohi kunagi karta minna liiga kaugele, sest tõde on kaugemal.Marcel Prou
 Raskused suurenevad, mida lähemale oma eesmärgile jõuame.Johann Wolfgang von Goethe
 Ei ole ühtegi ametit, millega naine ei saaks tegeleda.Edith Stein
 Kõige ohtlikumad ebatõed on mõõdukalt moonutatud tõed.Georg Christoph Lichtenberg
-Usk on tööhüpoteesi sünonüüm.William James
-Hing tegutseb lõpppõhjuste seaduste järgi isu, eesmärkide ja vahendite kaudu.Gottfried Wilhelm Leibniz
 Kõigi hädade talumine ilma jonni ja enesehaletsuseta; see on õige Vastupidavus.Adi Shankara
 Selle jaoks, kellele väike pole midagi, pole suur ka suur.José Ortega ja Gasset
 Me vajame kõige rohkem julgust – julgust seista silmitsi naeruvääristamisega.Miguel de Unamuno
 Kui me ei usu inimeste sõnavabadusse, keda põlgame, siis me ei usu sellesse üldse.Noam Chomsky
-Usume, et oleme igavesed, sest meie hing tunnetab looduse ilu.Friedrich Hölderlin
-Vastake igale kõnele, mis teie vaimu erutab.Rumi
 Kui räägite tõtt, ei pea te midagi mäletama.Mark Twain
 Ilmamuutusest piisab maailma ja iseenda taasloomiseks.Marcel Proust
 Meie teadmised saavad olla ainult piiratud, samas kui meie teadmatus peab tingimata olema lõpmatu.Karl Popper
@@ -133,26 +116,19 @@ Loodus on ühendanud kõigi inimeste tõe, õnne ja vooruslikkuse.Markii de Con
 Tõe kaitsmine ei ole midagi, mida inimene ei tee kohusetundest või süükomplekside leevendamiseks, vaid see on tasu omaette.Simone de Beauvoir
 Kes on skeptiline, sellel puudub tegutsemiseks vajalik julgus.Antonio Gramsci
 See on üle ja läbi viletsuste saavutamine, mis päästab.Josiah Royce
-Mida usk, usutunnistus, arvamus lahutab, seda ühendab armastus.Ludwig Feuerbach
 Inimese muutmiseks on vaja muuta tema teadlikkust iseendast.Abraham Maslow
-Meile meeldib loomulikult see, millega oleme harjunud, ja see tõmbab meid.Mooses Maimonides
 Vabadus on teiste kontrolli takistamine.Lord Acton
 Sest teiste sajandite inimestega vestlemine on peaaegu sama, mis reisimine.René Descartes
-Inimesed võivad luua karmat, kuid karma ei saa luua inimesi.Bodhidharma
 Vahetu teadmine on intellektuaalse elu ülim alus.Alfred North Whitehead
 Lojaalseid inspireerivad lojaalsed, nad toetavad neid.Josiah Royce
 Väike mässamine aeg-ajalt on hea.Thomas Jefferson
 Tahe pole midagi muud kui praktiline mõistus.Immanuel Kant
-Isekus on oma olemuselt konservatiivne ja vihkab, et teda segatakse.Helena Blavatsky
-Ilu on märk, mille Jumal paneb vooruslikkusele.Ralph Waldo Emerson
 Ka viha tuleb võimalikult palju maha võtta; ja seda ei tohi mingil juhul ette planeerida.Porfüür
 Riik on konkreetse vabaduse kehastus.G.W.F. Hegel
 Võimetud entusiastid on tõeliselt ohtlikud inimesed.Georg Christoph Lichtenberg
 Inimene suudab teha rohkem, kui ta arvab; kuid isegi püüdledes kõrgeima poole, saavutavad nad sellest vaid osa.Friedrich Schleiermacher
 Seal, kus nad on põletanud raamatuid, lõpevad inimeste põletamisega.Heinrich Heine
 Ainult asjatundmatud saavad loota suveräänidevahelise sõpruse püsivusele.Pierre Bayle
-Mida edasi, seda vähem teatakse.Lao Tzu
-Miski pole teravam kui kannatus, miski pole magusam kui kannatada.Meister Eckhart
 Kui palju üllaid tegusid on kuulsusele teadmata!Seneca
 Ilu on omamoodi hiilgus, mis tõmbab inimese hinge enda poole.Marsilio Ficino
 Sa oled pooleldi naine ja pooleldi unistus.Rabindranath Tagore
@@ -193,7 +169,6 @@ Lühidalt, nagu iga arst teab, pole sellist toonikut nagu õnn.Herbert Spencer
 Andke talle teada, et miski ei kaunista meest rohkem kui rikkalik varustus, mis vastab sellele, mida ta väärib.Avicenna
 Iga maailmavaate ülim juur on elu.Wilhelm Dilthey
 Vabadus on õigus öelda inimestele seda, mida nad kuulda ei taha.George Orwell
-Seega on kõige ilu allikaks Jumal; Jumal on kogu armastuse allikas.Marsilio Ficino
 Tõde on sageli kohutav agressioonirelv. Tõega on võimalik valetada ja isegi mõrvata.Alfred Adler
 Meil pole märkideta mõtlemisvõimet.Charles Sanders Peirce
 Üldine valimisõigus on kontrrevolutsioon.Pierre-Joseph Proudhon
@@ -202,17 +177,13 @@ See, kes on avatud, ei pea kalliks midagi halba.Arthur Schopenhauer
 Õppida ja teha! — see on hingetöö siin allpool.Albert Pike
 Mida rohkem on inimesel õpetajaid, seda rohkem ta oskusi omandab ja seda sügavamalt juurduvad.Ibn Khaldun
 Mitte mingil juhul ei lähe tõelise tähelepanu pingutused raisku.Simone Weil
-Sest mehed ei loe alati oma eesmärke õigesti.Rudolf Steiner
 Keegi ei oska arvata, mida teine tahab: nad peavad seda ütlema.Christian Wolff
 Isegi surmavarju orus ei tee kaks ja kaks kuut.Leo Tolstoi
 Ärritav kahtlus põhjustab võitlust uskumusseisundi saavutamiseks.Charles Sanders Peirce
-Sellised on kuriteod, milleni religioon viib.Lucretius
 Kõige hinnalisemat kaupa ei tohi otsida, vaid oodata.Simone Weil
 Sõda ei saa vältida; seda saab edasi lükata ainult teiste kasuks.Niccolò Machiavelli
 Kes soovib meile tõde õpetada, peaks meid asetama nii, et me selle ise avastaksime.José Ortega ja Gasset
 Internet võib olla väga positiivne samm hariduse, korralduse ja tähendusrikkas ühiskonnas osalemise suunas.Noam Chomsky
-Ühesõnaga taevas vanaks saamine tähendab nooreks saamist.Emanuel Swedenborg
-Teadmised hüppavad endast kaugemale, kui nad ainult mõistavad ennast õigesti.Rudolf Steiner
 Abstraktsioonid edenevad ainult siis, kui tõelised mehed neid edasi kannavad.Mihhail Bakunin
 Ilu, Veenuse kingitus, juhtub vähestele; ja vähematele annab Merkuurile kõneosavust.Erasmus Rotterdamist
 Loodust, et saada käsku, tuleb kuuletuda.Francis Bacon
@@ -220,35 +191,28 @@ Kas kellelgi inimkonnast pole õigusi või on kõigil samad.Markii de Condorcet
 Ükski õilsa iseloomuga süda ei tekita ebaõiglust.Friedrich Schiller
 Tõeline praktika on teod, mis toovad õnne, ja välditakse tegusid, mis toovad viletsust.Averroes
 Kogu tõeline ajalugu on kaasaegne ajalugu.Benedetto Croce
-Jumal on üks, ülim jumalate ja inimeste seas, mitte nagu surelikud kehalt ega vaimult.Ksenofaanid
 Päike tungib ka privaatidesse, kuid ei saasta neid.Sinope Diogenes
 Tähelepanu on helduse kõige haruldasem ja puhtaim vorm.Simone Weil
 Mispärast, nagu on seeme, niisugune on sealt võrsuv kõrre.Paracelsus
 Elu eesmärk on elada kooskõlas loodusega.Zenon Citiumist
 Vale ei saa endale lüüasaamist, aga Õige saab seda endale lubada.Rabindranath Tagore
-Kõik on seda väärt, kui hing pole väike.Fernando Pessoa
 Kõik on mitmekesine ja selles peitub looduse ilu.Olympe de Gouges
 Nagu hundid armastavad tallesid, armastavad armastajad oma armastusi.Platon
 Häbenege järgida teiste inimeste arvamusi kõige pühamas!Friedrich Schleiermacher
 Suuri, ilusaid ja häid asju tehakse ainult siis, kui on hea, ilus ja suurepärane.Antero de Quental
-Sinu maja ei saa olema ankur, vaid mast.Khalil Gibran
 Vabadus on inimese võime enda arengusse kaasa haarata. See on meie võime end vormida.Rollo May
-Usk on just see paradoks, et üksik indiviid on universaalsest kõrgem.Søren Kierkegaard
 Teadmised ei põhine ainult tõel, vaid ka eksimisel.Carl Jung
 Teadmatus ja kõrkus on kaks lahutamatut õde ühes kehas ja ühes hinges.Giordano Bruno
 Seega on selge, et teadmised ja õpetamine on inimestele loomulikud.Ibn Khaldun
 Et vabadust nautida, peame end kontrollima.Virginia Woolf
-Nagu laev, mis tormid oma kursile kihutavad, omaenda katsumustega on meie hing kindlam.Fernando Pessoa
 Universaalse pettuse ajal on tõe rääkimine revolutsiooniline tegu.George Orwell
 Kõigi asjade põhimõte ei saa olla kõik asjad, see on ainult nende päritolu.Plotinos
 Sööge mitte igavaks; joo mitte kõrgele.Benjamin Franklin
 Andkem julgust avameelselt nõu anda.Cicero
 See, kes sademetega edasi läheb, läheb kiiresti pensionile.Mencius
 Loodus peaks olema nähtavaks tehtud mõistus, mõistus nähtamatu loodus.Friedrich Wilhelm Joseph Schelling
-Mina on siin ja praegu; see on ainus Reaalsus. Midagi muud pole.Ramana Maharshi
 Seega panevad teadmatus ja kitsas haridus pahelisuse aluse ning jäljendamine ja tava kasvatavad seda.Mary Astell
 Poliitika on teadus. Saate näidata, et teil on õigus ja teistel on õigus.Jean-Paul Sartre
-Kui vihm murrab läbi rookatusega maja, murrab kirg läbi peegeldumatu meele.Buddha
 Ükskõik, millega inimene end rakendab, on loodus tema jaoks selle jaoks mõeldud.Denis Diderot
 Sest teadmine ei ole selles, mida teatakse, vaid selles, mis teab.Proclus
 Inimesel on tõe allikas.Benedetto Croce
@@ -269,15 +233,11 @@ Teod pole kunagi sellised, nagu nad meile näivad.Friedrich Nietzsche
 Puritaan tahtis töötada kutsumuses; oleme sunnitud seda tegema.Max Weber
 Sa saad teada tõde ja tõde ajab sind hulluks.Aldous Huxley
 Tõepoolest, isad, on ebakõla meie sees; meil on kodus tõsised sisesõjad, hullemad kui kodusõjad.Pico della Mirandola
-Kurjade tegude tunnistamine on heade tegude esimene algus.Jõehobu Augustinus
 Olge vait või öelge midagi paremat kui vaikimine.Pythagoras
 Tõeline ja tõhus distsipliin, mida töömehe üle rakendatakse, on tema klientide distsipliin.Adam Smith
 Maailma tava on pannud naised üldiselt allutatud seisundisse.Mary Astell
 Hea kord on kõigi heade asjade alus.Edmund Burke
-Hing paraneb lastega koos olles.Fjodor Dostojevski
 See, kes suudab seda suuga rääkida ja kehaga läbi viia, on riigi aare.Xunzi
-Maailm on nagu laud, mis on kaetud külaliste järjestikuste vahetustega, kes tulevad ja lähevad.Al-Ghazali
-Tuli, mis meid soojendab, võib ka meid ära neelata; see pole tulekahju süü.Swami Vivekananda
 Pelgalt headusega saab looduse jõu vastu vähe saavutada.Georg Wilhelm Friedrich Hegel
 On aeg eraldada muutmatu moraal kohalikest kommetest.Mary Wollstonecraft
 Kõrgeim ja sügavaim armastus on emaarmastus.Ludwig Feuerbach
@@ -314,11 +274,9 @@ Iga mees sünnib sama palju mehi ja sureb kui üksik.Martin Heidegger
 Parem libiseda jalgadega kui keelega.Zenon Citiumist
 Kõik salajased asjad manduvad, isegi õigusemõistmine.Lord Acton
 Kus on oht, seal kasvab ka päästejõud.Friedrich Hölderlin
-Esoteeriline koolkond õpetab, et universum toimib ja juhitakse seestpoolt.Helena Blavatsky
 Tõest me ei tea midagi, sest tõde on kaevus.Demokritos
 Armunud inimeste jaoks on kõige ebamõistlikum abielluda.George Bernard Shaw
 Esimese ideede kontseptsiooniga saab inimesest järk-järgult uus inimene.Edmund Husserl
-Armastus on kõrgeimast kõrgem. Armastus on suurem kui Suurim.Jakob Böhme
 Kurb tõde on see, et enamikku kurja teevad inimesed, kes ei otsusta kunagi olla head või kurjad.Hanna Arendt
 Lugemise armastamine tähendab igavuse tundide vahetamist rõõmutundide vastu.Montesquieu
 Kõrgema inimese eesmärk on tõde.Konfutsius
@@ -335,7 +293,6 @@ Niipea, kui kerkivad küsimused tahtest või otsusest või põhjusest või tegev
 Andestamine on tegutsemise ja vabaduse võti.Hanna Arendt
 Me ei unusta kunagi seda, mida püüame unustada.Friedrich Nietzsche
 Inimesele on omane armastada isegi neid, kes teevad valesti.Marcus Aurelius
-Müü oma nutikust ja osta hämmeldust.Rumi
 Abielu on meie seadusele teadaolev ainus tegelik orjus.John Stuart Mill
 Ülejäänu, mis järgneb sünnitusele, peaks olema magusam kui ülejäänud, mis järgneb puhkusele.Albert Pike
 Me ei saa nimetada end kristlasteks.Benedetto Croce
@@ -346,11 +303,7 @@ Siiski ei allu inimloomus absoluutsele repressioonile.Baruch Spinoza
 Inimene sureb alati enne, kui ta on täielikult sündinud.Erich Fromm
 Iga tõelise teaduse jõupingutus tagab tõe tundmise.Ernst Haeckel
 Kirjanikuks olemine ei tähenda tõe kuulutamist, vaid tõe avastamist.Milan Kundera
-Armastuses ei saa olla egoismi; nad on üksteise vastas.Jakob Böhme
-Armastada teist inimest tähendab näha Jumala palet.Viktor Hugo
-Meie kohus on hoida inimeses elavana tema vaimseid intuitsiooni.Helena Blavatsky
 Asjadest mõned on meie võimuses, teised aga mitte.Epiktetos
-Meie südamed on rahutud, kuni nad puhkavad sinus.Jõehobu Augustinus
 Õnneks pole analüüs ainus viis sisemiste konfliktide lahendamiseks. Elu ise jääb endiselt väga tõhusaks terapeudiks.Karen Horney
 Ühegi inimese teadmised ei saa siin ületada tema kogemust.John Locke
 Teaduse faktid eeldavad alati teoreetilist, mis tähendab sümboolset elementi.Ernst Cassirer
@@ -369,7 +322,6 @@ Mehed suhtuvad harva rahulikult ja ratsionaalselt võõrastesse või ainult osal
 Inimesed ei loobu kunagi oma vabadustest, vaid mõne pettekujutelma all.Edmund Burke
 Lojaalsus ilma enesekontrollita on võimatu.Josiah Royce
 Inimese olukord... on kõigi sõda kõigi vastu.Thomas Hobbes
-Kui klammerdute tähendust otsides välimuse külge, ei leia te midagi.Bodhidharma
 Ärge lugege Timesi. Lugege igavikku.Henry David Thoreau
 Voorus puhastab seega mõistuse, nii et inimene haarab kergemini mitte ainult moraaliküsimusi, vaid ka teadusi.Roger Bacon
 Terve mõistus on hullumeelsus, mida kasutatakse mõistlikult.George Santayana
@@ -377,7 +329,6 @@ Ainult vabad mehed on üksteisele läbinisti tänulikud.Baruch Spinoza
 Kinga, mis sobib ühele inimesele, näpistab teist ei ole olemas elamise retsepti, mis sobiks igaks juhuks.Carl Jung
 Üks tühiasi lohutab meid, sest tühiasi teeb meid ahastavaks.Blaise Pascal
 Need on ajad, mis proovivad meeste hinge.Thomas Paine
-Kasutamine on igaühe elu rõõm.Emanuel Swedenborg
 Õilsa inimene ei erine teistest sünni poolest; nad lihtsalt oskavad hästi asju ära kasutada.Xunzi
 Erinevatele vanustele antakse erinevat inspiratsiooni.Friedrich Wilhelm Joseph Schelling
 Tõde on see, mis kogemuste proovile peab.Albert Einstein
@@ -386,7 +337,6 @@ Inimene on esimene loomisest vabastaja; ta seisab püsti.Johann Gottfried Herde
 Viga, mis ei ole seotud kangekaelsusega, ei ole takistuseks pühadusele.Ockhami William
 Ainus inimene, kes on haritud, on see, kes on õppinud õppima ja muutuma.Carl Rogers
 Teistes elamine on selle sõna otseses mõttes elu.Auguste Comte
-Loodusseadus on nii muutumatu, et seda ei saa muuta isegi Jumal ise.Hugo Grotius
 Depressioon on võimetus ehitada tulevikku.Rollo May
 Elementaarne tuli põleb, taevane tuli elavdab, ülitaevalik tuli armastab.Pico della Mirandola
 Miski pole kohutavam kui teadmatus tegevuses.Johann Wolfgang von Goethe
@@ -398,16 +348,12 @@ Vaprat meest ei saa šokeerida miski muu kui tuimus.Henry David Thoreau
 Sõna tähendus on selle kasutamine keeles.Ludwig Wittgenstein
 Kõigist elu imedest võib öelda, et teadvus on suurim ja jahmatavam.Ernst Haeckel
 Mitte millestki ei piisa mehele, kellele on piisavalt vähe.Epikuros
-Keha on identne vaimuga; välimus ja tegelikkus on üks ja sama asi.Dogen Zenji
 Inimene sünnib vabana ja kõikjal on ta ahelates.Jean-Jacques Rousseau
 Inimkonnale antud suurim õnnistus tuleb hullumeelsuse teel.Sokrates
 Sest sama asi on mõtlemise ja olemise jaoks.Parmenides
 Kõik asjad olid koos lõpmatud nii arvult kui ka väiksuselt; sest ka väike oli lõpmatu.Anaxagoras
 Kõik asjad tulevad maast ja kõik asjad tulevad tagasi maa peale.Ksenofaanid
-Mõistus on tõe loomulik järjekord, kuid kujutlusvõime on tähenduse organ.C. S. Lewis
 Lill, mis kunagi on igaveseks puhunud, sureb.Omar Khayyam
-Parem kui tuhat õõnsat sõna on üks sõna, mis toob rahu.Buddha
-Seadus anti, et armu võiks otsida, ja see on saadud.Jõehobu Augustinus
 Iseloom on loodus kõige kõrgemal kujul.Ralph Waldo Emerson
 Poliitika tähendab kõvade laudade tugevat, aeglast igavlemist, kus on samaaegselt kirg ja mõõdutunne.Max Weber
 Edu nõuab esmast küpsust; küsimused aja ja koha kohta on teisejärgulised.Adi Shankara
@@ -430,17 +376,13 @@ Kõik asjad lahkuvad; Loodus muudab ta kõike, sunnib kõik muutuma.Lucretius
 Inimesed ei märka, kas on talv või suvi, kui nad on õnnelikud.Anton Tšehhov
 Ei piisa vallutamisest; tuleb õppida võrgutama.Voltaire
 Suurim ime on vooruslik tegu.Novalis
-Hing ei mõtle kunagi ilma mõttepildita.Aristoteles
 Kool on eelkõige sotsiaalasutus. Seetõttu peab haridus olema sotsiaalne protsess.John Dewey
 Iga nauding tõstab elu tõusu; iga valu alandab elu mõõna.Herbert Spencer
-Kuhu Enesearmastus on pagendatud, seal elab Jumala Armastus.Jakob Böhme
-Hing on looma elu esimene põhimõte.Aristoteles
 Rumalus on kõikjal maailmas ühesugune.John Stuart Mill
 Kus on lapsed, seal on kuldaeg.Novalis
 Armastus on katse tungida teise olendisse, kuid see saab õnnestuda ainult siis, kui alistumine on vastastikune.Octavio Paz
 Elu on seega võitlus ja puhta, surematu inimkonna lill raskelt võidetud kroon.Johann Gottfried Herder
 Ühiskonna kõige püham bänd on sõprus.Mary Wollstonecraft
-Jooga on meele kõikumiste vaigistamine.Patanjali
 Eilse ülesande lahendus aitab õpilasel tänase päevaga hakkama saada.Herbert Spencer
 Meil on piir, väga heidutav, alandav piir: surm.Umberto Eco
 Täis teeneid, kuid poeetiliselt elab inimene siin maa peal.Friedrich Hölderlin
@@ -452,16 +394,12 @@ Ei ole ülevust seal, kus pole lihtsust, headust ja tõde.Leo Tolstoi
 Kõigi seni eksisteerinud ühiskondade ajalugu on klassivõitluste ajalugu.Friedrich Engels
 Hea elu on protsess, mitte olek. See on suund, mitte sihtkoht.Carl Rogers
 Sa ei saa kaks korda samasse jõkke astuda.Herakleitos
-Teie eneseteostus on suurim teenus, mida saate maailmale pakkuda.Ramana Maharshi
-Hing rullub lahti nagu lugematutest kroonlehtedest koosnev lootos.Khalil Gibran
 Vabadus pole midagi muud kui võimalus olla parem.Albert Camus
 Patune, kes kulutab ja annab ära, on parem kui pühendunu, kes kerjab ja mööda läheb.Saadi
 Elu tasandab kõiki mehi. Surm paljastab silmapaistva.George Bernard Shaw
 Kui see pole õige, ära tee seda; kui see pole tõsi, ära ütle.Marcus Aurelius
 Otsige ühte tarkust. Valige üks talla hea.Mileetose Thales
-Nagu tuul ei kõiguta tugevat kivi, ei kõiguta targad inimesed süüdistamise ja kiituse keskel.Buddha
 Üksiku rohuliblede kasvamiseks on vajalik, et kogu loodus teeks koostööd.Denis Diderot
-Mõistus on juur, millest kõik asjad kasvavad.Bodhidharma
 Suurim õnn, mida jagab suurim arv.Cesare Beccaria
 Demokraatia peab iga põlvkond uuesti sündima ja haridus on selle ämmaemand.John Dewey
 Unenägu on pühakiri ja paljud pühakirjad pole muud kui unenäod.Umberto Eco
@@ -469,7 +407,6 @@ Kujutlusvõime on seda tugevam, seda nõrgem on arutluskäik.Giambattista Vico
 Kadedus on teadmatus, jäljendamine on enesetapp.Ralph Waldo Emerson
 Iga teadus peab tegema mõned eeldused.William James
 Tarkus ei peitu fikseerituses ega muutumises, vaid nende kahe vahelises dialektikas.Octavio Paz
-Ainuüksi tõepärasus loob kindla usalduse valitsejate vastu; samamoodi tekitab ebatõde nende suhtes sügavaimat umbusku.Nagarjuna
 Esimene loodusseadus on hoolitseda iseenda säilimise eest.Jean-Jacques Rousseau
 Eneseteadvus on Soov üldiselt.G.W.F. Hegel
 Igaüks, kes otsib mainet, on vaba, justkui saaks ta sellest midagi head.Puhastab
@@ -479,7 +416,6 @@ Rõõm on mõistuse algne omadus.Wang Yangming
 Kohandatud on teine olemus ja mitte vähem võimas.Michel de Montaigne
 Ka petitsiooni esitaja peab olema alandlik, sest ta peab tunnistama oma vajadusi.Thomas Aquino
 Raamat peab olema meie sees jäätunud mere kirves.Franz Kafka
-Abielu taevas on kahe inimese ühinemine üheks meeleks.Emanuel Swedenborg
 Parem on kuritegusid ennetada kui neid karistada.Cesare Beccaria
 Kasututest teadmistest on palju rõõmu.Bertrand Russell
 Parem kannatada valesti kui teha valesti.Sokrates
@@ -488,12 +424,8 @@ Kui tahad midagi head, hanki see ise.Epiktetos
 Skeptsism on intellekti puhtus.George Santayana
 See, kes armastab teisi, on nende poolt pidevalt armastatud.Mencius
 Religiooni eest surra on lihtsam kui selle järgi absoluutselt elada.Jorge Luis Borges
-Kus on kurbust, seal on püha maa.Oscar Wilde
 Ükskõiksus on ajaloo tühikaal.Antonio Gramsci
 Tõde ei ole tõega vastuolus.Averroes
-Mida loodus seob, seda ka loodus lahustab: ja mida hing seob, seda ka hing lahustab.Porfüür
-Haridus ilma väärtusteta, nii kasulik kui see ka pole, näib pigem muutvat inimesest targema kuradi.C. S. Lewis
-Patuse puhul peame arvestama kahe asjaga: tema olemusega, mida Jumal armastab; tema süü, mida Jumal vihkab.Thomas Aquino
 Mida rohkem on asjast teadmisi, seda rohkem on armastust.Paracelsus
 Hirmu võitmine on tarkuse algus.Bertrand Russell
 Kui viha tõuseb, mõelge tagajärgedele.Konfutsius

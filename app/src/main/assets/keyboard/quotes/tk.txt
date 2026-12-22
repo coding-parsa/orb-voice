@@ -15,12 +15,9 @@ Gözellik, Hudaýyň fazyletde bellän nyşanydyr.Ralf Waldo Emerson
 Hakykaty bilersiň we hakykat seni däli eder.Aldous Hukli
 .Ok, hatda ejizlerem birleşmek arkaly güýçlenýär.Fridrih Şiller
 Kiçijik hiç zat bolmadyk adam üçin beýik beýik däl.Hose Ortega y Gasset
-Iman, iş gipotezasy bilen manydaşdyr.William James
 Harçlaýan we berýän günäkär, ýalbarýan we ýatýan dindardan has gowudyr.Saadi
 Ynsan pikir edişinden has köp zat edip biler; iň ýokary derejä ymtylsa-da, diňe käbirine ýetýärler.Fridrih Şleýermaher
 Adamda hatda erbetlik edenleri hem söýmek aýratyn.Markus Aurelius
-Bizi gyzdyrýan ot hem ýok edip biler; otuň günäsi däl.Swami Wivekananda
-Ogaoga, aňyň üýtgemeginiň dymmagydyr.Patanjali
 Oňa boýun bolmak isleýän adam nädip buýruk bermelidigini bilmelidir.Nikolò Makiavelli
 Täze pikiri bolan adam, ideýa üstünlik gazanýança Krankdyr.Mark Twen
 Mugallym näçe köp bolsa, şonça-da başarnyk gazanylýar we kök urýar.Ibn Haldun
@@ -31,7 +28,6 @@ Gowy naharlanmadyk bolsa, gowy pikirlenip, gowy söýüp, gowy uklap bilmeýär.
 Näçe öňe giden bolsa, şonça-da az bilýär.La Tzu
 Batyrlyk gorkynyň ýoklugy däl-de, gorky garşylygy, gorky ussatlygydyr.Mark Twen
 Näçe asylly işiň şöhraty belli däl!Seneka
-Çagalar bilen bolmak bilen ruh sagalýar.Fýodor Dostoýewskiý
 Her döwrüň dolandyryjy ideýalary dolandyryjy synpyň ideýalarydy.Karl Marks
 Baýramçylyksyz durmuş, myhmanhanasyz uzak ýol.Demokrit
 Uruş hemmeleriň atasy we hemmeleriň şasydyr.Geraklit
@@ -47,7 +43,6 @@ Hökümetiň soňy adamzadyň peýdasydyr.Jon Lokk
 Saglygyňyza seresap boluň we şadyýan bolmaga çalyşyň.Wolfgang Amadeus Motsart
 Gorkýan adama başga biriniň gorkusyndan has batyrlyk bermeýär.Umberto Eko
 Başgalarda ýaşamak, sözüň iň manysynda durmuşdyr.Awgust Komte
-Ruh kiçijik bolmasa hemme zat gadyrlydyr.Fernando Pessoa
 Jan janly bedeniň sebäbi.Aristotel
 Sebäbi söýgi söýgülini söýgüli bilen birleşdirýär.Kusanyň Nikolaýy
 Düýş bir ýazgydyr we köp ýazgy düýşden başga zat däldir.Umberto Eko
@@ -61,18 +56,14 @@ Azatlyk, beýlekileriň gözegçiliginiň öňüni almakdyr.Lord Akton
 Jenaýatyň öňüni almak, jeza bermekden gowudyr.Sezare Bekariýa
 Uly döwleti dolandyrmak ownuk balyklary bişirmek ýalydyr.La Tzu
 Isleg ýa-da karar ýa-da sebäp ýa-da hereket saýlamak soraglary ýüze çykan badyna adamzat ylmy ýitýär.Noam Çomski
-Düýşlere bil baglaň, sebäbi olarda bakylyk derwezesi gizlenýär.Halyl Gibran
 Kanun ýok ýerde erkinlik ýok.Jon Lokk
 Hakykat, üznüksiz üýtgeýäris we döwletiň özi üýtgemekden başga zat däl.Henri Bergson
 Umytsyz bolmaň, hatda umytdan düşmäň.Franz Kafka
-Gaty gaýa şemaldan sarsdyrylmaýandygy sebäpli, akylly adamlar günäkärligiň we öwginiň arasynda sarsmaýarlar.Budda
 Iň esasy zat, üstümizden gülmek üçin batyrlyk.Migel de Unamuno
-Müň boş sözden gowusy, parahatçylyk getirýän bir söz.Budda
 Ozal meniň oňynlygym, gözden geçirilmezden, düşünjä esaslandy; ýöne indi derňewden soň subutnamalara esaslanýar.Jorj Berkeli
 Bagtly bolup bilsek, betbagt bolmaga razy bolmaly däldiris.Al-Kindi
 Nädip ýaşamalydygyna garamazdan hemme zat anyklandy.Paulan-Pol Sartre
 Ejir çekmekden has ýiti zat ýok, görgüden has süýji zat ýok.Ekhart
-Diňe dogruçyllyk hökümdarlara berk ynam döredýär; edil şonuň ýaly, ýalan olara iň çuňňur ynamsyzlygy döredýär.Nagarjuna
 Writerazyjy bolmak hakykaty wagyz etmegi aňlatmaýar, hakykaty açmagy aňladýar.Milan Kundera
 Tebigatdan has köp adam tejribe arkaly gowy bolýar.Demokrit
 Ynsan bolmak Ynsan idealyny ýerine ýetirmek däl-de, özüni, şahsyýeti aňlatmak diýmekdir.Maks Stirner
@@ -104,7 +95,6 @@ Durmuşa diňe yza düşünip bolýar, ýöne öňe ýaşamaly.Søren Kierkegaa
 Halk erkinliklerinden hiç wagt ýüz öwürmeýär, ýöne käbir aldaw bilen.Edmund Burke
 Truehli hakyky taryh häzirki zaman taryhydyr.Benedetto Kroce
 Işgäriň üstünde ýerine ýetirilýän hakyky we täsirli düzgün, müşderileridir.Adam Smit
-Pespällik hem haýyş bilen ýüz tutýar, sebäbi ol öz zerurlyklaryny boýun almaly.Tomas Aquinas
 Köp zat düşünmegi öwretmeýär.Geraklit
 Akyl durmuşy tebigy düşünip bilmezlik bilen häsiýetlendirilýär.Henri Bergson
 Erkinlik, size edilen zatlar bilen edýän zadyňyzdyr.Paulan-Pol Sartre
@@ -115,12 +105,10 @@ Adamyň ýagdaýy... her kimiň hemmelere garşy söweş şerti.Tomas Hobbes
 Dil pikiriň emele getiriji organydyr.Wilgelm fon Humboldt
 Bilmäge het edip bilersiňiz! Öz sebäbiňizi ulanmaga batyrgaý boluň.Immanuel Kant
 Adam jandarlardan näçe köp gaçsa, döredijisi oňa has çaltlaşýar.Ekhart
-Özüňe bolan söýginiň gadagan edilen ýerinde Taňrynyň Söýgüsi ýaşaýar.Obakob Böhme
 Univershliumumy saýlaw hukugy garşy rewolýusiýa.Pýer-Jozef Proudhon
 Käbir zatlar biziň ygtyýarymyzda, beýlekileri ýok.Epiktet
 Şatlyk aňyň özboluşly häsiýetidir.Wan Yangming
 Döredijilik ýazyjysy üçin “hakykata” eýe bolmak, emosional yhlasdan has möhümdir.Jorj Orwell
-Ruh işdäň, gutarmagyň we serişdäniň üsti bilen soňky sebäpleriň kanunlaryna laýyklykda hereket edýär.Gotfrid Wilgelm Leibniz
 Islendik samsyk krizise duçar bolup biler - gün-günden sizi köşeşdirýär.Anton Çehow
 Bu monadlar tebigatyň hakyky atomlary we bir söz bilen aýdylanda zatlaryň elementleri.Gotfrid Wilgelm Leibniz
 Umuman aýdanyňda, söweşijiniň ýoly ölümi berk kabul etmekdir.Miýamoto Musashi
@@ -147,29 +135,22 @@ Jennetdäki nika iki adamyň bir pikire birleşmegidir.Emanuel Şwesborg
 Durmuşyň ähli täsinliklerinden aňyň iň beýik we haýran galdyryjydygyny aýdyp bolar.Ernst Haekel
 Garaňkylygy iýmäň; beýiklige däl içiň.Benjamin Franklin
 Durmuş ähli erkekleri düzýär. Ölüm meşhurlary açýar.Jorj Bernard Ş
-Ruh akyl suraty bolmazdan hiç haçan pikir etmeýär.Aristotel
 Iň köp adam bilen paýlaşylan iň uly bagt.Sezare Bekariýa
-Hudaý hudaýlaryň we adamlaryň arasynda iň beýikdir, bedeninde ýa-da aňynda adam ýaly däl.Ksenofanlar
 Biperwaýlyk taryhyň iň agyr agramydyr.Antonio Gramsci
-Tebigatyň baglanyşdyrýan zady, tebigat hem dargaýar: ruhuň baglaýan zady, ruh hem dargaýar.Porfiri
 Tüweleý öz ugruna ymtylýan gämi ýaly, öz synaglary bilen ruhumyz ýasaldy.Fernando Pessoa
 Sebäbi galan zady ýatda saklamakda betbagtlyk üçin teselli bar.Al-Kindi
 Sebäbi hakyky däl zatlardan lezzet almak bilen asla kanagatlanma ýok, agyrydan dynmak hem ýok.Adi Şankara
 Adam özüne ýüz tutsa-da, tebigat onuň üçin many berýärdi.Denis Diderot
-Adamlar karma döredip bilerler, ýöne karma adamlary döredip bilmez.Bodhidharma
 Youüregimiz sizde dynç alýança rahat däl.Gipponyň awgustin
 Bir söz bilen aýdylanda, jennetde garramak ýaş bolmakdyr.Emanuel Şwesborg
 Diňe erkekleriň iň akylly we samsyklary hiç wagt üýtgemez.Konfusiý
 Spekulýasiýa diýseň rahat, hereket zerur bolsa.Henri Bergson
-Akyldaryňy sat we geň galmak satyn al.Rumi
 'Bu irki tejribe diňe ussady edýär.Fridrih Şiller
 Tebigat hakykata, bagt we ähli adamlaryň fazyletine goşuldy.Markis de Kondorset
-Akyl hemme zadyň ösýän kökidir.Bodhidharma
 Okamagy halamak, içgysgynçlygyň birnäçe sagadyny alyş-çalyş etmekdir.Montesquieu
 Ylym miflerden we mifleri tankytlamakdan başlamaly.Karl Popper
 Ygalyň kömegi bilen öňe giden adam tizlik bilen pensiýa çykar.Mencius
 Hakykat tejribe synagyndan geçýär.Albert Einşteýn
-Bir din üçin ölmek, düýbünden ýaşamakdan has aňsat.Jorha Luis Borges
 Gülüňizi biderek sarp eden wagtyňyz, gülüňizi şeýle möhüm edýär.Antuan de Saint-Exupéry
 Ajaýyp ulgamlar adamdan nähili samsyklyk edýär!Tomas Paýn
 Ölüm erbet däl. Diňe ölüm gorkusy erbetdir.Al-Kindi
@@ -180,13 +161,11 @@ Hereketdäki nadanlykdan has erbet zat ýok.Annohan Wolfgang fon Gýote
 Söýgi bagtyň tohumydyr we Hudaýa bolan söýgi ybadat arkaly ösdürilýär we ösdürilýär.Al-Gazali
 Güýçli azatlyk deňzi hiç wagt tolkunsyz bolmaz.Tomas Jefferson
 Ulanyşy ýerine ýetirmek her kimiň durmuşynyň lezzetidir.Emanuel Şwesborg
-Elbetde, öwrenişen zatlarymyzy halaýarys we oňa çekýäris.Musa Maimonides
 Çagalar nirede bolsa, altyn asyr bar.Nowalis
 Göriplik nadanlyk, öýkünmek öz janyna kast etmekdir.Ralf Waldo Emerson
 Melanholiýa özüne çekýär, erbet degişme bolsa.Artur Şopenhauer
 Güýç zaýalanýar, mutlak güýç düýbünden zaýalanýar.Lord Akton
 Adamzadyň hiç biriniň hukugy ýok, ýa-da hemmesi deňdir.Markis de Kondorset
-Iň uly din, öz tebigatyňyza wepaly bolmakdyr. Özüňize iman ediň.Swami Wivekananda
 Erkek adamyň bolmaga taýyn bolmagy bagtyň iň esasy nokadydyr.Rotterdamyň Erazmusy
 Wepalylar wepalylardan ylham alýarlar, olara goldaw berýärler.Josiýa Roýs
 Üýtgemeýän ahlagy ýerli edepden aýyrmagyň wagty geldi.Mary Wollstonecraft
@@ -217,24 +196,20 @@ Beýleki asyrlar bilen söhbetdeşlik etmek syýahat bilen deňdir.Rene Dekart
 Gahar hem, mümkin boldugyça ýok edilmeli; asla öňünden duýulmaly däldir.Porfiri
 Pul ýaý ýalydyr, ýaýramagyndan başga gowy däl.Fransis Bekon
 Batyr adamy gorkuzmakdan başga zat haýran galdyryp bilmez.Henri Deýwid Toron
-Hudaý elmydama taýyn, ýöne biz eýýäm taýyn. Hudaý ýakyn, ýöne biz Ondan daşdadyrys.Ekhart
 Hakyky dostluk ýylgyryşyň kömegi bilen birleşýär.Zhuangzi
 Barlanylmadyk durmuş ýaşamaga mynasyp däl.Sokrat
 Möjekler guzulary söýşi ýaly, aşyklaram öz söýgüsini gowy görýärler.Platon
 Erkekleriň özleri ýaly kän bir synpy däl ýaly kanunlary düzüň.Sezare Bekariýa
-Rainagyş kesilen jaýyň içinden geçip barýarka, hyjuw pikirlenmeýän aňdan dörär.Budda
 Bir adama gabat gelýän aýakgap, başga birine gysýar, ähli ýagdaýlara laýyk ýaşamak üçin resept ýok.Karl ungung
 Boş sumkanyň dik durmagy kyn.Benjamin Franklin
 Dünýäde isleýän haýyr-sahawat däl-de, adalat.Mary Wollstonecraft
 Thingshli zadyň ýörelgesi hemme zat bolup bilmez, diňe olaryň gelip çykyşy.Plotinus
 Durmuş bizi bir ýerden getirmeli, ölüm bizi yzyna alyp gitmeli.Zhuangzi
-Erkekler üçin hemişe öz maksatlaryny dogry okaň.Rudolf Steiner
 Sebäbi ynsan üçin höwes bilen edip bilmejek hiç zat ýok.Maks Weber
 Humanityewropada ösýän adamzadyň tohumy tupan däl-de, ýumşak, rahatlandyryjy ýagyş arzuw edýär.Annohan Gottfrid Herder
 Iň ýokary adamyň maksady hakykat.Konfusiý
 Zähmetiň yzyndaky galanlar dynç alşyň galanlaryndan has süýji bolmaly.Albert Paýk
 Üstünlik ilkinji ýetişmegi talap edýär; wagt we ýer soraglary kömekçi.Adi Şankara
-Jemgyýetiň iň mukaddes topary dostlukdyr.Mary Wollstonecraft
 Özüňizi öwrediň, sebäbi bize ähli akyl gerek bolar.Antonio Gramsci
 Barlygyň näbelli bir bölegini açmaýan roman ahlaksyzdyr. Bilim romanyň ýeke-täk ahlagydyr.Milan Kundera
 Stil, iň oňat manyda, bilimli aňyň iň soňky gazanylmagydyr; iň peýdalydyr.Alfred North Whitehead
@@ -273,7 +248,6 @@ Gowy ýa-da erbet bir adam bolmaly.Epiktet
 Aloneeke ýaşamak ähli beýik ruhlaryň ykbalydyr.Artur Şopenhauer
 Allhli zat ýerden gelýär, ýere hemme zat gaýdyp gelýär.Ksenofanlar
 Erkekler seýrek ýagdaýda nätanyşlara ýa-da diňe belli bolan adamlara asuda we paýhasly garaýarlar.Georg Simmel
-Ruh köp sanly ýaprak ýaly özüni açýar.Halyl Gibran
 Hakyky amal, bagt getirýän amallary ýerine ýetirmek we betbagtlyk getirýän amallardan gaça durmakdyr.Averroes
 Şonuň üçin şol bir wagtyň özünde gözelligiň ýörelgesi we maksadydyr.Plotinus
 Bir zatdan, on müň zady bil.Miýamoto Musashi
@@ -297,20 +271,16 @@ Dünýäniň däbi, umuman aýdylanda, aýallary boýun egdirdi.Mary Astell
 Onlyeke-täk paýhas gözläň. Oleeke-täk gowy zady saýlaň.Miletus ertekileri
 Adamy üýtgetmek üçin zerur zat, özüne bolan düşünjesini üýtgetmekdir.Abraham Maslow
 Mekdep gapysyny açan adam türmäni ýapýar.Wiktor Gýugo
-Özüňe düşünmek, dünýäni görkezip biljek iň uly hyzmatdyr.Ramana Maharshi
 Logika jemgyýetçilik ýörelgesinden gözbaş alýar.Çarlz Sanders Peirce
 Her erkek köp erkek bolup dogulýar we ýeke adam ýaly ölýär.Martin Heidegger
 Şonuň üçin tohum ýaly, ol ýerden çykýan eşidiş hem şeýle.Paracelsus
-Jemgyýet tertibi beýleki ähli hukuklaryň esasyny düzýän mukaddes hukukdyr.-An-Rak Russo
 Söýgi, hakyky bolanda, maksatlaryna ýetmek üçin hemişe ýagtylyk isleýär.Awgust Komte
 Meniň bilimim, beýleki erkekleriňki ýaly doly däl.Ernst Haekel
 Häsiýet iň ýokary görnüşde tebigatdyr.Ralf Waldo Emerson
 Özüňiziň düzen zadyňyz üçin hemişelik jogapkär bolarsyňyz.Antuan de Saint-Exupéry
 Hereket etmek maksat bilim arkaly gelýär, sebäbi bilimiň tamamlanmagy hereketdir.Al-Farabi
-Sypaýylyk, ikisine-de eýesine, işine-de gowy zat berýär.Tomas Aquinas
 Ynsan ýetip bolmajak hakykata yzygiderli ýalňyşlyklar arkaly çemeleşýär.Aldous Hukli
 Kitaplary ýakan ýerlerinde adamlary ýakmak bilen gutararlar.Heinrich Heine
-Şeýlelik bilen ähli gözelligiň çeşmesi Hudaýdyr; Hudaý ähli söýginiň çeşmesidir.Marsilio Ficino
 Syýasat ylymdyr. Dogrydygyňyzy we beýlekileriň ýalňyşdygyny görkezip bilersiňiz.Paulan-Pol Sartre
 Özüňe düýbünden dogruçyl bolmak gowy maşkdyr.Zigmund Freýd
 Çyn ýürekden sözler gowy däl; gowy sözler çyn ýürekden däl.La Tzu
@@ -345,8 +315,6 @@ Hakyky ynsan ýagşylygy, ähli arassalygy we erkinligi bilen, diňe alyjynyň g
 Uruşdan gaça durmak bolmaz; diňe beýlekileriň peýdasyna yza süýşürilip bilner.Nikolò Makiavelli
 Ilkinji bilim bilim intellektual durmuşyň iň esasydyr.Alfred North Whitehead
 Dünýäde hiç bir zat höwessiz amala aşyrylmady.Georg Wilgelm Fridrih Hegel
-Ruhuňyzy tolgundyrýan her çagyryşa jogap beriň.Rumi
-Hasrat bar ýerinde mukaddes ýer bar.Oskar Waýld
 Başga biriniň durmuşy bilen deňeşdirmän öz durmuşyňyzdan lezzet alyň.Markis de Kondorset
 Bir derýa iki gezek girip bilmersiňiz.Geraklit
 Adamzada berlen iň uly bereket däli bilen gelýär.Sokrat
@@ -362,7 +330,6 @@ Kim hudo.nik bolup işlese, elbetde, eserleriniň atasy ýaly duýulýar.Zigmun
 Resullar hiç haçan bize görünmeýär.Fridrih Nitşe
 Badhli erbet poeziýa hakyky duýgudan gelip çykýar.Oskar Waýld
 Diliň garyplygy, birmeňzeş bolmadyk zatlar üçin şol bir sözleri ulanmaga mejbur edýär.Ugo Grotius
-Ruh haýwanlaryň ýaşaýşynyň ilkinji ýörelgesidir.Aristotel
 Hakykat näçe aýdyň bolsa, şonça-da aňsat.Kusanyň Nikolaýy
 Islendik durmuş, ýekeje pursatdan, adamyň kimdigini bir gezek bilýän pursatdan durýar.Jorha Luis Borges
 Düşünmedik obýektiwligiň özi hakyky we hakykata bolan höwesdir.Abraham Maslow
@@ -402,7 +369,6 @@ Kitap içimizdäki doňan deňiz üçin palta bolmaly.Franz Kafka
 Gorky esasly hormatdan has ýigrenji zat ýok.Albert Kamus
 Söýgi hatda söýgüliň hyjuwyny hem bagyşlaýar.Fridrih Nitşe
 Asylly adam dogluşy boýunça beýlekilerden tapawutlanmaýar; zatlardan peýdalanmaga ökde.Xunzi
-Haýsy iman, ynanç, pikir biri-birinden aýrylýar, söýgi birleşýär.Ludwig Feuerbach
 Sebäp hakykatyň tebigy tertibi, ýöne hyýal many organydyr.C. Lewis
 Güýç mydama pes ahlakly adamlary özüne çekýär.Albert Einşteýn
 Destructionok etmek höwesi hem döredijilik hyjuwydyr.Mihail Bakunin
@@ -410,9 +376,7 @@ Beingshli jandarlaryň ýörelgesi we ilkinji sebäbi gowy zat.Proslus
 Illshli hassalyklara çydamsyz we özüňe gynanmazdan çydam etmek; - bu dogry çydamlylyk.Adi Şankara
 Iň ýokary we çuňňur söýgi enäniň söýgüsi.Ludwig Feuerbach
 Diňe gowulyk tebigatyň güýjüne garşy az zat gazanyp biler.Georg Wilgelm Fridrih Hegel
-Dostluk mukaddes söz, mukaddes zat.Etienne La Boétie
 Wrongalňyşlyk etmän, ejir çekmek has gowudyr.Sokrat
-Günäkärde iki zady göz öňünde tutmalydyrys: Hudaýyň söýýän tebigaty; Hudaýyň ýigrenýän ýalňyşlygy.Tomas Aquinas
 Internet bilim, gurama we manyly jemgyýete gatnaşmak üçin örän oňyn ädim bolup biler.Noam Çomski
 Hiç wagt wagty bolmadyk adamlar iň az işleýän adamlar.Georg Kristof Lihtenberg
 Gynandyryjy hakykat, ýamanlygyň köpüsini ýagşy ýa-da ýaman diýip pikir etmeýän adamlar edýär.Hanna Arendt
@@ -443,16 +407,13 @@ Proletariatyň zynjyrlaryndan başga ýitirjek zady ýok.Fridrih Engels
 Erkinlik, adamlara eşitmek islemeýän zatlaryny aýtmak hukugydyr.Jorj Orwell
 Üns, sahylygyň iň seýrek we arassa görnüşidir.Simone Weil
 Basyp almak ýeterlik däl; azdyrmagy öwrenmeli.Wolter
-Özi şu ýerde we häzir; ýeke-täk hakykat. Başga hiç zat ýok.Ramana Maharshi
 Gahar artanda, netijelerini pikirleniň.Konfusiý
 Islendik bir gowulyk üçin has uly ýagşylyga düşünmek mümkin.Duns Skotus
 Hakykatdan biz hiç zady bilemzok, sebäbi hakykat guýyndadyr.Demokrit
 Biz özara gatnaşyklarymyzy haýsydyr bir usul bilen biri-birimiz hakda anyk bilýänlerimize esaslandyrmaýarys.Georg Simmel
 Göçme manyda Garyp bolmakdan gorkduk.William James
-Jaýyňyz labyr däl-de, mast bolar.Halyl Gibran
 Dostuňyzyň şikesleri duşmanyň şikesinden has agyrdyr.Averroes
 Durmuşdaky esasy howp, gaty köp çäreleri görüp bilersiňiz.Alfred Adler
-Iman, ýeke-täk adamyň ähliumumydan ýokarydygynyň gapma-garşylygydyr.Søren Kierkegaard
 Jahyllyk we ulumsylyk bir bedende we bir ruhda iki aýrylmaz aýal dogan.Giordano Bruno
 Häzir azajyk gozgalaň, soňam gowy zat.Tomas Jefferson
 Iň howply hakykatlar ortaça ýoýulan hakykatlardyr.Georg Kristof Lihtenberg
@@ -461,18 +422,15 @@ Merhemet gözlenip, alynmagy üçin kanun berildi.Gipponyň awgustin
 Akyl diňe hereketde we hereket hökmünde göz öňüne getirilip bilner.Wilgelm fon Humboldt
 Tebigat akyl görünmeli, Göze görünmeýän Tebigaty pikirlenmeli.Fridrih Wilgelm Jozef Şelling
 Hakykat hakykata ters gelmeýär.Averroes
-Beden akyl bilen birmeňzeşdir; daşky görnüşi we hakykaty bir zat.Dogen Zenji
 Tejribe gowy mekdep. Emma tölegler ýokary.Heinrich Heine
 Durmuşyň tejribesi durmuş hakda oýlanmakdan ýüze çykýar.Wilgelm Dilthey
 Şahsy azatlygyň iň uly syry, Hudaýyň hut özi öňem saklaýar.Edith Stein
 Universelem bir, çäksiz, hereketsizdir.Giordano Bruno
 Potensialy bolmadyk höwesjeňler hakykatdanam howply adamlar.Georg Kristof Lihtenberg
 Hakykatdanam, Atalar, içimizdäki düşünişmezlikdir; öýde içerki uruşlardan has erbet içerki söweşler bar.Pico della Mirandola
-Duruş durnukly we amatly bolmaly.Patanjali
 Bir wagtlar gülläp ösen gül ölýär.Omar Haýýam
 Bagyşlamak hereketiň we erkinligiň açarydyr.Hanna Arendt
 Şeýlelik bilen bilimiň we öwretmegiň adamlar üçin tebigydygy düşnüklidir.Ibn Haldun
-Söýgi Beýiklerden ýokarydyr. Söýgi iň beýikden uludyr.Obakob Böhme
 Ezoteriki mekdep älemiň içinden işlenýändigini we ugrukdyrylýandygyny öwredýär.Helena Blawatskiý
 Dünýä gelýän we gidýän myhmanlaryň yzygiderli çykyşlary üçin ýaýradylan stol ýalydyr.Al-Gazali
 Şonda-da adam tebigaty mutlak repressiýalara boýun bolmaz.Baruk Spinoza
@@ -485,16 +443,12 @@ Dil bilen däl-de, aýaklar bilen süýşmek has gowudyr.Sitiniň Zeno
 Mysal adamzat mekdebidir we olar başga hiç zat öwrenmezler.Edmund Burke
 Adamyň ahyrky netijesine ýetip bolmajakdygy baradaky pikiriň bir bölegi; tükeniksiz ýol.Annohan Gottlieb Fichte
 Tebigatyň kanuny şeýle üýtgemez, hatda Hudaýyň özi hem üýtgedip bilmez.Ugo Grotius
-Söýgide egoistlik bolup bilmez; biri-birine ters gelýär.Obakob Böhme
 Başgalaryň ýalňyşlygy bilen duýduryş beriň, beýlekiler siziň duýduryşyňyzy almaz.Saadi
 Öwrenenlerden başga hiç kim öwredenok, ýa öwredilýär, ýa-da özüni açýar.Duns Skotus
-Many gözlän wagtyňyz daşky görnüşlere ýapyşsaňyz, hiç zat tapmarsyňyz.Bodhidharma
 Skeptizm akylyň päkligidir.Jorj Santaýana
 Kimde-kim şübheli bolsa, hereketiň talap edýän batyrlygy ýetmezçilik edýär.Antonio Gramsci
-Iň mukaddes zatlarda başgalaryň pikirlerine eýermekden utan!Fridrih Şleýermaher
 Taryhy taýdan belläp boljak zatlary taryhyň içinde tapyp bolýar.Martin Heidegger
 Diňe çekiç bar bolsa, her meseläni dyrnak hökmünde görüp bilersiňiz.Abraham Maslow
 Pikir adamyň beýikligini emele getirýär.Bleýz Paskal
 Ajaýyp zatlaryň hemmesi seýrek bolşy ýaly kyn.Baruk Spinoza
-Diňe özüni dogry düşünýän bolsa, bilim özünden çykýar.Rudolf Steiner
 Her bir lezzet durmuşyň joşgunyny ýokarlandyrýar; her bir agyry durmuşyň akymyny peseldýär.Herbert Spenser

@@ -3,6 +3,51 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-22
+
+Final quote content cleanup: removed religious figures/content and culled bad
+machine translations (especially Persian). Version `1.3.0`, versionCode 21.
+
+Release artifacts:
+- `orb-voice-v1.3.0.apk`, **12,581,530 bytes**, SHA-256
+  `214c0acfe5b90f26d91a22056dc81aa974419e8fc9fb5150867932aceb40d0ca`
+- `orb-voice-v1.3.0.aab`, **14,880,747 bytes**, SHA-256
+  `c03b54eed8bcda7b22252a881d74edd8a9d4e25a2f65dc259f53e6f343e11809`
+
+### Changed
+- **Religious figures/content removed across all 72 quote decks:** blocked
+  prophets/founders/theologians/saints/mystics and spiritual teachers
+  (Muhammad, Jesus, Buddha, Rumi, Khalil Gibran, Aquinas, Augustine, Mother
+  Teresa, Dalai Lama, Lao Tzu, Meister Eckhart, Al-Ghazali, Maimonides,
+  Patanjali, Nagarjuna, Bodhidharma, Dogen, Swami Vivekananda, Ramana
+  Maharshi, Ramakrishna, Krishnamurti, Blavatsky, Steiner, Swedenborg, Böhme,
+  Calvin, Martin Luther, Merton/Bonhoeffer/Tillich/C.S. Lewis, etc.) including
+  localized variants, plus quotes with religious/preachy content (God, prayer,
+  scripture, church/mosque/temple, clergy, afterlife, sin/salvation, religion/
+  faith/spiritual, etc.) in the major languages/scripts.
+- **Persian translation quality pass:** complete line-by-line naturalness review
+  of the remaining Persian deck removed 1,207 awkward/unintelligible machine
+  translations and broken Persian sentences (5,403 -> 3,560); poetry/clichés
+  remain excluded.
+- **Catalog totals:** 140,683 -> **125,711** curated quotes (14,972 removed: 5,340 by religious author, 8,425 religious
+  content, 1,207 additional Persian quality review). English 8,625; Spanish 11,441; German 6,320; Portuguese 4,990;
+  French 4,650; Arabic 4,603; Turkish 4,542; Russian 4,547; Ukrainian 4,652;
+  Chinese 4,236; Japanese 4,573; Korean 4,423; Hindi 4,222; Urdu 4,486; Hebrew
+  4,826; Dutch 4,516; Polish 4,576; Indonesian 4,306; all additional decks
+  345–500 each.
+- Updated `NOTICE`, `assets/licenses/NOTICE.txt`, `res/raw/notices.txt` and the
+  `QuoteCatalogTest` quality/regression checks.
+
+### Verification
+- Local: **250 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **250 tests, 0 failures, 0 errors, 0 skipped** with host engine; lint
+  **0 errors, 30 warnings**; script tests pass; `verify-apk.sh` passes debug
+  (24,453,803 bytes, SHA-256
+  `b54c45fb1673b211bf62fd95ba3eaa6ab4faced6c5936fea17451be0ef506f1d`) and
+  release APKs; `jarsigner` verifies the AAB.
+- Physical: release v1.3.0 installed via adb on Redmi Note 10 Pro (Android 13,
+  versionCode 21); visual smoke blocked by the phone PIN lock screen.
+
 ## [1.2.0] - 2026-12-22
 
 Seamless theme loops, cleaner ping-pong camel/cows, and automatic language

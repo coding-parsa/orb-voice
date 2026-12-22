@@ -1,13 +1,10 @@
 Nga njeriu caktohet dita, muaji, viti.Ciceroni
-Dashuria është përgjegjëse për nëntë të dhjetat e çfarëdo lumturie të fortë dhe të qëndrueshme që ekziston në jetën tonë.C. S. Lewis
-Zgjidhni më mirë të jeni të fortë me shpirt sesa të fortë me trup.Pitagora
 Gjuha është organi formues i mendimit.Wilhelm von Humboldt
 Njohuria jonë mund të jetë vetëm e fundme, ndërsa injoranca jonë duhet të jetë domosdoshmërisht e pafundme.Karl Popper
 Zilia është injorancë, imitimi është vetëvrasje.Ralph Waldo Emerson
 Abstraksionet përparojnë vetëm kur barten përpara nga burra të vërtetë.Mikhail Bakunin
 Nga një gjë, di dhjetë mijë gjëra.Miyamoto Musashi
 Përvoja është një shkollë e mirë. Por tarifat janë të larta.Heinrich Heine
-Një virtyt është ai që e bën të mirë edhe zotëruesin e tij, ashtu edhe veprën e tij.Thomas Aquinas
 Të jetosh sipas virtytit është njësoj si të jetosh sipas përvojës së asaj që ndodh nga natyra.Krisipi
 Për fat të mirë, analiza nuk është mënyra e vetme për të zgjidhur konfliktet e brendshme. Vetë jeta mbetet ende një terapist shumë efektiv.Karen Horney
 Aty ku nuk ka ligj, nuk ka liri.John Locke
@@ -26,7 +23,6 @@ Indiferenca është pesha e vdekur e historisë.Antonio Gramsci
 Kur subjekti nuk ka gardh për të siguruar pafajësinë e tij, ai nuk ka asnjë për lirinë e tij.Montesquieu
 Për meshkujt në asnjë mënyrë mos i lexoni gjithmonë drejt qëllimet e tyre.Rudolf Shtajner
 Krahët e mi janë plot me dëshirën e qiellit.Rabindranath Tagore
-Përulësia, gjithashtu, kërkohet nga ana e kërkuesit, sepse ai duhet të pranojë nevojat e veta.Thomas Aquinas
 Ne duhet të planifikojmë për lirinë, dhe jo vetëm për sigurinë, nëse për asnjë arsye tjetër përveç kësaj, vetëm liria mund ta bëjë sigurinë të sigurt.Karl Popper
 Sëmundja është mjeku të cilit i kushtojmë më shumë vëmendje mirësisë, diturisë, premtojmë vetëm dhimbjen që i bindemi.Marsel Proust
 Nëse keni vetëm një çekiç, ju prireni ta shihni çdo problem si një gozhdë.Abraham Maslow
@@ -36,7 +32,6 @@ Ligji u dha që hiri të mund të kërkohet dhe të merret.Agustini i Hippo
 Burrat rrallë kanë një qëndrim të qetë dhe racional ndaj të huajve ose personave të njohur vetëm pjesërisht.Georg Simmel
 Bukuria, dhurata e Venusit, u ndodh pakkujt; dhe më pak i jep Mërkurit elokuencë.Erasmus i Roterdamit
 Le ta dijë se asgjë nuk e zbukuron një njeri më shumë se furnizimi i bollshëm që përputhet me atë që ai meriton.Avicena
-Feja më e madhe është të jesh i vërtetë ndaj natyrës tënde. Kini besim në veten tuaj.Swami Vivekananda
 Nga të gjitha mrekullitë e jetës, vetëdija mund të thuhet se është më e madhja dhe më befasuesja.Ernst Haeckel
 Gjithçka ia vlen nëse shpirti nuk është i vogël.Fernando Pessoa
 Njeriu nuk ka natyrë; ajo që ai ka është histori.José Ortega y Gasset
@@ -45,7 +40,6 @@ Fryti më i madh i vetë-mjaftueshmërisë është liria.Epikuri
 Sepse ka dy mënyra për të ditur, domethënë me argument dhe me përvojë.Roger Bacon
 Është më mirë të vuash gabim sesa të bësh gabim.Sokrati
 Ndani çdo vështirësi në aq pjesë sa është e mundshme dhe e nevojshme për ta zgjidhur atë.René Descartes
-Zoti është një, suprem midis perëndive dhe njerëzve, dhe jo si të vdekshmit në trup apo në mendje.Ksenofani
 Nuk është në të vërtetë një gabim i vogël kur njeriu së pari duhet të bëhet i mençur përmes dëmtimit.Christian Wolff
 Karakteri është natyra në formën më të lartë.Ralph Waldo Emerson
 Universi është një qenie e vetme e gjallë, që përfshin të gjitha qeniet e gjalla brenda tij.Plotini
@@ -89,7 +83,6 @@ Kuptimi i një fjale është përdorimi i saj në gjuhë.Ludwig Wittgenstein
 Kritika e arsyes bëhet kështu kritika e kulturës.Ernst Cassirer
 Dashuria nuk mund të jetë e thellë nëse nuk mbetet konstante ndaj një objekti fiks.Auguste Comte
 Për atë që i vogli nuk është asgjë, i madhi nuk është i madh.José Ortega y Gasset
-Arsyeja është rendi natyror i së vërtetës, por imagjinata është organi i kuptimit.C. S. Lewis
 Vetëm njerëzit më të mençur dhe më budallenj nuk ndryshojnë kurrë.Konfuci
 Është pika kryesore e lumturisë që një njeri është i gatshëm të jetë ai që është.Erasmus i Roterdamit
 Këto janë kohët që provojnë shpirtrat e burrave.Thomas Paine
@@ -105,10 +98,7 @@ Vetëm injorantët mund të mbështeten në qëndrueshmërinë e miqësisë midi
 Sepse e njëjta gjë është për të menduar dhe për të qenë.Parmenidi
 Hesht, ose thuaj diçka më të mirë se heshtja.Pitagora
 Liria nuk është gjë tjetër veçse një shans për të qenë më i mirë.Albert Camus
-Martesa në parajsë është një lidhje e dy në një mendje.Emanuel Swedenborg
 Rendi i mirë është themeli i të gjitha gjërave të mira.Edmund Burke
-Grupi më i shenjtë i shoqërisë është miqësia.Mary Wollstonecraft
-Nëse kapeni pas paraqitjes ndërsa kërkoni për kuptimin, nuk do të gjeni asgjë.Bodhidharma
 Në përgjithësi, rruga e luftëtarit është pranimi i vendosur i vdekjes.Miyamoto Musashi
 Objekti i njeriut superior është e vërteta.Konfuci
 Besëlidhjet, pa shpatën, nuk janë veçse fjalë dhe nuk kanë fuqi për të siguruar fare një njeri.Thomas Hobs
@@ -123,9 +113,7 @@ Fara mbin e njerëzimit në Evropë dëshiron shi të butë, freskues, jo stuhi.
 Puritani donte të punonte në një thirrje; ne jemi të detyruar ta bëjmë këtë.Max Weber
 Nëse nuk besojmë në lirinë e shprehjes për njerëzit që i përçmojmë, nuk besojmë fare në të.Noam Chomsky
 Jeta duhet të na sjellë nga diku dhe vdekja duhet të na rikthejë.Zhuangzi
-Dashuria është më e lartë se më e larta. Dashuria është më e madhe se më e madhja.Jakob Böhme
 Njerëzit kurrë nuk heqin dorë nga liritë e tyre, por nën një iluzion.Edmund Burke
-Edukimi pa vlera, sado i dobishëm që është, duket se e bën njeriun një djall më të zgjuar.C. S. Lewis
 Asgjë e madhe në botë nuk është arritur kurrë pa pasion.Georg Wilhelm Friedrich Hegel
 Dhimbjet që ia besojmë mikut tonë tashmë janë gjysmë të shëruara.Ludwig Feuerbach
 Që të rritet një fije e vetme bari, është e nevojshme që e gjithë natyra të bashkëpunojë.Denis Diderot
@@ -142,19 +130,15 @@ Bekimi më i madh i dhënë njerëzimit vjen nga çmenduria.Sokrati
 Të jetosh vetëm është fati i të gjithë shpirtrave të mëdhenj.Arthur Schopenhauer
 Martesa është e vetmja skllavëri e vërtetë e njohur për ligjin tonë.John Stuart Mill
 Nëse doni të mësoni të doni të tjerët, tërhiquni në veten tuaj.Miguel de Unamuno
-Shisni zgjuarsinë tuaj dhe blini hutim.Rumi
 E vërteta e trishtueshme është se shumica e të këqijave bëhet nga njerëz që nuk e vendosin kurrë të jenë të mirë apo të këqij.Hannah Arendt
-Me një fjalë, të plakesh në parajsë është të bëhesh i ri.Emanuel Swedenborg
 Në të vërtetën e qartë, gënjeshtra është një ves i mallkuar.Michel de Montaigne
 Liria është ajo që bëni me atë që ju është bërë.Jean-Paul Sartre
 Ose askush nga njerëzimi nuk ka të drejta, ose të gjithë kanë të njëjtat.Marquis de Condorcet
 Të duash një person tjetër është të shohësh fytyrën e Zotit.Victor Hugo
 Në dashuri ndodh paradoksi që dy qenie bëhen një dhe megjithatë mbeten dy.Erich Fromm
 Është shumë e pamatur që njerëzit e dashuruar të martohen.George Bernard Shaw
-Të vdesësh për një fe është më e lehtë sesa ta jetosh atë absolutisht.Jorge Luis Borges
 Bota është si një tryezë e shtrirë për transmetimet e njëpasnjëshme të mysafirëve që vijnë e shkojnë.El-Gazali
 Aty ku kanë djegur libra, do të përfundojnë me djegien e njerëzve.Heinrich Heine
-Zoti është gjithmonë gati, por ne jemi shumë të papërgatitur. Zoti është pranë nesh, por ne jemi larg Tij.Meister Eckhart
 Entuziastët pa kapacitet janë njerëzit vërtet të rrezikshëm.Georg Christoph Lichtenberg
 Askush nuk mëson përveç atij që ka mësuar, qoftë duke u mësuar ose duke zbuluar vetë.Duns Scotus
 Gjendja e njeriut... është kusht i luftës së të gjithëve kundër të gjithëve.Thomas Hobs
@@ -167,25 +151,18 @@ Në thelb, nuk ka zoologji popujsh.Edmund Husserl
 Jeta është e mira më e madhe dhe vdekja e keqja më e keqe.Heinrich Heine
 Mendja është më e mira nga të gjitha gjërat dhe më e pastërta.Anaksagora
 E vërteta nuk bie ndesh me të vërtetën.Averroes
-Mendja është rrënja nga e cila rriten të gjitha gjërat.Bodhidharma
 Çdo përpjekje e shkencës së mirëfilltë kërkon njohjen e së vërtetës.Ernst Haeckel
 Sepse dituria nuk është në atë që dihet, por në atë që di.Proclus
 Çdo jetë përbëhet nga një moment i vetëm, momenti në të cilin njeriu zbulon njëherë e përgjithmonë se kush është.Jorge Luis Borges
 Shpirti shërohet duke qenë me fëmijë.Fjodor Dostojevski
 Universi është një, i pafund, i palëvizshëm.Giordano Bruno
 Ajo që mund të bëhet me më pak, bëhet kot me më shumë.William of Ockham
-Për të kryer përdorimin është kënaqësia e jetës së të gjithëve.Emanuel Swedenborg
 Stili, në kuptimin e tij më të mirë, është fitimi i fundit i mendjes së arsimuar; është gjithashtu më e dobishme.Alfred North Whitehead
-Besoni në ëndrrat, sepse në to fshihet porta e përjetësisë.Khalil Gibran
 Shkenca është ajo që di, filozofia është ajo që nuk e di.Bertrand Russell
-Vetëm vërtetësia krijon besim të fortë te sundimtarët; në të njëjtën mënyrë, e pavërteta krijon mosbesimin më të thellë ndaj tyre.Nagarjuna
 Liria për ujqit është vdekje për qengjat.Isaiah Berlin
 Disa dëshirojnë të konsiderohen të pasur jashtë vendit dhe janë ende gati të vdesin nga uria në shtëpi.Erasmus i Roterdamit
-Ligji i natyrës është aq i pandryshueshëm saqë nuk mund të ndryshohet as nga vetë Zoti.Hugo Grotius
 Besimi është sinonim i hipotezës së punës.William James
 Të gjitha gjërat largohen; Natyra ajo i ndryshon të gjitha, i detyron të gjithë në transformim.Lukrecius
-Njerëzit mund të krijojnë karma, por karma nuk mund të krijojë njerëz.Bodhidharma
-Të qeverisësh një shtet të madh është si të gatuash peshk të vogël.Lao Ce
 Asnjë zemër me karakter fisnik nuk përshkon padrejtësi.Friedrich Schiller
 Një qenie njerëzore mund të bëjë më shumë sesa mendojnë; por edhe duke u përpjekur për më të lartën, ata arrijnë vetëm një pjesë të saj.Friedrich Schleiermacher
 Pjesa tjetër që pason lindjen duhet të jetë më e ëmbël se pjesa tjetër që pason pushimin.Albert Pike
@@ -199,7 +176,6 @@ Pasioni për shkatërrim është gjithashtu një pasion krijues.Mikhail Bakunin
 Nëse duam të ndryshojmë shtetin tonë, le të ndryshojmë, le të ndryshojmë mënyrat tona!Giordano Bruno
 Historia e të gjitha shoqërive deri tani ekzistuese është historia e luftërave të klasave.Friedrich Engels
 Dashuria, kur është e vërtetë, dëshiron gjithmonë dritën, për të arritur qëllimet e saj.Auguste Comte
-Injoranca dhe mendjemadhësia janë dy motra të pandashme në një trup dhe një shpirt.Giordano Bruno
 Të tilla janë krimet në të cilat çon Feja.Lukrecius
 Aty ku janë fëmijët, aty është epoka e artë.Novalis
 Më mirë të rrëshqasësh me këmbë sesa me gjuhë.Zenoni i Citiumit
@@ -217,11 +193,8 @@ Njeriu me një ide të re është një Crank derisa ideja të ketë sukses.Mark
 Të qenit plotësisht i sinqertë me veten është një ushtrim i mirë.Sigmund Freud
 Asgjë nuk është më e tmerrshme se injoranca në veprim.Johann Wolfgang von Goethe
 Vështirësitë rriten sa më shumë i afrohemi qëllimit tonë.Johann Wolfgang von Goethe
-Përgjigjuni çdo thirrjeje që ju ngacmon shpirtin.Rumi
 Sepse përmes kënaqësisë së gjërave joreale, nuk ka fare kënaqësi, as çlirim nga dhimbja.Adi Shankara
-Sa më shumë që njeriu ikën nga krijesat aq më shpejt nxiton drejt tij krijuesi i tyre.Meister Eckhart
 Idetë e klasës sunduese janë në çdo epokë idetë sunduese.Friedrich Engels
-Kini turp të ndiqni mendimet e të tjerëve në atë që është më e shenjtë!Friedrich Schleiermacher
 Kush punon si artist sigurisht që ndihet si baba për veprat e tij.Sigmund Freud
 Jeta e pashqyrtuar nuk ia vlen të jetohet.Sokrati
 Shpirti është shkaku i trupit të gjallë.Aristoteli
@@ -232,11 +205,8 @@ Të mos hani deri në mërzi; pije jo në lartësi.Benjamin Franklin
 Një gjë e vogël na ngushëllon, sepse një gjë e vogël na shqetëson.Blaise Pascal
 Doktrinat duhet të fillojnë kur fillojnë çështjet që trajtojnë.Giambattista Vico
 Jeta e vërtetë jetohet kur ndodhin ndryshime të vogla.Leo Tolstoi
-Ndërsa shiu shpërthen nëpër një shtëpi të mbuluar keq, pasioni do të shpërthejë në një mendje që nuk reflekton.Buda
 Është e nevojshme që ajo që mund të flitet dhe të mendohet është.Parmenidi
 Miqësia e vërtetë është unison pa ndihmën e buzëqeshjeve.Zhuangzi
-Kështu burimi i çdo bukurie është Zoti; Zoti është burimi i çdo dashurie.Marsilio Ficino
-Qëndrimi duhet të jetë i qëndrueshëm dhe i rehatshëm.Patanjali
 Nëse thoni të vërtetën, nuk keni pse të mbani mend asgjë.Mark Twain
 Nëse dëshironi diçka të mirë, merrni vetë.Epiktet
 Varfëria e gjuhës detyron përdorimin e të njëjtave fjalë për gjëra që nuk janë të njëjta.Hugo Grotius
@@ -247,7 +217,6 @@ Prezantimi është treguesi i ndjerë i çdo zbulimi.Edmund Husserl
 Jeta mund të kuptohet vetëm mbrapsht, por duhet jetuar përpara.Søren Kierkegaard
 Nuk mund të ketë liri të vërtetë pa lirinë për të dështuar.Erich Fromm
 Dashuria është një përpjekje për të depërtuar në një qenie tjetër, por mund të ketë sukses vetëm nëse dorëzimi është i ndërsjellë.Octavio Paz
-Bukuria është shenja që Zoti i vë virtytit.Ralph Waldo Emerson
 Skepticizmi është dëlirësia e intelektit.George Santayana
 Gjuha është shtëpia e së vërtetës së Qenies.Martin Heidegger
 Natyra e vërtetë e fesë është ndjenja dhe shija për pafundësinë.Friedrich Schleiermacher
@@ -256,14 +225,12 @@ Rreziku kryesor në jetë është se ju mund të merrni shumë masa paraprake.A
 Është pjesë e idesë së njeriut që fundi i tij përfundimtar duhet të jetë i paarritshëm; rruga drejt saj pafund.Johann Gottlieb Fichte
 Ne kurrë nuk duhet të kemi frikë të shkojmë shumë larg, sepse e vërteta qëndron përtej.Marsel Proust
 Mos u dëshpëro, as për faktin se nuk dëshpërohesh.Franz Kafka
-Ashtu si një shkëmb i fortë nuk tundet nga era, njerëzit e mençur nuk lëkunden mes fajit dhe lavdërimit.Buda
 Është pushtimi mbi dhe përmes mundimeve që shpëton.Josiah Royce
 Natyrisht na pëlqen ajo që jemi mësuar dhe jemi të tërhequr drejt saj.Moisiu Maimonidi
 Bukuria është një lloj shkëlqimi që e tërheq shpirtin e njeriut drejt vetes.Marsilio Ficino
 Paraja është si balta, nuk është e mirë veçse të shpërndahet.Francis Bacon
 Shkolla është kryesisht një institucion social. Prandaj, arsimi duhet të jetë një proces shoqëror.John Dewey
 Lumturia më e madhe ndahet nga numri më i madh.Cesare Beccaria
-Një ëndërr është një shkrim i shenjtë dhe shumë shkrime të shenjta nuk janë gjë tjetër veçse ëndrra.Umberto Eco
 Është koha për të ndarë moralin e pandryshueshëm nga sjelljet lokale.Mary Wollstonecraft
 Ne nuk kemi fuqi të mendojmë pa shenja.Charles Sanders Peirce
 Nuk ka madhështi ku nuk ka thjeshtësi, mirësi dhe të vërtetë.Leo Tolstoi
@@ -284,7 +251,6 @@ Dashuria konsiston në këtë, që dy vetmi të mbrojnë dhe prekin dhe përshë
 Sa budalla e bëjnë njeriun sistemet përrallore!Thomas Paine
 Qëllimi i jetës është të jetosh në përputhje me natyrën.Zenoni i Citiumit
 Është koha që keni humbur për trëndafilin tuaj që e bën trëndafilin tuaj kaq të rëndësishëm.Antoine de Saint-Exupéry
-Vetja është këtu dhe tani; është i vetmi Realitet. Nuk ka asgjë tjetër.Ramana Maharshi
 Jeta e mirë është një proces, jo një gjendje e qenies. Është një drejtim dhe jo një destinacion.Carl Rogers
 Shkenca duhet të fillojë me mitet dhe me kritikën e miteve.Karl Popper
 Lulja që dikur ka fryrë përgjithmonë vdes.Omar Khayyam
@@ -308,14 +274,12 @@ Kur zemërimi rritet, mendoni për pasojat.Konfuci
 Ai që përparon me reshje do të tërhiqet me shpejtësi.Mencius
 Kur ai sheh një virtyt të shkëlqyer, le ta dijë se i ngjashëm me të është në të, qoftë i dukshëm apo i fshehur.Avicena
 Nuk mund të hysh dy herë në të njëjtin lumë.Herakliti
-Miqësia është një fjalë e shenjtë, një gjë e shenjtë.Étienne de La Boétie
 Liria e ndërgjegjes sjell më shumë rreziqe sesa autoriteti dhe despotizmi.Michel Foucault
 Mendimi përbën madhështinë e njeriut.Blaise Pascal
 Nëse nuk është e drejtë mos e bëni; nëse nuk është e vërtetë mos e thuaj.Markus Aurelius
 Besimi është pikërisht paradoksi që individi i vetëm është më i lartë se universali.Søren Kierkegaard
 Sepse nuk mjafton të kesh një mendje të mirë; gjëja kryesore është ta zbatoni mirë.René Descartes
 Ne besojmë se jemi të përjetshëm, sepse shpirti ynë ndjen bukurinë e natyrës.Friedrich Hölderlin
-Nuk mund të ketë egoizëm në dashuri; janë përballë njëri-tjetrit.Jakob Böhme
 Pra, është e qartë se dija dhe mësimdhënia janë të natyrshme për qeniet njerëzore.Ibn Halduni
 Lëndimi nga një mik është më i rëndë se lëndimi nga një armik.Averroes
 Natyra duhet të jetë Mendja e bërë e dukshme, Mendje Natyra e padukshme.Friedrich Wilhelm Joseph Schelling
@@ -334,7 +298,6 @@ Vdekja e dogmës është lindja e moralit.Immanuel Kant
 Me të vërtetë, etër, është mosmarrëveshja brenda nesh; ne kemi luftëra të rënda të brendshme në shtëpi, më keq se luftërat civile.Pico della Mirandola
 Monadat nuk kanë dritare nga të cilat çdo gjë mund të hyjë ose të dalë.Gottfried Wilhelm Leibniz
 Shkurtimisht, siç e di çdo mjek mjekësor, nuk ka një tonik të tillë si lumturia.Herbert Spencer
-Vetë-realizimi juaj është shërbimi më i madh që mund t'i bëni botës.Ramana Maharshi
 Familja është një nga kryeveprat e natyrës.George Santayana
 Njohuria nuk ka vlerë nëse nuk e vini në praktikë.Anton Çehov
 Borgjezia e ka ndarë vlerën personale në vlerë këmbimi.Karl Marks
@@ -367,7 +330,6 @@ Mendja e shëndoshë është një çmenduri e përdorur për përdorime të arsy
 Sapo lindin çështjet e vullnetit, vendimit, arsyes ose zgjedhjes së veprimit, shkenca njerëzore është në humbje.Noam Chomsky
 Nuk mjafton të pushtosh; njeriu duhet të mësojë të josh.Volteri
 Vetëdija është Dëshira në përgjithësi.G.W.F. Hegeli
-Shkolla ezoterike mëson se universi punohet dhe udhëhiqet nga brenda.Helena Blavatsky
 Marrëzia është pothuajse e njëjtë në të gjithë botën.John Stuart Mill
 Një ndërgjegje e mirë është një Krishtlindje e vazhdueshme.Benjamin Franklin
 Personi fisnik nuk është i ndryshëm nga të tjerët nga lindja; ata janë thjesht të mirë në përdorimin e gjërave.Xunzi
@@ -385,13 +347,11 @@ Ju jeni një gjysmë grua dhe një gjysmë ëndërr.Rabindranath Tagore
 Veprat nuk janë kurrë ato që na duken ne.Friedrich Nietzsche
 Objektet e shqisave ekzistojnë vetëm në mendje.Xhorxh Berkli
 Uroj që çdo jetë njerëzore të jetë liri e pastër transparente.Simone de Beauvoir
-Shtëpia juaj nuk do të jetë një spirancë, por një direk.Khalil Gibran
 Mallrat më të çmuara nuk duhet të kërkohen, por të priten.Simone Weil
 Ai që i do të tjerët është vazhdimisht i dashur prej tyre.Mencius
 Ne kemi një kufi, një kufi shumë dekurajues, poshtërues: vdekjen.Umberto Eco
 Mëkatari që shpenzon dhe jep është më i mirë se besimtari që lyp dhe shtrihet pranë.Saadi
 Ashtu si ujqërit i duan qengjat, ashtu edhe të dashuruarit i duan dashuritë e tyre.Platoni
-Egoizmi është në thelb konservator dhe urren të shqetësohet.Helena Blavatsky
 Është e veçantë për njeriun të dojë edhe ata që bëjnë keq.Markus Aurelius
 Politika është shkencë. Ju mund të tregoni se keni të drejtë dhe se të tjerët e kanë gabim.Jean-Paul Sartre
 Ne kemi rritur fjalë për fjalë frikë të jemi të varfër.William James
@@ -408,7 +368,6 @@ Njohuria e dorës së parë është baza përfundimtare e jetës intelektuale.A
 Më parë, pozitiviteti im bazohej, pa shqyrtim, mbi paragjykimet; por tani, pas hetimit, pas provave.Xhorxh Berkli
 Çfarëdo që mund të shënohet historikisht, mund të gjendet brenda historisë.Martin Heidegger
 Dielli gjithashtu depërton në prive, por nuk ndotet prej tyre.Diogjeni i Sinopës
-Tek një mëkatar duhet të kemi parasysh dy gjëra: natyrën e tij, të cilën Zoti e do; fajin e tij, të cilin Zoti e urren.Thomas Aquinas
 Një mendim i mirë për një gjë, ose pakujdesia në hetim, mund të mbulojë, të verbojë dhe të mashtrojë.El-Farabi
 Barku bosh nuk është një këshilltar i mirë politik.Albert Ajnshtajni
 Merre paralajmërimin nga fatkeqësia e të tjerëve, që të tjerët të mos e marrin paralajmërimin nga ty.Saadi
@@ -416,7 +375,6 @@ Aty ku ka rrezik, rritet edhe fuqia shpëtuese.Friedrich Hölderlin
 Njohuria del përtej vetvetes, vetëm nëse e kupton veten drejt.Rudolf Shtajner
 Depresioni është paaftësia për të ndërtuar një të ardhme.Rollo May
 Qëllimi i edukimit është t'u mundësojë individëve të vazhdojnë arsimimin e tyre.John Dewey
-Është misteri i madh i lirisë personale që vetë Zoti e ndal para saj.Edith Stein
 E vërteta në filozofi do të thotë që koncepti dhe realiteti i jashtëm korrespondojnë.Georg Wilhelm Friedrich Hegel
 Bota është gjithçka që është rasti.Ludwig Wittgenstein
 Askush nuk mund të marrë me mend se çfarë dëshiron një tjetër: ata duhet ta thonë atë.Christian Wolff
@@ -426,39 +384,31 @@ Prandaj ai është njëkohësisht parimi dhe qëllimi i së bukurës.Plotini
 Sa më shumë mësues të ketë njeriu, aq më shumë aftësitë fitohen dhe aq më thellë zënë rrënjë.Ibn Halduni
 Deti i zhurmshëm i lirisë nuk është kurrë pa valë.Thomas Jefferson
 Mendja mund të konceptohet vetëm si në veprim dhe si veprim.Wilhelm von Humboldt
-Zjarri që na ngroh mund të na përpijë edhe ne; nuk është faji i zjarrit.Swami Vivekananda
 Guximi është rezistenca ndaj frikës, zotërimi i frikës, jo mungesa e frikës.Mark Twain
 Rrallëherë ndodh që liria e çfarëdo lloji të humbet menjëherë.David Hume
 I vetmi person që është i arsimuar është ai që ka mësuar si të mësojë dhe të ndryshojë.Carl Rogers
 Sepse të bisedosh me ata të shekujve të tjerë është pothuajse njësoj si të udhëtosh.René Descartes
-Më mirë se një mijë fjalë boshe është një fjalë që sjell paqe.Buda
 Ligji i parë i natyrës është të sigurojë ruajtjen e vetvetes.Jean-Jacques Rousseau
 Herët a vonë ata që mendojnë dhe shkruajnë qeverisin opinionin; dhe opinioni, siç e dini, qeveris botën.Jean le Rond d'Alembert
 Vlera e informacionit nuk i mbijeton momentit në të cilin ai ishte i ri.Walter Benjamin
-Rendi shoqëror është një e drejtë e shenjtë e cila është baza e të gjitha të drejtave të tjera.Jean-Jacques Rousseau
 Dyshimi irritues shkakton një luftë për të arritur një gjendje besimi.Charles Sanders Peirce
 Çdo gjë e fshehtë degjeneron, edhe administrimi i drejtësisë.Zoti Akton
-Trupi është identik me mendjen; pamja dhe realiteti janë e njëjta gjë.Dogen Zenji
 Ndryshoni jetën tuaj sot. Mos luani kumar për të ardhmen, veproni tani, pa vonesë.Simone de Beauvoir
 Njohja e plotë e gjërave është një shenjë e sigurt e përsosmërisë sonë.Christian Wolff
 Gjithçka është kuptuar, përveç se si të jetohet.Jean-Paul Sartre
 Është e vështirë për një çantë të zbrazët të qëndrojë drejt.Benjamin Franklin
 Borgjezia, historikisht, ka luajtur një rol shumë revolucionar.Karl Marks
-Asgjë nuk është më e mprehtë se vuajtja, asgjë nuk është më e ëmbël se të kesh vuajtur.Meister Eckhart
 Nuk është e mundur të duash dhe të jesh i mençur.Francis Bacon
 Mrekullia më e madhe është një veprim i virtytshëm.Novalis
-Aty ku Dashuria e Vetes është e dëbuar, aty banon Dashuria e Perëndisë.Jakob Böhme
 Imagjinata është sa më e fortë, aq më e dobët është arsyetimi.Giambattista Vico
 Vetëm njerëzit e lirë janë plotësisht mirënjohës njëri-tjetrit.Baruch Spinoza
 Të duash të lexosh është të shkëmbesh orë mërzie me orë kënaqësie.Montesquieu
 Burrat duhet të jetojnë dhe të krijojnë. Jetoni deri në pikën e lotëve.Albert Camus
 Të mësosh dhe të bësh!—kjo është puna e shpirtit këtu më poshtë.Albert Pike
 Ai udhëton më shpejt ai që udhëton vetëm.Rudyard Kipling
-Fjalët e sinqerta nuk janë të mira; fjalët e bukura nuk janë të sinqerta.Lao Ce
 Ai që mund ta flasë me gojë dhe ta realizojë me trup, është një thesar i shtetit.Xunzi
 Nuk duhet të pranojmë të jemi të mjerë kur jemi në gjendje të jemi të lumtur.El-Kindi
 Njeriu ka në vetvete burimin e së vërtetës.Benedetto Croce
-Shpirti shpalos veten, si një zambak uji me petale të panumërta.Khalil Gibran
 Një jetë pa festivale është një rrugë e gjatë pa han.Demokriti
 Rrëfimi i veprave të liga është fillimi i parë i veprave të mira.Agustini i Hippo
 Dikush duhej të ndërmerrte disa veprime kundër frikës, kur njëherë e kapte atë.Rainer Maria Rilke
@@ -477,17 +427,13 @@ Një pëshpëritje mund të fluturojë aq shpejt dhe të jetë po aq e dëmshme 
 Të pavërtetat më të rrezikshme janë të vërtetat e shtrembëruara mesatarisht.Georg Christoph Lichtenberg
 Çdo shkencë duhet të bëjë disa supozime.William James
 Këto Monada janë atomet e vërteta të natyrës dhe, me një fjalë, elementet e gjërave.Gottfried Wilhelm Leibniz
-Detyra jonë është të mbajmë gjallë tek njeriu intuitat e tij shpirtërore.Helena Blavatsky
 Shpirti vepron sipas ligjeve të shkaqeve përfundimtare nëpërmjet dëshirës, qëllimeve dhe mjeteve.Gottfried Wilhelm Leibniz
-Ku ka pikëllim ka tokë të shenjtë.Oscar Wilde
 Synimi drejt veprimit vjen përmes diturisë, sepse përfundimi i dijes është veprim.El-Farabi
-Sa më tej shkon, aq më pak di.Lao Ce
 Gjërat e mëdha, të bukura dhe të mira bëhen vetëm kur njeriu është i mirë, i bukur dhe i madh.Antero de Quental
 Dhimbja dhe vuajtja janë gjithmonë të pashmangshme për një inteligjencë të madhe dhe një zemër të thellë.Fjodor Dostojevski
 Kush hap derën e shkollës, mbyll burgun.Victor Hugo
 Njerëzit që nuk kanë kurrë kohë janë njerëzit që bëjnë më pak.Georg Christoph Lichtenberg
 Asnjëherë, në asnjë rast, asnjë përpjekje e vëmendjes së vërtetë nuk humbet kot.Simone Weil
-Yoga është qetësimi i luhatjeve të mendjes.Patanjali
 Vdes tirani dhe sundimi i tij mbaron, martiri vdes dhe sundimi i tij fillon.Søren Kierkegaard
 Intelekti karakterizohet nga paaftësia natyrore për të kuptuar jetën.Henri Bergson
 Gjeniu mund të marrë frymë lirisht vetëm në një atmosferë lirie.John Stuart Mill

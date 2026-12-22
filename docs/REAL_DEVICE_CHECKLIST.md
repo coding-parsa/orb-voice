@@ -1,23 +1,41 @@
-# Orb — real-device test checklist (v1.2.0 loops & language pins)
+# Orb — real-device test checklist (v1.3.0 quote cleanup)
 
-> **Status: v1.2.0 loop and language-pinning checks passed on the physical
-> Redmi Note 10 Pro (Android 13, API 33, arm64-v8a), following v1.1.1/v1.1.0.
-> Remaining owner checks (other apps, photo background, rotation/split-screen,
-> API 26–30 blur fallback, all 25 layouts, haptics feel) remain open.**
-> Local verification on 2026-12-22: release v1.2.0 (versionCode 20) installed
-> over v1.1.1. Verified on device: Warm Sand 0/10/20/30 s frames show clean
-> camel walking right, turning around and walking left with mirror flip across
-> the old 24 s reset boundary; multi-language pack Download opens the language
-> picker (English Pinned, ES/IT/PT selected); single-language Greek pack starts
-> download immediately; Cancel cleans up. Automated checks: 249 JVM tests,
-> 249/249 host tests, lint 0 errors / 30 warnings, script tests, debug/release
-> APK + AAB verification. See the v1.2.0 section below and the physical checks
-> table at the bottom.
+> **Status: v1.3.0 quote-content cleanup passed automated checks; on-device
+> visual quote smoke was blocked by the phone PIN lock screen this round
+> (v1.2.0 loops/language-pins and v1.1.x visual/suggestions checks had passed
+> on the physical Redmi Note 10 Pro, Android 13, API 33, arm64-v8a).**
+> Local verification on 2026-12-22: release v1.3.0 (versionCode 21) installed
+> via adb; quote decks reduced 140,683 → 125,711 after removing religious
+> figures/content across all 72 decks and line-by-line culling 1,207 bad
+> Persian machine translations (Persian 5,403 → 3,560). Automated checks: 250
+> JVM tests, 250/250 host tests, lint 0 errors / 30 warnings, script tests,
+> debug/release APK + AAB verification. Remaining owner checks (visual quote
+> rotation on device, other apps, photo background, rotation/split-screen,
+> API 26–30 blur fallback, all 25 layouts, haptics feel) remain open.
 
 Use this checklist on at least one ARM Android 8.0+ phone before treating the
 pre-release as production-ready. Copy the results table into the release notes
 or open an issue with failures.
 
+
+## v1.3.0 — quote content cleanup checks (new)
+
+- [ ] **No religious figures/content:** Persian keyboard quote slideshow shows
+      no quotes from Prophet Muhammad, imams/clerics, Buddha, Rumi, Gibran,
+      Aquinas/Augustine, Mother Teresa, Dalai Lama, Lao Tzu, etc., and no
+      devotional/preachy lines about God, prayer, scripture, heaven/hell, sin/
+      salvation or religious institutions.
+- [ ] **Clean Persian translations:** rotate through Persian quotes — every
+      slide should be a complete, natural, understandable Persian sentence (the
+      1,207 worst machine translations were removed; no nonsense calques like
+      “به کشورهای خارجی بروید…” / “برق اندیشه‌ها در تیمارستان…” remain).
+- [ ] **Other decks:** English/other language decks show no religious content
+      and author names are free of banned religious figures (body authors remain
+      secular/philosophical like Nietzsche, Emerson, Plato, Confucius, etc.).
+- [ ] **Deck sanity:** all 72 keyboard languages still show their own deck; no
+      blank slideshow, no Latin fragments in Persian, no poetry/self-help.
+- [ ] **Catalog counts (automated):** 125,711 total; English 8,625; Persian
+      3,560; Spanish 11,441; German 6,320; all decks >= 345 quotes.
 
 ## v1.2.0 — seamless loops & language pin checks (new)
 

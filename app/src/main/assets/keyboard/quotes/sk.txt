@@ -25,7 +25,6 @@ Všetky veci vynikajúce sú také ťažké, ako sú zriedkavé.Baruch Spinoza
 Nezúfajte, ani nad tým, že nezúfate.Franz Kafka
 Nemôžeme sa nazývať kresťanmi.Benedetto Croce
 Nestačí dobyť; človek sa musí naučiť zvádzať.Voltaire
-Ak pri hľadaní zmyslu lipnete na vzhľade, nič nenájdete.Bodhidharma
 Verní sú inšpirovaní lojálnymi, sú nimi podporovaní.Josiah Royce
 Zvyšok, ktorý nasleduje po pôrode, by mal byť sladší ako zvyšok, ktorý nasleduje po odpočinku.Albert Pike
 Byť človekom neznamená napĺňať ideál človeka, ale vyjadrovať seba samého, jednotlivca.Max Stirner
@@ -38,7 +37,6 @@ Zvyky sveta priviedli ženy, všeobecne povedané, do stavu podriadenosti.Mary 
 Preto, aké je semeno, také je ozdôb, ktorý odtiaľ pochádza.Paracelsus
 Život je teda boj a kvet čistej, nesmrteľnej ľudskosti ťažko vybojovaná koruna.Johann Gottfried Herder
 Škola je predovšetkým sociálna inštitúcia. Vzdelávanie preto musí byť spoločenským procesom.John Dewey
-K takýmto zločinom vedie náboženstvo.Lucretius
 Prvou príčinou hádky je súťaživosť; druhá, dôverčivosť; po tretie, sláva.Thomas Hobbes
 Zranenie od priateľa je vážnejšie ako zranenie od nepriateľa.Averroes
 Kritika rozumu sa tak stáva kritikou kultúry.Ernst Cassirer
@@ -47,14 +45,12 @@ Joga je utíšenie výkyvov mysle.Pataňdžali
 Každá rozkoš dvíha príliv života; každá bolesť znižuje príliv života.Herbert Spencer
 Rôznemu veku sa dávajú rôzne inšpirácie.Friedrich Wilhelm Joseph Schelling
 Doslova sme sa báli byť chudobnými.William James
-Úprimné slová nie sú v poriadku; pekné slová nie sú úprimné.Lao Tzu
 Musíte byť jeden muž, buď dobrý alebo zlý.Epiktétos
 Skutočné šťastie pochádza z radosti z dobre vykonaných činov, z chuti vytvárať veci nové.Antoine de Saint-Exupéry
 Čím jasnejšia je pravda, tým je to jednoduchšie.Mikuláša Kuzánskeho
 Všetka zlá poézia pramení z pravého citu.Oscar Wilde
 Skutočnou praxou je vykonávať skutky, ktoré prinášajú šťastie, a vyhýbať sa skutkom, ktoré prinášajú nešťastie.Averroes
 Zlý si nemôže dovoliť porážku, ale pravica áno.Rabíndranáth Tagore
-Krása je znakom, ktorý Boh dáva cnosti.Ralph Waldo Emerson
 Sloboda je schopnosť človeka podieľať sa na vlastnom rozvoji. Je to naša schopnosť formovať sa.Rollo May
 Prajem si, aby každý ľudský život bol čistou transparentnou slobodou.Simone de Beauvoir
 Zmluvy bez meča sú len slová a nemajú žiadnu silu, aby zabezpečili človeka.Thomas Hobbes
@@ -65,7 +61,6 @@ Láska je pokusom preniknúť do inej bytosti, no môže uspieť len vtedy, ak j
 Všeobecne povedané, cesta bojovníka je rázne prijatie smrti.Mijamoto Musaši
 Rovnako tak treba čo najviac odstrániť hnev; a nesmie byť v žiadnom prípade vopred premyslený.porfýr
 Aby človek mohol ďalej žiť, musí sa pokúsiť uniknúť smrti spojenej s perfekcionizmom.Hannah Arendtová
-Rozum je prirodzeným poriadkom pravdy, ale predstavivosť je orgánom významu.C. S. Lewis
 Radosť je originálna vlastnosť mysle.Wang Yangming
 Keď hnev stúpa, myslite na dôsledky.Konfucius
 Človek sa k nedosiahnuteľnej pravde približuje cez rad omylov.Aldous Huxley
@@ -95,7 +90,6 @@ Buržoázia zohrala historicky najrevolučnejšiu úlohu.Karol Marx
 Znášanie všetkých neduhov bez mrzutosti a bez sebaľútosti – to je tá správna vytrvalosť.Adi Shankara
 Dajte mu vedieť, že nič nezdobí muža viac ako dostatok zásob, ktoré zodpovedajú tomu, čo si zaslúži.Avicenna
 Tam, kde spálili knihy, skončia upálením ľudí.Heinrich Heine
-Používať je potešením života každého človeka.Emanuel Swedenborg
 Predtým bola moja pozitivita založená bez skúmania na predsudkoch; ale teraz, po vyšetrovaní, na základe dôkazov.George Berkeley
 Skutočne mnohoraký, otcovia, je nesúlad v nás; doma máme vážne vnútorné vojny, horšie ako občianske vojny.Pico della Mirandola
 Koncept pokroku musí byť založený na myšlienke katastrofy.Walter Benjamin
@@ -105,14 +99,11 @@ Tvoj dom nebude kotva, ale stožiar.Chalíl Džibrán
 Všetky veci odchádzajú; Príroda všetko mení, všetkých núti k premene.Lucretius
 Máme limit, veľmi skľučujúci, ponižujúci limit: smrť.Umberto Eco
 Čo viera, vyznanie, názor rozdeľuje, to láska spája.Ludwig Feuerbach
-Náklonnosť je zodpovedná za deväť desatín akéhokoľvek pevného a trvalého šťastia, ktoré je v našich životoch.C. S. Lewis
 Demokracia sa musí rodiť nanovo každá generácia a vzdelanie je jej pôrodnou asistentkou.John Dewey
 Dejiny všetkých doteraz existujúcich spoločností sú dejinami triednych bojov.Friedrich Engels
 Príkladom je škola ľudstva a v žiadnej inej sa nenaučia.Edmund Burke
-Najväčším náboženstvom je byť verný svojej vlastnej prirodzenosti. Verte v seba.Swami Vivekananda
 Pre kreatívneho spisovateľa je vlastníctvo „pravdy“ menej dôležité ako emocionálna úprimnosť.George Orwell
 Láska odpúšťa aj vášeň milovaného.Friedrich Nietzsche
-Predajte svoju šikovnosť a kúpte si zmätok.Rumi
 To, čo je potrebné zmeniť človeka, je zmeniť jeho uvedomenie si seba samého.Abraham Maslow
 Každé úsilie skutočnej vedy vedie k poznaniu pravdy.Ernst Haeckel
 Láska, keď je skutočná, vždy túži po svetle, aby dosiahla svoj cieľ.Auguste Comte
@@ -127,7 +118,6 @@ Lebo to isté platí pre myslenie a pre bytie.Parmenides
 Sloboda je to, čo robíte s tým, čo vám bolo urobené.Jean-Paul Sartre
 Je súčasťou myšlienky človeka, že jeho konečný cieľ musí byť nedosiahnuteľný; cesta k nemu je nekonečná.Johann Gottlieb Fichte
 Zmeňte svoj život ešte dnes. Nehazardujte s budúcnosťou, konajte hneď, bezodkladne.Simone de Beauvoir
-Duša je prvým princípom života zvierat.Aristoteles
 Majme odvahu otvorene poradiť.Cicero
 Lepšie sa šmýkať nohami ako jazykom.Zeno z Citium
 Je lepšie trpieť zle, ako robiť zle.Sokrates
@@ -141,7 +131,6 @@ Konverzácia s ľuďmi z iných storočí je takmer rovnaká ako cestovanie.Ren
 Myšlienky vládnucej triedy sú v každej epoche vládnucimi myšlienkami.Friedrich Engels
 Je ťažké, aby prázdna taška stála vzpriamene.Benjamin Franklin
 Je to odvaha, ktorú potrebujeme zo všetkého najviac – odvahu čeliť výsmechu.Miguel de Unamuno
-Riadenie veľkého štátu je ako varenie malých rýb.Lao Tzu
 Kto pracuje ako umelec, určite sa cíti ako otec jeho diel.Sigmund Freud
 Sila vždy priťahuje ľudí s nízkou morálkou.Albert Einstein
 Vyznanie zlých skutkov je prvým začiatkom dobrých skutkov.Augustín z Hrocha
@@ -150,17 +139,14 @@ Predmetom vyššieho človeka je pravda.Konfucius
 Každý človek je tvorom veku, v ktorom žije.Voltaire
 Niektoré veci sú v našej moci a iné nie.Epiktétos
 Veda musí začať mýtmi a kritikou mýtov.Karl Popper
-Veríme, že sme veční, lebo naša duša cíti krásu prírody.Friedrich Hölderlin
 Je to dobývanie cez súženie, ktoré zachraňuje.Josiah Royce
 Človek určuje deň, mesiac, rok.Cicero
 Dôveruj snom, lebo v nich je ukrytá brána do večnosti.Chalíl Džibrán
 Ako vlci milujú jahňatá, tak milenci milujú svoje lásky.Platón
-Všetko stojí za to, ak duša nie je malá.Fernando Pessoa
 Len dobrom sa dá dosiahnuť málo proti sile prírody.Georg Wilhelm Friedrich Hegel
 Všetky skutočné dejiny sú súčasnou históriou.Benedetto Croce
 Všetko je rozmanité a v tom spočíva krása prírody.Olympe de Gouges
 Človek nemá prirodzenosť; čo má, je história.José Ortega a Gasset
-Láska je semenom šťastia a láska k Bohu sa pestuje a rozvíja uctievaním.Al-Ghazali
 Človek musel podniknúť nejaké kroky proti strachu, keď sa ho raz zmocnil.Rainer Maria Rilke
 Intelekt sa vyznačuje prirodzenou neschopnosťou chápať život.Henri Bergson
 Človek nemôže dobre myslieť, dobre milovať, dobre spať, ak sa dobre nenajedol.Virginia Woolfová
@@ -171,15 +157,11 @@ Smútok, s ktorým sa zverujeme nášmu priateľovi, je už napoly zahojený.Lu
 Dávajte pozor na svoje zdravie a snažte sa byť veselí.Wolfgang Amadeus Mozart
 Ľudská bytosť dokáže viac, ako si myslia; no aj keď sa snažia o to najvyššie, dosahujú len niečo z toho.Friedrich Schleiermacher
 Kniha musí byť sekerou na zamrznuté more v nás.Franz Kafka
-Zomrieť pre náboženstvo je jednoduchšie, ako ho absolútne žiť.Jorge Luis Borges
 Nevedomosť a arogancia sú dve nerozlučné sestry v jednom tele a jednej duši.Giordano Bruno
-Boh je jeden, najvyšší medzi bohmi a ľuďmi a nie ako smrteľníci telom alebo mysľou.Xenophanes
 Žiť v iných je v pravom zmysle slova život.Auguste Comte
 Pre toho, komu malé nie je nič, veľké nie je veľké.José Ortega a Gasset
-Teda prameňom všetkej krásy je Boh; Boh je prameňom všetkej lásky.Marsilio Ficino
 Kto otvára dvere školy, zatvára väzenie.Viktor Hugo
 Princípom všetkých vecí nemôžu byť všetky veci, je to len ich pôvod.Plotinus
-Duša koná podľa zákonov konečných príčin prostredníctvom žiadostivosti, cieľov a prostriedkov.Gottfried Wilhelm Leibniz
 Fakty vedy vždy zahŕňajú teoretický, čo znamená symbolický prvok.Ernst Cassirer
 Internet by mohol byť veľmi pozitívnym krokom k vzdelávaniu, organizácii a účasti v zmysluplnej spoločnosti.Noam Chomsky
 Skúsenosti sú dobrá škola. Ale poplatky sú vysoké.Heinrich Heine
@@ -189,19 +171,15 @@ Ak poviete pravdu, nemusíte si nič pamätať.Mark Twain
 Lebo láska spája milujúceho s milovaným.Mikuláša Kuzánskeho
 Vzdelávajte sa, pretože budeme potrebovať všetku našu inteligenciu.Antonio Gramsci
 Čítať báseň znamená počuť ju očami, počuť ju znamená vidieť ušami.Octavio Paz
-Pokora sa vyžaduje aj zo strany navrhovateľa, pretože musí uznať svoje vlastné potreby.Tomáš Akvinský
 Odvážte sa vedieť! Majte odvahu použiť vlastný rozum.Immanuel Kant
 Najväčším ovocím sebestačnosti je sloboda.Epikuros
 Najväčší zo zázrakov je cnostný čin.Novalis
 Srdce má svoje dôvody, ktoré rozum nepozná.Blaise Pascal
-Nič nie je ostrejšie ako utrpenie, nič nie je sladšie ako trpieť.Majster Eckhart
 Najsvätejšou skupinou spoločnosti je priateľstvo.Mary Wollstonecraftová
 Náprava robí veľa, ale povzbudenie robí viac.Johann Wolfgang von Goethe
 Sebestačnosť je najväčšie zo všetkého bohatstva.Epikuros
 Človek vždy zomrie skôr, ako sa úplne narodí.Erich Fromm
-Odpovedzte na každý hovor, ktorý vzrušuje vášho ducha.Rumi
 Pravda je to, čo obstojí v skúške skúseností.Albert Einstein
-Cnosť je to, čo robí svojho vlastníka, ako aj jeho dielo, dobrým.Tomáš Akvinský
 Politika znamená silné, pomalé nudenie tvrdých dosiek, s vášňou a zmyslom pre proporcie zároveň.Max Weber
 Ak sa chcete naučiť milovať druhých, stiahnite sa do seba.Miguel de Unamuno
 Ani nevedomí nehľadajú múdrosť.Platón
@@ -210,7 +188,6 @@ Z jednej veci vedieť desaťtisíc vecí.Mijamoto Musaši
 Nič nie je opovrhnutiahodnejšie ako rešpekt založený na strachu.Albert Camus
 Nikto nemôže uhádnuť, čo druhý chce: musia to povedať.Christian Wolff
 Nikdy sa nesmieme báť zájsť priďaleko, pretože pravda leží ďalej.Marcel Proust
-Duša sa lieči pobytom s deťmi.Fjodor Dostojevskij
 Najväčšie šťastie zdieľa najväčší počet.Cesare Beccaria
 Kde sú deti, tam je zlatý vek.Novalis
 Dobré svedomie sú ustavičné Vianoce.Benjamin Franklin
@@ -229,7 +206,6 @@ V skutočnosti to nie je malá chyba, keď človek musí najprv zmúdrieť cez u
 Každý, kto hľadí na povesť, je neslobodný, akoby z nej mohol získať nejaké dobro.Cleanthes
 Román, ktorý neodkrýva doteraz neznámy segment existencie, je nemorálny. Vedomosti sú jedinou morálkou románu.Milan Kundera
 Nikto neučí, okrem toho, kto sa naučil, či už tým, že bol vyučovaný, alebo objavovaním pre seba.Duns Scotus
-Keď hľadáš pravdu, hľadáš Boha, či to vieš alebo nie.Edith Stein
 Je lepšie zločinom predchádzať, ako ich trestať.Cesare Beccaria
 Tak nevedomosť a úzke vzdelanie položili základ neresti a napodobňovanie a zvyk ho podporujú.Mary Astellová
 Doktríny musia začať vtedy, keď začnú záležitosti, ktorými sa zaoberajú.Giambattista Vico
@@ -242,7 +218,6 @@ Je to spravodlivosť, nie láska, čo vo svete chýba.Mary Wollstonecraftová
 Smutnou pravdou je, že väčšinu zla páchajú ľudia, ktorí sa nikdy nerozhodnú byť dobrí alebo zlí.Hannah Arendtová
 Vojna je otcom všetkých a kráľom všetkých.Herakleitos
 Pre zamilovaných je nanajvýš nerozumné, aby sa ženili.George Bernard Shaw
-Manželstvo v nebi je spojenie dvoch do jednej mysle.Emanuel Swedenborg
 Človek sa rodí slobodný a všade je v reťaziach.Jean-Jacques Rousseau
 Peniaze sú ako bahno, nie sú dobré, ak sa nerozšíria.Francis Bacon
 Vesmír je jeden, nekonečný, nehybný.Giordano Bruno
@@ -252,25 +227,20 @@ Keď uvidí znamenitú cnosť, daj mu vedieť, že je v ňom niečo podobné, č
 Šľachetný človek sa nelíši od ostatných rodom; sú jednoducho dobrí vo využívaní vecí.Xunzi
 Depresia je neschopnosť vybudovať si budúcnosť.Rollo May
 Život nás musí odniekiaľ priviesť a smrť nás musí priviesť späť.Zhuangzi
-Čím viac človek uteká pred tvormi, tým rýchlejšie sa k nemu ponáhľa ich stvoriteľ.Majster Eckhart
 Najvyššie cnosti sú vrodené mysli.Wang Yangming
 Nič veľké na svete nebolo nikdy dosiahnuté bez vášne.Georg Wilhelm Friedrich Hegel
 Keby lev vedel hovoriť, nerozumeli by sme mu.Ludwig Wittgenstein
 Sloboda pre vlkov je smrťou jahniat.Izaiáš Berlín
-Myseľ je koreň, z ktorého vyrastajú všetky veci.Bodhidharma
 Moje krídla sú plné túžby neba.Rabíndranáth Tagore
 Múdry muž prispôsobuje svoje presvedčenie dôkazom.David Hume
-U hriešnika musíme brať do úvahy dve veci: jeho prirodzenosť, ktorú Boh miluje; jeho vina, ktorú Boh nenávidí.Tomáš Akvinský
 Kto je otvorený, nemiluje nič zlé.Arthur Schopenhauer
 Skutočná a účinná disciplína, ktorá sa uplatňuje nad pracovníkom, je disciplína jeho zákazníkov.Adam Smith
 Pre človeka je vlastné milovať aj tých, ktorí robia zle.Marcus Aurelius
 Tajomstvo nudy je povedať všetko.Voltaire
 Čo sa dá urobiť s menším počtom, je zbytočné robiť s väčším množstvom.Viliam z Ockhamu
-Čím ďalej, tým menej vie.Lao Tzu
 Skutky nikdy nie sú tým, čím sa nám zdajú byť.Friedrich Nietzsche
 Len málo mužov si myslí; no každý má svoj názor. Názory mužov sú preto povrchné a zmätené.George Berkeley
 Sebectvo je v podstate konzervatívne a neznáša, keď ho niekto vyrušuje.Helena Blavatská
-Prirodzene máme radi to, na čo sme boli zvyknutí, a priťahuje nás to.Mojžiš Maimonides
 Neexistuje povolanie, ktoré by nemohla vykonávať žena.Edith Stein
 Človek má v sebe prameň pravdy.Benedetto Croce
 Kde je smútok, tam je svätá zem.Oscar Wilde
@@ -283,8 +253,6 @@ Nemali by sme súhlasiť s tým, že budeme nešťastní, keď sme schopní byť
 Stav človeka... je podmienkou vojny každého proti každému.Thomas Hobbes
 Nie, dokonca aj slabí zosilnejú spojením.Friedrich Schiller
 Nie je možné milovať a byť múdry.Francis Bacon
-Kde je láska k sebe vyhnaná, tam prebýva láska k Bohu.Jakob Böhme
-Ľudia môžu vytvárať karmu, ale karma nemôže vytvárať ľudí.Bodhidharma
 Každá tajná vec degeneruje, dokonca aj výkon spravodlivosti.Lord Acton
 Manželstvo je jediné skutočné otroctvo, ktoré náš zákon pozná.John Stuart Mill
 Vládnuce myšlienky každého veku boli vždy myšlienkami jeho vládnucej triedy.Karol Marx
@@ -294,14 +262,10 @@ O pravde nevieme nič, lebo pravda je v studni.Democritus
 Najväčším šťastím je, že človek je ochotný byť tým, čím je.Erasmus Rotterdamský
 Akého blázna robia z človeka báječné systémy!Thomas Paine
 Poznanie nespočíva len na pravde, ale aj na omyle.Carl Jung
-Duša nikdy nemyslí bez mentálneho obrazu.Aristoteles
 Pre každé konečné dobro je možné pochopiť väčšie dobro.Duns Scotus
-Jedným slovom, zostarnúť v nebi znamená omladnúť.Emanuel Swedenborg
-Ja je tu a teraz; je to jediná Realita. Nič iné neexistuje.Ramana Maharshi
 Lebo nestačí mať dobrú myseľ; hlavná vec je dobre aplikovať.René Descartes
 Lebo nikto nemôže vydať to, čo sám nevlastní.Hugo Grotius
 Pamäť najväčších mužov im zlyhá tisíc a tisíckrát.Pierre Bayle
-Telo je totožné s mysľou; vzhľad a realita sú jedna a tá istá vec.Dogen Zenji
 Myseľ sa dá chápať len ako v akcii a ako v akcii.Wilhelm von Humboldt
 Dobrý poriadok je základom všetkých dobrých vecí.Edmund Burke
 Myšlienka predstavuje veľkosť človeka.Blaise Pascal
@@ -310,7 +274,6 @@ Rodina je jedným z majstrovských diel prírody.George Santayana
 Tieto Monády sú skutočnými atómami prírody a jedným slovom prvky vecí.Gottfried Wilhelm Leibniz
 Génius môže voľne dýchať iba v atmosfére slobody.John Stuart Mill
 Pravda vo filozofii znamená, že pojem a vonkajšia realita korešpondujú.Georg Wilhelm Friedrich Hegel
-Čo príroda viaže, to aj príroda rozpúšťa: a čo duša viaže, duša tiež rozpúšťa.porfýr
 Za pár rokov môžeme urobiť veľa a za celý život možno nič.Albert Pike
 Ak nehovoríte pravdu o sebe, nemôžete ju povedať o iných ľuďoch.Virginia Woolfová
 Koniec vlády je dobro ľudstva.John Locke
@@ -328,7 +291,6 @@ Je teda súčasne princípom a cieľom krásy.Plotinus
 Dobrý život je proces, nie stav bytia. Je to smer, nie cieľ.Carl Rogers
 Základom každého štátu je výchova jeho mládeže.Diogenes zo Sinope
 Kde nie je zákon, nie je sloboda.John Locke
-Vzdelávanie bez hodnôt, akokoľvek je užitočné, skôr robí z človeka šikovnejšieho diabla.C. S. Lewis
 Ak neveríme v slobodu prejavu ľudí, ktorými opovrhujeme, neveríme v ňu vôbec.Noam Chomsky
 Prírodu treba poslúchať, aby jej bolo prikázané.Francis Bacon
 Len ignorant sa môže spoľahnúť na stálosť priateľstva medzi panovníkmi.Pierre Bayle
@@ -339,12 +301,10 @@ Učiť sa a robiť! — to je práca duše nižšie.Albert Pike
 Lož by nemala zmysel, ak by pravda nebola pociťovaná ako nebezpečná.Alfred Adler
 Viac ľudí sa stáva dobrými praxou ako od prírody.Democritus
 História nie je poznanie vonkajších faktov alebo udalostí; je to forma sebapoznania.Ernst Cassirer
-Vaša vlastná sebarealizácia je najväčšia služba, akú môžete svetu poskytnúť.Ramana Maharshi
 Kde je nebezpečenstvo, tam rastie aj sila záchrany.Friedrich Hölderlin
 Ak to nie je správne, nerobte to; ak to nie je pravda, nehovor to.Marcus Aurelius
 Žiadne srdce ušľachtilej povahy neprepúšťa nespravodlivosť.Friedrich Schiller
 Lebo pri spomienke na to, čo zostáva, je útecha pre nešťastie.Al-Kindi
-Láska je vyššia ako Najvyšší. Láska je väčšia ako tá najväčšia.Jakob Böhme
 Odvážneho muža nemôže šokovať nič iné ako otupenosť.Henry David Thoreau
 Čo je dobré, je radostné; čo je radostné, to je úctyhodné; čo je úctyhodné, to je čestné.Chrysippus
 Nemýľte sa: pokrok mysle poškodzujete skôr nesprávnym umiestnením odmien ako ich zrušením.Jean le Rond d'Alembert
@@ -358,15 +318,12 @@ Nikdy nezabudneme na to, čo sa snažíme zabudnúť.Friedrich Nietzsche
 Život bez festivalov je dlhá cesta bez hostinca.Democritus
 Odpustenie je kľúčom k činom a slobode.Hannah Arendtová
 Šepot môže lietať tak rýchlo a byť škodlivý ako brožúra.David Hume
-Boh je vždy pripravený, ale my sme veľmi nepripravení. Boh je blízko nás, ale my sme ďaleko od Neho.Majster Eckhart
 Lebo sú dva spôsoby poznania, totiž argumentom a skúsenosťou.Roger Bacon
-Ako pre loď, ktorá búrky nabáda na svoj kurz, vlastnými skúškami je naša duša istejšia.Fernando Pessoa
 Muž s novým nápadom je Crank, kým nápad neuspeje.Mark Twain
 Skutočnou povahou náboženstva je zmysel a chuť nekonečna.Friedrich Schleiermacher
 Každý idiot môže čeliť kríze – je to každodenný život, ktorý vás vyčerpáva.Anton Čechov
 Skôr či neskôr tí, ktorí myslia a píšu, riadia názor; a názor, ako viete, vládne svetu.Jean le Rond d'Alembert
 Hanbite sa nasledovať názory iných ľudí v tom, čo je najsvätejšie!Friedrich Schleiermacher
-Muži v žiadnom prípade nečítajú svoje vlastné účely vždy správne.Rudolf Steiner
 Ľudská povaha sa však nepodvolí absolútnej represii.Baruch Spinoza
 Ľudia nevnímajú, či je zima alebo leto, keď sú šťastní.Anton Čechov
 Z neužitočných vedomostí sa dá získať veľa potešenia.Bertrand Russell
@@ -382,12 +339,10 @@ Kým snívajú, nevedia, že snívajú.Zhuangzi
 Ľudia sa nikdy nevzdajú svojich slobôd, ale pod nejakým klamom.Edmund Burke
 Dobrý názor na vec alebo neopatrnosť pri pátraní môže zahaliť, oslepiť a oklamať.Al-Farabi
 Najrýchlejšie cestuje ten, kto cestuje sám.Rudyard Kipling
-Vedomosti vyskakujú mimo seba, len ak sa správne chápu.Rudolf Steiner
 Všetky veci boli spolu nekonečné v počte aj v maličkosti; lebo aj malé bolo nekonečné.Anaxagoras
 Láska nemôže byť hlboká, pokiaľ nezostane konštantná voči pevnému predmetu.Auguste Comte
 Život sám zostáva stále veľmi účinným terapeutom.Karen Horneyová
 Úspech si vyžaduje prvú zrelosť; otázky času a miesta sú vedľajšie.Adi Shankara
-V láske nemôže byť sebectvo; sú oproti sebe.Jakob Böhme
 Cnosť teda čistí myseľ, takže človek ľahšie pochopí nielen mravné veci, ale aj vedy.Roger Bacon
 Len maličkosť nás utešuje, lebo len maličkosť nás trápi.Blaise Pascal
 Vedomosti nemajú žiadnu hodnotu, pokiaľ ich neuvediete do praxe.Anton Čechov
@@ -398,7 +353,6 @@ Priateľstvo je posvätné slovo, svätá vec.Étienne de La Boétie
 Vôľa nie je nič iné ako praktický dôvod.Immanuel Kant
 Láska k hospodárnosti je koreňom každej cnosti.George Bernard Shaw
 Ťažkosti narastajú, čím viac sa blížime k nášmu cieľu.Johann Wolfgang von Goethe
-Je to veľké tajomstvo osobnej slobody, ktorú pred ňou zastavuje sám Boh.Edith Stein
 Buď nikto z ľudstva nemá práva, alebo všetci majú rovnaké.markíz de Condorcet
 Žiť podľa cnosti je to isté ako žiť podľa skúsenosti s tým, čo sa deje v prírode.Chrysippus
 Nemáme silu myslieť bez znakov.Charles Sanders Peirce
@@ -465,7 +419,6 @@ Topánka, ktorá sadne jednému, tlačí druhého, neexistuje recept na život, 
 Ak chceme zmeniť svoj stav, zmeňme sa, zmeňme svoje spôsoby!Giordano Bruno
 „Táto ranná prax robí iba majstra.Friedrich Schiller
 Ezoterická škola učí, že vesmír funguje a riadi sa zvnútra.Helena Blavatská
-Svet je ako prestretý stôl pre postupné štafety hostí, ktorí prichádzajú a odchádzajú.Al-Ghazali
 Monády nemajú žiadne okná, cez ktoré by čokoľvek mohlo vojsť alebo odísť.Gottfried Wilhelm Leibniz
 Krása, dar Venuše, sa stane málokomu; a menej dáva Merkúru výrečnosť.Erasmus Rotterdamský
 Hovorí sa, že žiadna šľachta nesmie byť odopretá žiadnej prírode, pokiaľ to nie je nevyhnutné.Duns Scotus
@@ -476,12 +429,10 @@ Sebavedomie je vo všeobecnosti Túžba.G.W.F. Hegel
 Zameranie na činnosť prichádza prostredníctvom poznania, pretože dokončenie poznania je činnosť.Al-Farabi
 Nemôžeme nič zmeniť, kým to neprijmeme. Odsúdenie neoslobodzuje, ale utláča.Carl Jung
 Zvyk je prvým dôvodom dobrovoľného otroctva.Étienne de La Boétie
-Zákon prírody je taký nemenný, že ho nemôže zmeniť ani sám Boh.Hugo Grotius
 Hriešnik, ktorý utráca a rozdáva, je lepší ako oddaný, ktorý žobre a lapáli.Saadi
 Vernosť bez sebaovládania je nemožná.Josiah Royce
 Kto miluje druhých, ten je nimi neustále milovaný.Mencius
 Myseľ je najlepšia zo všetkých vecí a najčistejšia.Anaxagoras
-Duša sa rozvinie ako lotos z nespočetných okvetných lístkov.Chalíl Džibrán
 Neskúmaný život nestojí za to žiť.Sokrates
 Naše vzájomné vzťahy v žiadnom prípade nezakladáme na tom, čo o sebe presvedčivo vieme.Georgom Simmelom
 Čím viac učiteľov má človek, tým viac zručností získava a tým hlbšie zapúšťa korene.Ibn Khaldun
@@ -493,8 +444,6 @@ Buržoázia premenila osobnú hodnotu na výmennú hodnotu.Karol Marx
 Lepšie ako tisíc prázdnych slov je jedno slovo, ktoré prináša mier.Budha
 Skutočné je racionálne a racionálne je skutočné.G.W.F. Hegel
 Kto napreduje so zrážkami, rýchlo odchádza do dôchodku.Mencius
-Duša je príčinou živého tela.Aristoteles
-Oheň, ktorý nás zohrieva, nás môže aj pohltiť; nie je to chyba požiaru.Swami Vivekananda
 Sloboda svedomia so sebou nesie viac nebezpečenstiev ako autorita a despotizmus.Michel Foucault
 Milovať čítanie znamená vymeniť hodiny nudy za hodiny rozkoše.Montesquieu
 Vesmír je jediná živá bytosť, ktorá zahŕňa všetky živé bytosti v ňom.Plotinus

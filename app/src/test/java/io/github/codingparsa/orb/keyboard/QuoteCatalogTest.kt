@@ -15,13 +15,13 @@ class QuoteCatalogTest {
     fun bundledDecksAreLargeOriginalScriptsAndAvoidPoetryDeck() {
         val en = catalog.quotesFor("en")
         val fa = catalog.quotesFor("fa")
-        assertTrue("expected 9k+ English quotes, got ${en.size}", en.size >= 9000)
-        assertTrue("expected 5k+ Persian prose quotes, got ${fa.size}", fa.size >= 5000)
+        assertTrue("expected 8k+ English quotes, got ${en.size}", en.size >= 8000)
+        assertTrue("expected 3k+ curated Persian prose quotes, got ${fa.size}", fa.size >= 3000)
         val majorThresholds = mapOf(
-            "fr" to 5000, "de" to 6500, "es" to 11000, "pt" to 5200, "it" to 4800,
-            "ar" to 4500, "tr" to 4500, "ru" to 4500, "zh" to 4200, "ja" to 4500,
-            "ko" to 4500, "hi" to 4500, "ur" to 4500, "he" to 4500, "nl" to 4500,
-            "pl" to 4500, "uk" to 4500, "id" to 4200,
+            "fr" to 4400, "de" to 6000, "es" to 10500, "pt" to 4500, "it" to 4000,
+            "ar" to 4300, "tr" to 4300, "ru" to 4300, "zh" to 3900, "ja" to 4300,
+            "ko" to 4000, "hi" to 3900, "ur" to 4000, "he" to 4500, "nl" to 4200,
+            "pl" to 4200, "uk" to 4300, "id" to 4000,
         )
         for ((lang, min) in majorThresholds) {
             assertTrue("expected $min+ quotes for $lang, got ${catalog.quotesFor(lang).size}", catalog.quotesFor(lang).size >= min)
@@ -50,6 +50,45 @@ class QuoteCatalogTest {
         assertFalse(fa.any { it.text.contains("\\r\\n") || it.text.contains("\\n") })
         val ids = en.take(100).map { it.id } + fa.take(100).map { it.id }
         assertEquals(ids.size, ids.toSet().size)
+    }
+
+    @Test
+    fun quoteDecksAvoidReligiousFiguresPreachingAndBadPersianTranslations() {
+        val catalogData = io.github.codingparsa.orb.data.Catalog.parse(File("src/main/assets/catalog.json").readText(Charsets.UTF_8))
+        val bannedAuthors = Regex(
+            "(?i)(muhammad|mohammed|prophet|jesus|christ\\b|buddha|buda|bouddha|rumi|roumi|gibran|aquinas|augustine|mother teresa|dalai lama|" +
+                "meister eckhart|ghazali|maimonides|patanjali|nagarjuna|bodhidharma|dogen|swami|vivekananda|ramana mahar|krishnamurti|" +
+                "blavatsky|steiner|swedenborg|b[öo]hme|calvin|martin luther(?! king)|lao tzu|laozi|laotse|" +
+                "محمد|حضرت|پیامبر|امام|شیخ|بودا|بوذا|جبران|مولانا|مولوی|رومی|آکویناس|آگوستین|ترزا|دالای|لائوتسه|" +
+                "بودیدارما|بلاواتسکی|اشتاینر|سوئدنبورگ|بومه|سوامی|ویوکاندا|ماهارشی|پاتانجلی|ناگارجونا|غزالی|میمونید|" +
+                "佛陀|仏陀|ブッダ|トマス・アクィナス|マザー・テレサ|Будда|Аквинский|Августин|Руми|Джебран)"
+        )
+        for (code in catalogData.languagesByCode.keys) {
+            val canonical = QuoteCatalog.canonicalLanguage(code)
+            for (q in catalog.quotesFor(code)) {
+                assertFalse("religious author left in ${canonical}: ${q.author} :: ${q.text}", bannedAuthors.containsMatchIn(q.author))
+            }
+        }
+        val englishBanned = Regex(
+            "(?i)\\b(god|gods|jesus|christ|buddha|muhammad|prophet|bible|quran|koran|torah|gospel|prayer|pray|" +
+                "church|mosque|temple|religion|religious|worship|salvation|resurrection|baptism|heaven|hell|sin|sins|" +
+                "divine|holy|angel|satan|devil|theology|spiritual|faith|karma|reincarnation|nirvana|zen)\\b"
+        )
+        val en = catalog.quotesFor("en")
+        assertFalse("religious wording left in English deck", en.any { englishBanned.containsMatchIn(it.text) })
+        val fa = catalog.quotesFor("fa")
+        val persianBanned = Regex(
+            "(?<!\\p{L})(خدا|خداوند|پیامبر|پیغمبر|رسول|قرآن|قران|سوره|حدیث|امام|حضرت|شیخ|کشیش|پاپ|اسقف|راهب|قدیس|" +
+                "نماز|دعا|عبادت|مسجد|کلیسا|معبد|بهشت|جهنم|گناه|ایمان|مؤمن|مومن|کافر|مسیح|عیسی|موسی|بودا|هندو|" +
+                "یهودی|اسلام|مسلمان|انجیل|تورات|تلمود|صلیب|فرشته|شیطان|ابلیس|مقدس|دین|مذهب|روحانی|عرفان|شریعت|توحید|آخرت|قیامت|معاد)(?!\\p{L})"
+        )
+        assertFalse("religious wording left in Persian deck", fa.any { persianBanned.containsMatchIn(it.text) })
+        // Regression samples of previously nonsensical machine translations that were culled.
+        val badPersian = listOf(
+            "کشورهای خارجی", "برق اندیشه", "تیمارستان", "چهار پا در تخت", "ساده نبوت",
+            "انعکاس عاریه", "صبر د ایمان", "بیشتر به ازدواج", "پاکیزه کردن مرد",
+        )
+        assertFalse("bad Persian machine translation remains", fa.any { q -> badPersian.any { q.text.contains(it) } })
     }
 
     @Test
