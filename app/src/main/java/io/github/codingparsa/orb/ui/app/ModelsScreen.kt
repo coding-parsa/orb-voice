@@ -2,6 +2,8 @@ package io.github.codingparsa.orb.ui.app
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,7 +51,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,6 +62,7 @@ import io.github.codingparsa.orb.data.AppSettings
 import io.github.codingparsa.orb.data.DownloadMessages
 import io.github.codingparsa.orb.data.InstallState
 import io.github.codingparsa.orb.data.CatalogLanguage
+import io.github.codingparsa.orb.data.PackPinRules
 import io.github.codingparsa.orb.data.CatalogPack
 import io.github.codingparsa.orb.data.SettingsRules
 import io.github.codingparsa.orb.i18n.LocalOrbStrings
@@ -84,6 +90,15 @@ fun ModelsScreen(graph: AppGraph) {
     var query by rememberSaveable { mutableStateOf("") }
     var detailPackId by rememberSaveable { mutableStateOf<String?>(null) }
     var removePackId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pinPickerPackId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val requestDownload: (CatalogPack) -> Unit = { pack ->
+        if (PackPinRules.needsPickerForDownload(pack, settings.pinnedLanguages)) {
+            pinPickerPackId = pack.id
+        } else {
+            graph.models.installAndPin(pack.id, pack.languages.map { it.code })
+        }
+    }
 
     val packs = catalog.packs
     val filtered = remember(query, packs) {
@@ -167,7 +182,7 @@ fun ModelsScreen(graph: AppGraph) {
                     pack = pack,
                     state = states[pack.id] ?: InstallState.NotInstalled,
                     onOpenDetails = { detailPackId = pack.id },
-                    onDownload = { graph.models.install(pack.id) },
+                    onDownload = { requestDownload(pack) },
                     onCancel = { graph.models.cancel(pack.id) },
                     onRemove = { removePackId = pack.id },
                 )
@@ -215,7 +230,7 @@ fun ModelsScreen(graph: AppGraph) {
                 state = states[detailPack.id] ?: InstallState.NotInstalled,
                 settings = settings,
                 onDismiss = { detailPackId = null },
-                onDownload = { graph.models.install(detailPack.id) },
+                onDownload = { requestDownload(detailPack) },
                 onCancel = { graph.models.cancel(detailPack.id) },
                 onRemove = {
                     detailPackId = null
@@ -226,6 +241,126 @@ fun ModelsScreen(graph: AppGraph) {
             )
         }
     }
+
+    // Language picker before downloading a multi-language pack
+    val pinPickerPack = pinPickerPackId?.let { catalog.packsById[it] }
+    if (pinPickerPack != null) {
+        PinLanguagesDialog(
+            pack = pinPickerPack,
+            alreadyPinned = settings.pinnedLanguages,
+            onDismiss = { pinPickerPackId = null },
+            onConfirm = { codes ->
+                pinPickerPackId = null
+                graph.models.installAndPin(pinPickerPack.id, codes)
+            },
+        )
+    }
+}
+
+@Composable
+private fun PinLanguagesDialog(
+    pack: CatalogPack,
+    alreadyPinned: List<String>,
+    onDismiss: () -> Unit,
+    onConfirm: (List<String>) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val strings = LocalOrbStrings.current
+    val remaining = PackPinRules.remainingSlots(alreadyPinned.size, SettingsRules.MAX_PINNED)
+    var selected by remember(pack.id, alreadyPinned) {
+        mutableStateOf(PackPinRules.initialSelection(pack, alreadyPinned, SettingsRules.MAX_PINNED))
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = colors.surface,
+        title = { Text(strings["Add languages to your keyboard?"], style = MaterialTheme.typography.titleLarge) },
+        text = {
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                Text(
+                    strings.f(
+                        "Choose the languages from %s to pin for typing and the globe key. You can change this later in Settings.",
+                        pack.name,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(10.dp))
+                if (remaining <= 0) {
+                    Text(
+                        strings.f("%d languages are pinned. Unpin one in Settings before adding another.", SettingsRules.MAX_PINNED),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.error,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
+                pack.languages.forEach { lang ->
+                    val pinned = lang.code in alreadyPinned
+                    val checked = pinned || lang.code in selected
+                    val enabled = PackPinRules.canToggle(lang.code, selected, alreadyPinned, SettingsRules.MAX_PINNED)
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(enabled = enabled && !pinned, role = Role.Checkbox) {
+                                selected = if (lang.code in selected) selected - lang.code else selected + lang.code
+                            },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (checked) colors.primaryContainer.copy(alpha = 0.55f) else Color.Transparent,
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .clip(CircleShape)
+                                    .background(if (checked) colors.primary else Color.Transparent)
+                                    .border(
+                                        1.5.dp,
+                                        if (checked) colors.primary else colors.outline,
+                                        CircleShape,
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (checked) {
+                                    Icon(
+                                        OrbIcons.Check,
+                                        contentDescription = null,
+                                        tint = colors.onPrimary,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                }
+                            }
+                            LanguageBadge(lang.short)
+                            Column(Modifier.weight(1f)) {
+                                Text(lang.name, style = MaterialTheme.typography.labelLarge, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(lang.nativeName, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            if (pinned) {
+                                OrbPill(strings["Pinned"], container = colors.secondaryContainer, content = colors.onSecondaryContainer)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(selected.toList()) },
+            ) {
+                Text(
+                    if (selected.isEmpty()) strings["Download"] else strings["Download & add"],
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(strings["Cancel"]) }
+        },
+    )
 }
 
 private fun CatalogPack.matches(q: String): Boolean {
@@ -577,7 +712,7 @@ private fun PackDetailSheet(
         Text(strings["Languages"], style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
         Spacer(Modifier.height(2.dp))
         Text(
-            if (installed) strings.f("Pin up to %d languages to show them in the fan around the orb.", SettingsRules.MAX_PINNED) else strings["Download this pack to pin its languages for the keyboard fan."],
+            if (installed) strings.f("Pin up to %d languages to show them in the fan around the orb.", SettingsRules.MAX_PINNED) else strings["Download this pack to choose which languages to pin for the keyboard fan."],
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )

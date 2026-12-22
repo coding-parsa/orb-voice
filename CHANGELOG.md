@@ -3,6 +3,52 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-22
+
+Seamless theme loops, cleaner ping-pong camel/cows, and automatic language
+pinning when downloading model packs. Version `1.2.0`, versionCode 20.
+
+Release artifacts:
+- `orb-voice-v1.2.0.apk`, **13,233,985 bytes**, SHA-256
+  `c01aac4b46ad0068404aefe44a9751f6565d1873483fa52da1a62a9eb7862a96`
+- `orb-voice-v1.2.0.aab`, **15,533,206 bytes**, SHA-256
+  `ccc09b545dde79f3c5a999ef74b3b211c00ea172f219fec9ff1bf8fcf8df4c82`
+
+### Changed
+- **Seamless loop animation clock:** replaced the 24 s 0→1 repeating theme
+  clock with a monotonic frame clock, so all theme animations keep running
+  without snapping back at 24 s; traveling particles now wrap offscreen or fade
+  smoothly at their own loop edges.
+- **Camel & cows:** Warm Sand camel restored to the clean compact silhouette
+  (removed stray long tail/ear strokes) with four individually stepping legs
+  and a smooth left→right→left ping-pong walk that mirrors when turning around;
+  Meadow cows also patrol back and forth with direction flip.
+- **Shooting stars & other loops:** Galaxy/Midnight shooting stars use a hidden
+  gap + sin fade in/out; cat crosses offscreen; butterflies, ZEN leaf and
+  JUNGLE bird ping-pong; seeds, maple leaves, rain droplets, bubbles and beach
+  foam fade at wraps; constellation lines breathe smoothly; tiny drifting dots
+  and Porcelain curls use offscreen margins.
+- **Model download language pinning:** single-language packs pin their language
+  automatically after download; multi-language packs ask **Add languages to
+  your keyboard?** with per-language checkboxes (already pinned shown, up to 5
+  pins, preselect all that fit or primary only) and pin the chosen languages
+  after verification. Installed packs with no pinned language are repaired
+  once on launch so English + already-downloaded Persian both appear in the
+  globe cycle. Translations added in en/fa/ar/tr/es/fr/de.
+
+### Verification
+- Local: **249 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **249 tests, 0 failures, 0 errors, 0 skipped** with host engine; lint
+  **0 errors, 30 warnings**; script tests pass; `verify-apk.sh` passes debug
+  (25,551,619 bytes, SHA-256
+  `144919ddea7962f9ab94c3dd2a48b819305a7fd32f264899342d28b52e2fdf8f`) and
+  release APKs; `jarsigner` verifies the AAB.
+- Physical: release v1.2.0 (versionCode 20) installed over v1.1.1 on Redmi Note
+  10 Pro (Android 13): Warm Sand 30 s frame montage confirmed camel
+  left→right→left across the old 24 s reset point; multi-language language
+  picker dialog verified; single-language pack started download without a
+  dialog and cancel cleaned up.
+
 ## [1.1.1] - 2026-12-22
 
 Touch-typing polish: word suggestions are now OFF by default and, when

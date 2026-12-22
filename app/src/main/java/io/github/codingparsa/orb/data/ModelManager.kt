@@ -136,6 +136,17 @@ class ModelManager(
 
         updateStorage()
         settings.pruneToAvailable(availableLanguageCodes())
+        // One-time repair for older installs: a downloaded pack (e.g. Persian) must have at
+        // least its primary language pinned so the globe key can reach it.
+        if (!prefs.getBoolean(KEY_PRIMARY_PIN_MIGRATED, false)) {
+            if (validInstalled.isNotEmpty()) {
+                val installedPacks = catalog.packs.filter { it.id in validInstalled }
+                settings.update { current ->
+                    PackPinRules.autoPinInstalledPrimaries(installedPacks, current, SettingsRules.MAX_PINNED)
+                }
+            }
+            prefs.edit().putBoolean(KEY_PRIMARY_PIN_MIGRATED, true).apply()
+        }
 
         // Reconcile downloads that were in flight when the process last died.
         val downloadRecords = prefs.all.filter { (key, value) ->
@@ -185,14 +196,28 @@ class ModelManager(
     }
 
     /** Downloads a pack and pins [languageCode] once the model has passed verification. */
-    fun installAndPin(packId: String, languageCode: String) {
-        if (catalog.packsById[packId] == null) return
+    fun installAndPin(packId: String, languageCode: String) = installAndPin(packId, listOf(languageCode))
+
+    /**
+     * Downloads a pack and pins all [languageCodes] selected by the user once verification passes.
+     * If the pack is already installed, the selected languages are pinned immediately.
+     */
+    fun installAndPin(packId: String, languageCodes: List<String>) {
+        val pack = catalog.packsById[packId] ?: return
+        val packCodes = pack.languages.map { it.code }.toSet()
+        val codes = languageCodes.filter { it in packCodes }.distinct().take(SettingsRules.MAX_PINNED)
         if (_states.value[packId] is InstallState.Installed) {
             ensureVad()
-            settings.pinLanguage(languageCode)
+            if (codes.isNotEmpty()) {
+                settings.update { current -> codes.fold(current) { acc, code -> SettingsRules.pin(acc, code) } }
+            }
             return
         }
-        prefs.edit().putString(pendingPinKey(packId), languageCode).apply()
+        if (codes.isEmpty()) {
+            install(packId)
+            return
+        }
+        prefs.edit().putString(pendingPinKey(packId), SettingsCodec.encodeList(codes)).apply()
         install(packId)
     }
 
@@ -464,10 +489,12 @@ class ModelManager(
                     _installedPackIds.value = installed
                     persistInstalled(installed)
                     setPackState(packId, InstallState.Installed)
-                    val pending = prefs.getString(pendingPinKey(packId), null)
-                    if (!pending.isNullOrBlank()) {
+                    val pendingCodes = SettingsCodec.decodeList(prefs.getString(pendingPinKey(packId), null))
+                    if (pendingCodes.isNotEmpty()) {
                         prefs.edit().remove(pendingPinKey(packId)).apply()
-                        settings.pinLanguage(pending)
+                        settings.update { current ->
+                            pendingCodes.fold(current) { acc, code -> SettingsRules.pin(acc, code) }
+                        }
                     } else {
                         // Downloading the first pack straight from Models makes it active right away.
                         val packCodes = catalog.packsById[packId]?.languages?.map { it.code }.orEmpty()
@@ -554,6 +581,7 @@ class ModelManager(
         const val PREFS_NAME = "orb_models"
         const val KEY_INSTALLED_PACKS = "installed_packs"
         const val KEY_INSTALLED_VAD = "installed_vad"
+        const val KEY_PRIMARY_PIN_MIGRATED = "installed_primary_pin_v1"
         const val DL_PREFIX = "dl:"
         const val PACK_PREFIX = "pack:"
         const val VAD_KEY = "vad"

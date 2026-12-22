@@ -1,17 +1,17 @@
-# Google Play release checklist (Orb Voice 1.1.1)
+# Google Play release checklist (Orb Voice 1.2.0)
 
-Package: `io.github.codingparsa.orb` · Version: `1.1.1` (versionCode 19) ·
+Package: `io.github.codingparsa.orb` · Version: `1.2.0` (versionCode 20) ·
 Min SDK 26 · Target SDK 36 · ABI: `arm64-v8a`, `armeabi-v7a`
 
 ## Artifact
 - Upload **AAB**: `app/build/outputs/bundle/release/app-release.aab`
-  (SHA-256 `a3e3f96c9f670055e3e59e3d44ae5b9f9f12b51d00e1f46666d53fb95516ba36`)
-- APK for direct install: `orb-voice-v1.1.1.apk`
-  (SHA-256 `72a223b7e69c2a66ebd6880222aac0b7c72635b322d55a411422f87f8d5aaf29`)
+  (SHA-256 `ccc09b545dde79f3c5a999ef74b3b211c00ea172f219fec9ff1bf8fcf8df4c82`)
+- APK for direct install: `orb-voice-v1.2.0.apk`
+  (SHA-256 `c01aac4b46ad0068404aefe44a9751f6565d1873483fa52da1a62a9eb7862a96`)
 
 ## Signing
 The AAB/APK are signed with the repository pre-release key
-(`keystore/orb-prerelease.jks`, alias `orb`) so v1.1.1 upgrades existing
+(`keystore/orb-prerelease.jks`, alias `orb`) so v1.2.0 upgrades existing
 installs. The key material is public in the repository; for a production Play
 release, enroll in **Play App Signing**, create a private upload key
 (`keytool -genkeypair ...`), sign the AAB with it (`jarsigner` or configure a
@@ -33,8 +33,8 @@ private `signingConfigs.release`), and never commit that private key.
   model download network access, and private local settings (required by Play
   for microphone apps). Link it from the Play listing and Settings if desired.
 - Content rating: everyone / no user-generated content, no ads, no purchases.
-- Screenshots: capture on device with English + Persian, Orb/Aurora theme, Warm Sand, Porcelain, Nature
-  Meadow/Aquarium themes, Settings theme preview, and a quote slide.
+- Screenshots: capture on device with English + Persian, Orb/Aurora theme, Warm Sand (camel), Porcelain, Nature
+  Meadow/Aquarium themes, model language picker, Settings theme preview, and a quote slide.
 
 ## Pre-upload local checks
 ```bash
@@ -42,4 +42,4 @@ private `signingConfigs.release`), and never commit that private key.
 scripts/verify-apk.sh app/build/outputs/apk/release/app-release.apk
 scripts/test-host-engine.sh --offline
 ```
-All passed for 1.1.1 (242 JVM/host tests, 0 lint errors).
+All passed for 1.2.0 (249 JVM/host tests, 0 lint errors).

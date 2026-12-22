@@ -80,7 +80,7 @@ private val faStrings: Map<String, String> = mapOf(
     "Download %s · %d languages in one shared model" to "دانلود %s · %d زبان توی یه مدل مشترک",
     "Download an official TinyASR pack from Models." to "از بخش مدل‌ها یه پک رسمی TinyASR دانلود کن.",
     "Download failed: %s" to "دانلود شکست خورد: %s",
-    "Download this pack to pin its languages for the keyboard fan." to "این پک رو دانلود کن تا زبان‌هاش رو برای فن کیبورد پین کنی.",
+    "Download this pack to choose which languages to pin for the keyboard fan." to "این پک رو دانلود کن تا انتخاب کنی کدوم زبان‌هاش برای چرخ زبان کیبورد پین بشن.",
     "Download · %s" to "دانلود · %s",
     "Downloading English model… %d%%" to "دارم مدل انگلیسی رو دانلود می‌کنم… %d%%",
     "Downloading… %d%% · %s" to "در حال دانلود… %d%% · %s",
@@ -331,6 +331,9 @@ private val faStrings: Map<String, String> = mapOf(
     "Ember" to "اخگر",
     "Forest" to "جنگل",
     "Graphite" to "گرافیت",
+    "Add languages to your keyboard?" to "کدوم زبان‌ها به کیبوردت اضافه بشه؟",
+    "Choose the languages from %s to pin for typing and the globe key. You can change this later in Settings." to "از بین زبان‌های %s انتخاب کن کدوم‌ها برای تایپ و کلید کره زمین پین بشن. بعداً هم می‌تونی توی تنظیمات عوضش کنی.",
+    "Download & add" to "دانلود و اضافه کردن",
 )
 
 private val arStrings: Map<String, String> = mapOf(
@@ -402,7 +405,7 @@ private val arStrings: Map<String, String> = mapOf(
     "Download %s · %d languages in one shared model" to "تنزيل %s · %d لغة في نموذج مشترك",
     "Download an official TinyASR pack from Models." to "نزّل حزمة TinyASR رسمية من قسم النماذج.",
     "Download failed: %s" to "فشل التنزيل: %s",
-    "Download this pack to pin its languages for the keyboard fan." to "نزّل هذه الحزمة لتثبيت لغاتها لمروحة لوحة المفاتيح.",
+    "Download this pack to choose which languages to pin for the keyboard fan." to "نزّل هذه الحزمة لاختيار اللغات التي تريد تثبيتها لعجلة اللغات في لوحة المفاتيح.",
     "Download · %s" to "تنزيل · %s",
     "Downloading English model… %d%%" to "جارٍ تنزيل نموذج الإنجليزية… %d%%",
     "Downloading… %d%% · %s" to "جارٍ التنزيل… %d%% · %s",
@@ -653,6 +656,9 @@ private val arStrings: Map<String, String> = mapOf(
     "Ember" to "جمر",
     "Forest" to "غابة",
     "Graphite" to "جرافيت",
+    "Add languages to your keyboard?" to "أي اللغات تريد إضافتها إلى لوحة المفاتيح؟",
+    "Choose the languages from %s to pin for typing and the globe key. You can change this later in Settings." to "اختر لغات %s التي تريد تثبيتها للكتابة وزر الكرة الأرضية. يمكنك تغيير ذلك لاحقاً من الإعدادات.",
+    "Download & add" to "تنزيل وإضافة",
 )
 
 private val trStrings: Map<String, String> = mapOf(
@@ -724,7 +730,7 @@ private val trStrings: Map<String, String> = mapOf(
     "Download %s · %d languages in one shared model" to "İndir %s · tek paylaşılan modelde %d dil",
     "Download an official TinyASR pack from Models." to "Modeller bölümünden resmi bir TinyASR paketi indir.",
     "Download failed: %s" to "İndirme başarısız: %s",
-    "Download this pack to pin its languages for the keyboard fan." to "Dillerini klavye yelpazesine sabitlemek için bu paketi indir.",
+    "Download this pack to choose which languages to pin for the keyboard fan." to "Klavye dil çarkına sabitleyeceğin dilleri seçmek için bu paketi indir.",
     "Download · %s" to "İndir · %s",
     "Downloading English model… %d%%" to "İngilizce modeli indiriliyor… %d%%",
     "Downloading… %d%% · %s" to "İndiriliyor… %d%% · %s",
@@ -975,6 +981,9 @@ private val trStrings: Map<String, String> = mapOf(
     "Ember" to "Kor",
     "Forest" to "Orman",
     "Graphite" to "Grafit",
+    "Add languages to your keyboard?" to "Klavyenize hangi diller eklensin?",
+    "Choose the languages from %s to pin for typing and the globe key. You can change this later in Settings." to "Yazma ve dünya tuşu için %s paketindeki sabitlenecek dilleri seç. Bunu daha sonra Ayarlar’dan değiştirebilirsin.",
+    "Download & add" to "İndir ve ekle",
 )
 
 private val esStrings: Map<String, String> = mapOf(
@@ -1046,7 +1055,7 @@ private val esStrings: Map<String, String> = mapOf(
     "Download %s · %d languages in one shared model" to "Descargar %s · %d idiomas en un modelo compartido",
     "Download an official TinyASR pack from Models." to "Descarga un paquete oficial de TinyASR desde Modelos.",
     "Download failed: %s" to "Falló la descarga: %s",
-    "Download this pack to pin its languages for the keyboard fan." to "Descarga este paquete para fijar sus idiomas en el abanico del teclado.",
+    "Download this pack to choose which languages to pin for the keyboard fan." to "Descarga este paquete para elegir qué idiomas fijar en la rueda de idiomas del teclado.",
     "Download · %s" to "Descargar · %s",
     "Downloading English model… %d%%" to "Descargando el modelo de inglés… %d%%",
     "Downloading… %d%% · %s" to "Descargando… %d%% · %s",
@@ -1297,6 +1306,9 @@ private val esStrings: Map<String, String> = mapOf(
     "Ember" to "Brasa",
     "Forest" to "Bosque",
     "Graphite" to "Grafito",
+    "Add languages to your keyboard?" to "¿Qué idiomas quieres añadir a tu teclado?",
+    "Choose the languages from %s to pin for typing and the globe key. You can change this later in Settings." to "Elige los idiomas de %s que quieres fijar para escribir y para la tecla del globo. Puedes cambiarlo luego en Ajustes.",
+    "Download & add" to "Descargar y añadir",
 )
 
 private val frStrings: Map<String, String> = mapOf(
@@ -1368,7 +1380,7 @@ private val frStrings: Map<String, String> = mapOf(
     "Download %s · %d languages in one shared model" to "Télécharger %s · %d langues dans un modèle partagé",
     "Download an official TinyASR pack from Models." to "Téléchargez un paquet TinyASR officiel depuis Modèles.",
     "Download failed: %s" to "Échec du téléchargement : %s",
-    "Download this pack to pin its languages for the keyboard fan." to "Téléchargez ce paquet pour épingler ses langues dans l'éventail du clavier.",
+    "Download this pack to choose which languages to pin for the keyboard fan." to "Téléchargez ce pack pour choisir les langues à épingler dans la roue des langues du clavier.",
     "Download · %s" to "Télécharger · %s",
     "Downloading English model… %d%%" to "Téléchargement du modèle anglais… %d%%",
     "Downloading… %d%% · %s" to "Téléchargement… %d%% · %s",
@@ -1619,6 +1631,9 @@ private val frStrings: Map<String, String> = mapOf(
     "Ember" to "Braise",
     "Forest" to "Forêt",
     "Graphite" to "Graphite",
+    "Add languages to your keyboard?" to "Quelles langues ajouter à votre clavier ?",
+    "Choose the languages from %s to pin for typing and the globe key. You can change this later in Settings." to "Choisissez les langues de %s à épingler pour la saisie et la touche globe. Vous pourrez modifier ce choix dans les Réglages.",
+    "Download & add" to "Télécharger et ajouter",
 )
 
 private val deStrings: Map<String, String> = mapOf(
@@ -1690,7 +1705,7 @@ private val deStrings: Map<String, String> = mapOf(
     "Download %s · %d languages in one shared model" to "%s herunterladen · %d Sprachen in einem Modell",
     "Download an official TinyASR pack from Models." to "Lade ein offizielles TinyASR-Paket unter Modelle herunter.",
     "Download failed: %s" to "Download fehlgeschlagen: %s",
-    "Download this pack to pin its languages for the keyboard fan." to "Lade dieses Paket herunter, um seine Sprachen für den Tastaturfächer anzupinnen.",
+    "Download this pack to choose which languages to pin for the keyboard fan." to "Lade dieses Paket herunter, um auszuwählen, welche Sprachen für das Tastatur-Sprachenrad angepinnt werden.",
     "Download · %s" to "Herunterladen · %s",
     "Downloading English model… %d%%" to "Englisches Modell wird geladen… %d%%",
     "Downloading… %d%% · %s" to "Wird geladen… %d%% · %s",
@@ -1941,5 +1956,8 @@ private val deStrings: Map<String, String> = mapOf(
     "Ember" to "Glut",
     "Forest" to "Wald",
     "Graphite" to "Graphit",
+    "Add languages to your keyboard?" to "Welche Sprachen möchtest du zu deiner Tastatur hinzufügen?",
+    "Choose the languages from %s to pin for typing and the globe key. You can change this later in Settings." to "Wähle die Sprachen aus %s, die für Tippen und die Globus-Taste angepinnt werden. Du kannst das später in den Einstellungen ändern.",
+    "Download & add" to "Herunterladen & hinzufügen",
 )
 

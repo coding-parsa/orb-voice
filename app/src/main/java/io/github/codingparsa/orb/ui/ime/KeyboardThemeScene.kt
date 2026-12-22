@@ -1,15 +1,13 @@
 package io.github.codingparsa.orb.ui.ime
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
@@ -24,10 +22,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.luminance
 import io.github.codingparsa.orb.data.OrbAppPalette
 import io.github.codingparsa.orb.data.OrbKeyboardTheme
 import io.github.codingparsa.orb.ui.theme.orbBrand
+import kotlinx.coroutines.isActive
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
@@ -45,18 +45,33 @@ private fun hash01(seed: Int): Float {
     return (x % 100000) / 100000f
 }
 
+/** Position 0..1 on a smooth back-and-forth (ping-pong) path plus facing direction (+1 / -1). */
+internal data class PatrolPose(val progress: Float, val direction: Float)
+
+internal fun patrol(t: Float, speed: Float, phase: Float): PatrolPose {
+    val u = frac(t * speed + phase)
+    return if (u < 0.5f) PatrolPose(u * 2f, 1f) else PatrolPose(2f - u * 2f, -1f)
+}
+
+/**
+ * Monotonic theme clock: one unit ≈ 24 seconds. Unlike a repeating 0..1 animation,
+ * it never snaps back to zero, so periodic waves stay smooth and traveling elements
+ * (camel, cows, shooting stars, rain, leaves, bubbles) loop on their own seamless
+ * schedules instead of jumping to the start every 24 seconds.
+ */
 @Composable
 internal fun rememberThemeTime(): State<Float> {
-    val transition = rememberInfiniteTransition(label = "themeTime")
-    return transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 24000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "themeClock",
-    )
+    val time = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        var originNanos = 0L
+        while (isActive) {
+            withFrameNanos { frameNanos ->
+                if (originNanos == 0L) originNanos = frameNanos
+                time.floatValue = ((frameNanos - originNanos) / 1_000_000_000.0).toFloat() / 24f
+            }
+        }
+    }
+    return time
 }
 
 @Composable
@@ -696,52 +711,44 @@ private fun DrawScope.drawThemeScene(
             dune1.lineTo(w, h); dune1.close()
             drawPath(dune1, Color(0xFF8A4B2E).copy(alpha = 0.72f))
             drawHills(Color(0xFF5E2E22).copy(alpha = 0.85f), h * 0.86f, h * 0.025f, t * 0.4f, u, 0.7f)
-            // camel silhouette with individually stepping legs, bobbing head/tail and ground shadow
-            val camelX = frac(t * 0.20f + 0.16f) * (w + 80f * u) - 40f * u
+            // camel silhouette walking back and forth across the dunes (clean v0.3 shape,
+            // individually stepping legs, mirrored when walking left)
+            val camelPose = patrol(t, 0.55f, 0.05f)
             val camelBase = h * 0.925f
-            val cs = (15f + if (micBox) 2f else 0f) * u
-            val bob = sf(t * TAU * 4f) * cs * 0.05f
-            val cc = Color(0xFF241318)
-            drawOval(Color.Black.copy(alpha = 0.18f), Offset(camelX - cs * 1.15f, camelBase + cs * 0.02f), Size(cs * 2.3f, cs * 0.22f))
-            // body with two humps
-            drawOval(cc, Offset(camelX - cs * 0.78f, camelBase - cs * 1.18f + bob), Size(cs * 1.56f, cs * 0.58f))
-            drawCircle(cc, cs * 0.28f, Offset(camelX - cs * 0.32f, camelBase - cs * 1.46f + bob))
-            drawCircle(cc, cs * 0.26f, Offset(camelX + cs * 0.06f, camelBase - cs * 1.43f + bob))
-            // neck + head bobbing
-            val headBob = sf(t * TAU * 4f + 0.8f) * cs * 0.12f
-            val neck = Path()
-            neck.moveTo(camelX + cs * 0.64f, camelBase - cs * 1.02f + bob)
-            neck.quadraticTo(camelX + cs * 0.96f, camelBase - cs * 1.32f + headBob, camelX + cs * 1.06f, camelBase - cs * 1.62f + headBob)
-            drawPath(neck, cc, style = Stroke(cs * 0.22f, cap = StrokeCap.Round))
-            drawOval(cc, Offset(camelX + cs * 0.98f, camelBase - cs * 1.74f + headBob), Size(cs * 0.48f, cs * 0.26f))
-            drawOval(cc, Offset(camelX + cs * 1.32f, camelBase - cs * 1.70f + headBob), Size(cs * 0.22f, cs * 0.15f))
-            drawLine(cc, Offset(camelX + cs * 1.02f, camelBase - cs * 1.76f + headBob), Offset(camelX + cs * 1.0f, camelBase - cs * 1.9f + headBob), strokeWidth = cs * 0.07f, cap = StrokeCap.Round)
-            // tail swish
-            val tailPath = Path()
-            tailPath.moveTo(camelX - cs * 0.72f, camelBase - cs * 1.12f + bob)
-            tailPath.quadraticTo(
-                camelX - cs * 1.0f, camelBase - cs * 1.0f + bob,
-                camelX - cs * 0.94f + sf(t * TAU * 3f) * cs * 0.1f, camelBase - cs * 0.76f + bob,
-            )
-            drawPath(tailPath, cc, style = Stroke(cs * 0.08f, cap = StrokeCap.Round))
-            // four legs stepping one after another (diagonal gait)
-            val legOffsets = listOf(-0.52f to 0f, -0.34f to 1.6f, 0.24f to 0.6f, 0.42f to 2.2f)
-            legOffsets.forEachIndexed { idx, (off, phase) ->
-                val swing = sf(t * TAU * 4f + phase) * cs * 0.16f
-                val lift = max(0f, -cf(t * TAU * 4f + phase)) * cs * 0.12f
-                val hipX = camelX + off * cs
-                val hipY = camelBase - cs * 0.64f + bob
-                val kneeX = hipX + swing * 0.55f
-                val kneeY = camelBase - cs * (0.32f + lift * 0.5f)
-                val footX = hipX + swing
-                val footY = camelBase - lift
-                drawLine(cc, Offset(hipX, hipY), Offset(kneeX, kneeY), strokeWidth = cs * 0.13f, cap = StrokeCap.Round)
-                drawLine(cc, Offset(kneeX, kneeY), Offset(footX, footY), strokeWidth = cs * 0.10f, cap = StrokeCap.Round)
-                drawOval(cc, Offset(footX - cs * 0.08f, footY - cs * 0.04f), Size(cs * 0.18f, cs * 0.09f))
+            val cs = 14f * u
+            val camelMargin = cs * 1.45f
+            val camelX = camelMargin + camelPose.progress * (w - camelMargin * 2f)
+            val bob = sf(t * TAU * 4f) * cs * 0.035f
+            val cc = Color(0xFF2A1515)
+            val stride = t * TAU * 3.2f
+            drawOval(Color.Black.copy(alpha = 0.16f), Offset(camelX - cs * 1.05f, camelBase + cs * 0.02f), Size(cs * 2.1f, cs * 0.2f))
+            scale(scaleX = camelPose.direction, scaleY = 1f, pivot = Offset(camelX, camelBase)) {
+                // body with two humps (compact original silhouette)
+                drawOval(cc, Offset(camelX - cs * 0.7f, camelBase - cs * 1.05f + bob), Size(cs * 1.4f, cs * 0.58f))
+                drawCircle(cc, cs * 0.28f, Offset(camelX - cs * 0.12f, camelBase - cs * 1.28f + bob))
+                drawCircle(cc, cs * 0.24f, Offset(camelX + cs * 0.22f, camelBase - cs * 1.22f + bob))
+                // neck + head with a gentle walk nod
+                val headBob = sf(t * TAU * 3.2f + 0.8f) * cs * 0.045f
+                drawLine(cc, Offset(camelX + cs * 0.56f, camelBase - cs * 0.92f + bob), Offset(camelX + cs * 0.8f, camelBase - cs * 1.3f + headBob), strokeWidth = cs * 0.22f, cap = StrokeCap.Round)
+                drawOval(cc, Offset(camelX + cs * 0.7f, camelBase - cs * 1.44f + headBob), Size(cs * 0.42f, cs * 0.24f))
+                // four legs stepping one after another (diagonal gait, no long stray strokes)
+                val legOffsets = listOf(-0.48f, -0.28f, 0.18f, 0.38f)
+                legOffsets.forEachIndexed { idx, off ->
+                    val phase = stride + idx * 1.45f
+                    val swing = sf(phase) * cs * 0.11f
+                    val lift = max(0f, -cf(phase)) * cs * 0.10f
+                    drawLine(
+                        cc,
+                        Offset(camelX + off * cs, camelBase - cs * 0.62f + bob),
+                        Offset(camelX + off * cs + swing, camelBase - lift),
+                        strokeWidth = cs * 0.16f,
+                        cap = StrokeCap.Round,
+                    )
+                }
             }
             // drifting sand motes
             for (i in 0 until if (micBox) 8 else 18) {
-                val px = frac(t * (0.08f + 0.06f * hash01(i + 3)) + hash01(i + 11)) * w
+                val px = frac(t * (0.08f + 0.06f * hash01(i + 3)) + hash01(i + 11)) * (w + 20f * u) - 10f * u
                 val py = h * (0.5f + 0.4f * hash01(i + 29)) + sf(t * TAU * 1.2f + i) * 3f * u
                 drawCircle(Color(0xFFFFD9A0).copy(alpha = 0.25f), (0.8f + 1.2f * hash01(i + 7)) * u, Offset(px, py))
             }
@@ -776,10 +783,13 @@ private fun DrawScope.drawThemeScene(
             val cowSpot = Color(0xFF3A2E2A)
             val horn = Color(0xFFE6D3A3)
             val cowS = 28f * u
-            val x1 = frac(t * 0.35f + 0.18f) * (w + 80f * u) - 40f * u
-            drawCow(x1, ground - 1f * u, cowS, t, facingLeft = false, body = cowBody, spot = cowSpot, horn = horn, unit = u)
-            val x2 = frac(-t * 0.28f + 0.72f) * (w + 80f * u) - 40f * u
-            drawCow(x2, ground - 1f * u, cowS * 0.88f, t + 0.4f, facingLeft = true, body = Color(0xFFF3E7D6), spot = Color(0xFF6A4A35), horn = horn, unit = u)
+            val cowPose1 = patrol(t, 0.42f, 0.10f)
+            val cowPose2 = patrol(t, 0.36f, 0.58f)
+            val cowMargin = 32f * u
+            val x1 = cowMargin + cowPose1.progress * (w - cowMargin * 2f)
+            drawCow(x1, ground - 1f * u, cowS, t, facingLeft = cowPose1.direction < 0f, body = cowBody, spot = cowSpot, horn = horn, unit = u)
+            val x2 = cowMargin + cowPose2.progress * (w - cowMargin * 2f)
+            drawCow(x2, ground - 1f * u, cowS * 0.88f, t + 0.4f, facingLeft = cowPose2.direction < 0f, body = Color(0xFFF3E7D6), spot = Color(0xFF6A4A35), horn = horn, unit = u)
             // butterflies
             for (i in 0 until 3) {
                 val bx = w * (0.2f + 0.55f * hash01(i + 91)) + sf(t * TAU * 0.7f + i * 2f) * 28f * u
@@ -874,7 +884,8 @@ private fun DrawScope.drawThemeScene(
                 val life = frac(t * (0.25f + 0.2f * hash01(i + 13)) + hash01(i + 29))
                 val bx = w * hash01(i + 53) + sf(life * TAU + i) * 4f * u
                 val by = h * (1.02f - life * 0.96f)
-                drawBubble(bx, by, (1.5f + 2.2f * hash01(i + 3)) * u, 0.55f * (1f - life * 0.4f))
+                val fade = (1f - life).coerceIn(0f, 1f).let { (it * 8f).coerceAtMost(1f) }
+                drawBubble(bx, by, (1.5f + 2.2f * hash01(i + 3)) * u, 0.55f * fade)
             }
         }
 
@@ -922,18 +933,19 @@ private fun DrawScope.drawThemeScene(
             drawCircle(Color(0xFFFFB08A), 5.5f * u, Offset(yarnX, yarnY))
             drawArc(Color(0xFFD97A55).copy(alpha = 0.8f), -30f, 210f, false, Offset(yarnX - 5.5f * u, yarnY - 5.5f * u), Size(11f * u, 11f * u), style = Stroke(1.1f * u))
             // jumping cat
-            val cycle = frac(t * 1.0f)
+            val cycle = frac(t * 0.65f + 0.05f)
             val jump = 0.75f * abs(sf(cycle * PI_F)) * (if (micBox) 0.72f else 1f)
-            val catX = w * (0.12f + 0.72f * cycle)
+            val catX = -28f * u + cycle * (w + 56f * u)
             val catS = 20f * u
             drawCat(catX, h - 10f * u, catS, cycle, jump, Color(0xFF24131E), Color(0xFFFFE08A))
             // butterfly
-            val bx = w * (0.25f + 0.5f * frac(t * 0.8f))
+            val butterflyPose = patrol(t, 0.55f, 0.15f)
+            val bx = w * (0.25f + 0.5f * butterflyPose.progress)
             val by = h * 0.42f + sf(t * TAU * 2f) * 8f * u
             drawButterfly(bx, by, 5.5f * u, t, Color(0xFFFFD166), Color(0xFFFF8FB1))
             // paw prints drifting
             for (i in 0 until 4) {
-                val px = frac(t * 0.05f + i * 0.27f) * w
+                val px = frac(t * 0.05f + i * 0.27f) * (w + 24f * u) - 12f * u
                 val py = h * (0.32f + 0.5f * hash01(i + 9)) + sf(t * TAU + i) * 3f * u
                 val a = 0.13f * (0.5f + 0.5f * sf(t * TAU + i))
                 drawCircle(Color(0xFFFFE0D6).copy(alpha = a), 2.6f * u, Offset(px, py))
@@ -1064,7 +1076,8 @@ private fun DrawScope.drawThemeScene(
                 val life = frac(t * (0.12f + 0.1f * hash01(i + 13)) + hash01(i + 31))
                 val bx = w * hash01(i + 53) + sf(life * TAU + i) * 5f * u
                 val by = h * (1.02f - life * 0.95f)
-                drawBubble(bx, by, (1.2f + 1.8f * hash01(i + 3)) * u, 0.45f)
+                val fade = ((1f - life) * 8f).coerceIn(0f, 1f)
+                drawBubble(bx, by, (1.2f + 1.8f * hash01(i + 3)) * u, 0.45f * fade)
             }
             drawWaveBand(h * 0.88f, 4f * u, t * TAU * 1.2f, Color(0xFF0A3556).copy(alpha = 0.45f))
         }
@@ -1096,13 +1109,15 @@ private fun DrawScope.drawThemeScene(
                     style = Stroke(max(1.2f, pr * 0.14f)),
                 )
             }
-            // shooting star
-            val life = frac(t * 1.3f)
+            // shooting star (long hidden gap between passes + sin fade in/out for a seamless loop)
+            val life = frac(t * 0.9f + 0.15f)
             if (life < 0.35f) {
+                val p = life / 0.35f
+                val fade = sf(p * PI_F).coerceIn(0f, 1f)
                 val sx = w * (0.1f + life * 1.5f)
                 val sy = h * (0.12f + life * 0.55f)
-                drawLine(Color.White.copy(alpha = (0.9f - life * 2.2f).coerceIn(0f, 1f)), Offset(sx - 20f * u, sy - 9f * u), Offset(sx, sy), strokeWidth = 1.8f * u, cap = StrokeCap.Round)
-                drawCircle(Color.White, 1.6f * u, Offset(sx, sy))
+                drawLine(Color.White.copy(alpha = fade * 0.9f), Offset(sx - 20f * u, sy - 9f * u), Offset(sx, sy), strokeWidth = 1.8f * u, cap = StrokeCap.Round)
+                drawCircle(Color.White.copy(alpha = fade), 1.6f * u, Offset(sx, sy))
             }
             for (i in 0 until 3) {
                 val a = t * TAU + i * 2.1f
@@ -1237,9 +1252,11 @@ private fun DrawScope.drawThemeScene(
                 val by = h * (0.15f + i * 0.22f)
                 drawLine(Color(0xFF3F6636), Offset(w * 0.05f, by), Offset(w * 0.06f, by + 1f * u), strokeWidth = 4f * u)
             }
-            // drifting leaf
-            val leafLife = frac(t * 0.6f)
-            drawLeaf(w * (0.2f + leafLife * 0.55f), h * (0.18f + leafLife * 0.12f) + sf(leafLife * TAU) * 4f * u, 4.5f * u, leafLife * 240f, Color(0xFFC85A2A).copy(alpha = 0.8f), Color(0xFF8A3A1A))
+            // drifting leaf (glides back and forth without snapping)
+            val leafPose = patrol(t, 0.32f, 0.2f)
+            val leafX = w * (0.2f + 0.55f * leafPose.progress)
+            val leafY = h * (0.18f + 0.12f * leafPose.progress) + sf(t * TAU * 0.8f) * 4f * u
+            drawLeaf(leafX, leafY, 4.5f * u, sf(t * TAU * 0.35f) * 28f + 20f, Color(0xFFC85A2A).copy(alpha = 0.8f), Color(0xFF8A3A1A))
         }
 
         OrbKeyboardTheme.BEACH -> {
@@ -1251,8 +1268,9 @@ private fun DrawScope.drawThemeScene(
             drawWaveBand(h * 0.82f, 4f * u, t * TAU * 1.5f + 2.1f, Color(0xFF67C8D1).copy(alpha = 0.55f))
             for (i in 0 until 3) {
                 val life = frac(t * 0.5f + i * 0.3f)
+                val fade = sf(life * PI_F).coerceIn(0f, 1f)
                 val wy = h * (0.78f + i * 0.04f)
-                drawLine(Color.White.copy(alpha = 0.35f * (1f - life * 0.4f)), Offset(w * (0.1f + i * 0.25f) + life * 20f * u, wy), Offset(w * (0.1f + i * 0.25f) + 34f * u + life * 20f * u, wy), strokeWidth = 1.6f * u, cap = StrokeCap.Round)
+                drawLine(Color.White.copy(alpha = 0.35f * fade), Offset(w * (0.1f + i * 0.25f) + life * 20f * u, wy), Offset(w * (0.1f + i * 0.25f) + 34f * u + life * 20f * u, wy), strokeWidth = 1.6f * u, cap = StrokeCap.Round)
             }
             // sand
             drawRect(Color(0xFFF4D8A6).copy(alpha = 0.75f), Offset(0f, h * 0.9f), Size(w, h * 0.1f))
@@ -1439,7 +1457,8 @@ private fun DrawScope.drawThemeScene(
                 drawPath(pth, Color(0xFF2A7A4D).copy(alpha = 0.55f), style = Stroke(1.7f * u, cap = StrokeCap.Round))
             }
             // butterfly / toucan-like bird
-            val bx = w * (0.25f + 0.4f * frac(t * 0.6f))
+            val birdPose = patrol(t, 0.5f, 0.1f)
+            val bx = w * (0.25f + 0.4f * birdPose.progress)
             val by = h * 0.3f + sf(t * TAU * 1.2f) * 8f * u
             drawBird(bx, by, 8f * u, 0.4f + 0.6f * sf(t * TAU * 2f), Color(0xFFFFD166).copy(alpha = 0.8f))
             for (i in 0 until 6) {
@@ -1621,7 +1640,7 @@ private fun DrawScope.drawThemeScene(
             }
             // blue cloud curls
             for (i in 0 until 3) {
-                val cx = frac(t * 0.05f + i * 0.33f) * w
+                val cx = frac(t * 0.05f + i * 0.33f) * (w + 80f * u) - 40f * u
                 drawCloud(cx, h * (0.16f + 0.06f * i), 20f * u, p.accent, 0.25f)
             }
         }
@@ -1653,13 +1672,15 @@ private fun DrawScope.drawThemeScene(
                 val cx = frac(t * 0.04f + i * 0.3f) * (w + 100f * u) - 50f * u
                 drawCloud(cx, h * (0.28f + 0.12f * i), 26f * u, Color(0xFF54628F), 0.28f)
             }
-            // shooting star
-            val life = frac(t * 1.1f)
+            // shooting star (hidden reset + sin fade in/out)
+            val life = frac(t * 0.85f + 0.35f)
             if (life < 0.25f) {
+                val p = life / 0.25f
+                val fade = sf(p * PI_F).coerceIn(0f, 1f)
                 val sx = w * (0.12f + life * 2.2f)
                 val sy = h * (0.14f + life * 0.55f)
-                drawLine(Color.White.copy(alpha = (0.85f - life * 2.8f).coerceIn(0f, 1f)), Offset(sx - 16f * u, sy - 7f * u), Offset(sx, sy), strokeWidth = 1.5f * u, cap = StrokeCap.Round)
-                drawCircle(Color.White, 1.5f * u, Offset(sx, sy))
+                drawLine(Color.White.copy(alpha = fade * 0.85f), Offset(sx - 16f * u, sy - 7f * u), Offset(sx, sy), strokeWidth = 1.5f * u, cap = StrokeCap.Round)
+                drawCircle(Color.White.copy(alpha = fade), 1.5f * u, Offset(sx, sy))
             }
             drawHills(Color(0xFF0B1128).copy(alpha = 0.85f), h * 0.88f, h * 0.025f, t * 0.3f, u, 0.2f)
             drawHills(Color(0xFF0E1530).copy(alpha = 0.9f), h * 0.94f, h * 0.02f, t * 0.3f + 1.3f, u, 1.2f)
@@ -1772,7 +1793,7 @@ private fun DrawScope.drawKeyboardScene(
             }
             for (i in 0 until 20) {
                 val x = w * hash01(i + 17) + sf(t * TAU * 0.25f + i) * 12f * u
-                val y = frac(t * 0.03f + hash01(i + 33)) * h
+                val y = frac(t * 0.03f + hash01(i + 33)) * (h + 20f * u) - 10f * u
                 drawCircle(ink.copy(alpha = 0.09f), (1f + 2.4f * hash01(i + 5)) * u, Offset(x, y))
             }
         }
@@ -1834,7 +1855,7 @@ private fun DrawScope.drawKeyboardScene(
                 Offset(w * 0.74f, h * 0.10f),
             )
             for (k in 0 until pts.size - 1) {
-                val reveal = frac(t * 0.25f + k * 0.08f)
+                val reveal = 0.5f + 0.5f * sf(t * TAU * 0.25f + k * 1.2f)
                 drawLine(
                     Color(0xFFB8C8FF).copy(alpha = 0.25f), pts[k],
                     Offset(pts[k].x + (pts[k + 1].x - pts[k].x) * reveal, pts[k].y + (pts[k + 1].y - pts[k].y) * reveal),
@@ -1926,13 +1947,14 @@ private fun DrawScope.drawKeyboardScene(
             // dandelion seeds riding the breeze
             for (i in 0 until 12) {
                 val life = frac(t * (0.06f + 0.05f * hash01(i + 3)) + hash01(i + 11))
+                val fade = sf(life * PI_F).coerceIn(0f, 1f)
                 val sx = w * hash01(i + 31) + life * w * 0.18f + sf(t * TAU * 0.5f + i) * 10f * u
                 val sy = h * (0.55f - life * 0.42f)
                 val r = 2.4f * u
-                drawLine(white.copy(alpha = 0.30f), Offset(sx, sy), Offset(sx, sy + r * 2f), strokeWidth = 0.7f * u)
+                drawLine(white.copy(alpha = 0.30f * fade), Offset(sx, sy), Offset(sx, sy + r * 2f), strokeWidth = 0.7f * u)
                 for (k in 0..4) {
                     val a = -PI_F / 2f + k * TAU / 5f + sf(t * TAU * 0.4f + i) * 0.4f
-                    drawLine(white.copy(alpha = 0.24f), Offset(sx, sy), Offset(sx + cf(a) * r * 1.8f, sy + sf(a) * r * 1.8f), strokeWidth = 0.6f * u)
+                    drawLine(white.copy(alpha = 0.24f * fade), Offset(sx, sy), Offset(sx + cf(a) * r * 1.8f, sy + sf(a) * r * 1.8f), strokeWidth = 0.6f * u)
                 }
             }
         }
@@ -2091,11 +2113,12 @@ private fun DrawScope.drawKeyboardScene(
             for (i in 0 until 12) {
                 val x = w * hash01(i + 71)
                 val life = frac(t * (0.08f + 0.05f * hash01(i + 13)) + hash01(i + 37))
+                val fade = minOf(life * 10f, (1f - life) * 10f).coerceIn(0f, 1f)
                 val y = h * (0.12f + 0.82f * life)
                 val r = (1.8f + 2.3f * hash01(i + 5)) * u
-                drawLine(Color(0xFFBFE2FF).copy(alpha = 0.14f), Offset(x, y - r * 5f), Offset(x, y), strokeWidth = r * 0.8f, cap = StrokeCap.Round)
-                drawCircle(Color(0xFFCFE9FF).copy(alpha = 0.40f), r, Offset(x, y))
-                drawCircle(white.copy(alpha = 0.55f), r * 0.3f, Offset(x - r * 0.25f, y - r * 0.3f))
+                drawLine(Color(0xFFBFE2FF).copy(alpha = 0.14f * fade), Offset(x, y - r * 5f), Offset(x, y), strokeWidth = r * 0.8f, cap = StrokeCap.Round)
+                drawCircle(Color(0xFFCFE9FF).copy(alpha = 0.40f * fade), r, Offset(x, y))
+                drawCircle(white.copy(alpha = 0.55f * fade), r * 0.3f, Offset(x - r * 0.25f, y - r * 0.3f))
             }
             for (i in 0 until 3) {
                 val gy = h * (0.22f + i * 0.28f)
@@ -2202,7 +2225,8 @@ private fun DrawScope.drawKeyboardScene(
                 val life = frac(t * (0.12f + 0.1f * hash01(i + 13)) + hash01(i + 31))
                 val bx = w * hash01(i + 53) + sf(life * TAU + i) * 5f * u
                 val by = h * (1.02f - life * 0.95f)
-                drawBubble(bx, by, (1.2f + 1.8f * hash01(i + 3)) * u, 0.4f)
+                val fade = ((1f - life) * 8f).coerceIn(0f, 1f)
+                drawBubble(bx, by, (1.2f + 1.8f * hash01(i + 3)) * u, 0.4f * fade)
             }
             bokeh(10, Color(0xFF7DF9FF), 91, 0.10f)
         }
@@ -2352,9 +2376,10 @@ private fun DrawScope.drawKeyboardScene(
             }
             for (i in 0 until 8) {
                 val life = frac(t * (0.14f + 0.06f * hash01(i + 3)) + hash01(i + 17))
+                val fade = sf(life * PI_F).coerceIn(0f, 1f)
                 val lx = w * hash01(i + 29) + sf(life * TAU + i) * 18f * u + life * 20f * u
                 val ly = h * (0.15f + life * 0.72f)
-                drawLeaf(lx, ly, 4f * u, life * 240f + i * 40f, Color(0xFFC85A2A).copy(alpha = 0.5f), Color(0xFF8A3A1A))
+                drawLeaf(lx, ly, 4f * u, life * 240f + i * 40f, Color(0xFFC85A2A).copy(alpha = 0.5f * fade), Color(0xFF8A3A1A).copy(alpha = fade))
             }
             drawHills(Color(0xFF8F826A).copy(alpha = 0.14f), h * 0.94f, h * 0.02f, t * 0.2f, u, 0.4f)
         }

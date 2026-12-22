@@ -1,23 +1,53 @@
-# Orb — real-device test checklist (v1.1.1 suggestions pass)
+# Orb — real-device test checklist (v1.2.0 loops & language pins)
 
-> **Status: v1.1.1 suggestions-strip checks passed on the physical Redmi Note 10
-> Pro (Android 13, API 33, arm64-v8a), following the v1.1.0 visual checks.
+> **Status: v1.2.0 loop and language-pinning checks passed on the physical
+> Redmi Note 10 Pro (Android 13, API 33, arm64-v8a), following v1.1.1/v1.1.0.
 > Remaining owner checks (other apps, photo background, rotation/split-screen,
 > API 26–30 blur fallback, all 25 layouts, haptics feel) remain open.**
-> Local verification on 2026-12-22: release v1.1.1 (versionCode 19) installed
-> over v1.1.0. Verified on device: one-time migration turned word suggestions
-> off, typing with suggestions off kept the full-size mic box with no word
-> suggestions, enabling **Word suggestions** in Settings shows the strip copy
-> and typing `teh` in English shows `the / ten / tea` in a glass strip above
-> the unchanged 92 dp mic box without moving keys. Automated checks: 242 JVM
-> tests, 242/242 host tests, lint 0 errors / 30 warnings, script tests,
-> debug/release APK + AAB verification. See the v1.1.1 section below and the
-> "Agent-run physical checks" table at the bottom.
+> Local verification on 2026-12-22: release v1.2.0 (versionCode 20) installed
+> over v1.1.1. Verified on device: Warm Sand 0/10/20/30 s frames show clean
+> camel walking right, turning around and walking left with mirror flip across
+> the old 24 s reset boundary; multi-language pack Download opens the language
+> picker (English Pinned, ES/IT/PT selected); single-language Greek pack starts
+> download immediately; Cancel cleans up. Automated checks: 249 JVM tests,
+> 249/249 host tests, lint 0 errors / 30 warnings, script tests, debug/release
+> APK + AAB verification. See the v1.2.0 section below and the physical checks
+> table at the bottom.
 
 Use this checklist on at least one ARM Android 8.0+ phone before treating the
 pre-release as production-ready. Copy the results table into the release notes
 or open an issue with failures.
 
+
+## v1.2.0 — seamless loops & language pin checks (new)
+
+- [ ] **No 24 s animation reset:** open Warm Sand keyboard (or Settings preview)
+      and watch for >30 s: the camel walks right, turns at the edge, walks back
+      left (head mirrored), never teleports or restarts mid-route.
+- [ ] **Camel shape:** compact silhouette like the original (two humps, neck,
+      head, four stepping legs, shadow) with no long stray strokes behind it.
+- [ ] **Cows & shooting stars:** Meadow cows walk back and forth and flip
+      direction at edges; Galaxy/Midnight shooting stars fade in/out smoothly
+      and have a hidden gap between passes (no sudden reset). Butterflies, koi
+      leaf, jungle bird, seeds, maple leaves, rain droplets, bubbles and cat
+      wrap/fade smoothly without jumping.
+- [ ] **Single-language download pins automatically:** Download a single-
+      language pack (e.g. Greek/Persian) → no picker appears; after install it
+      should be pinned (and appear in the globe fan / Settings language list,
+      subject to the 5-pin limit).
+- [ ] **Multi-language picker:** Download a multi-language pack (e.g. English,
+      Spanish, Italian & Portuguese) → dialog **Add languages to your keyboard?**
+      lists every language; already-pinned languages show Pinned; preselects all
+      that fit the remaining slots (or only primary when slots are tight);
+      selected languages are pinned after verification; Cancel aborts download.
+- [ ] **Pin limit edge case:** with 5 languages already pinned, a single-
+      language download shows the picker note explaining the limit and still
+      allows downloading without pinning.
+- [ ] **Installed-pack repair:** existing installs with a downloaded pack whose
+      languages are not pinned get its primary language pinned once on launch
+      (e.g. English + downloaded Persian). Existing pins are preserved up to 5.
+- [ ] **Translations:** new picker title/body/button labels and updated detail
+      hint render cleanly in all 7 locales (fa/ar RTL too).
 
 ## v1.1.1 — suggestions strip checks (new)
 
