@@ -153,65 +153,8 @@ internal data class KeyboardPalette(
     val onAccent: Color,
 )
 
-private fun buildPalette(settings: AppSettings, dark: Boolean): KeyboardPalette {
-    val accent = KeyboardColors.accent(settings.keyboardAccent)
-    val onAccent = if (accent.luminance() > 0.55f) Color(0xFF141018) else Color.White
-    val base = when (settings.keyboardTheme) {
-        OrbKeyboardTheme.ORB -> if (dark) {
-            KeyboardPalette(
-                sheetTop = Color(0xFF171122), sheetBottom = Color(0xFF120E1B),
-                key = Color(0xFF2C233D), keyText = Color(0xFFF4EEF7),
-                special = Color(0xFF241C33), specialText = Color(0xFFE9E1F2),
-                hint = Color(0xFFCCBFDA), border = Color(0xFF3B314E),
-                accent = accent, onAccent = onAccent,
-            )
-        } else {
-            KeyboardPalette(
-                sheetTop = Color(0xFFFFF7F2), sheetBottom = Color(0xFFFFFCFA),
-                key = Color(0xFFFFFFFF), keyText = Color(0xFF231A24),
-                special = Color(0xFFF0E3DC), specialText = Color(0xFF4A3E48),
-                hint = Color(0xFF6C5D6B), border = Color(0xFFE7D7D0),
-                accent = accent, onAccent = onAccent,
-            )
-        }
-        OrbKeyboardTheme.INK -> KeyboardPalette(
-            sheetTop = Color(0xFF100C18), sheetBottom = Color(0xFF0A0710),
-            key = Color(0xFF241C33), keyText = Color(0xFFF8F4FF),
-            special = Color(0xFF171120), specialText = Color(0xFFE2D9F0),
-            hint = Color(0xFFBBAFD0), border = Color(0xFF362B4B),
-            accent = accent, onAccent = onAccent,
-        )
-        OrbKeyboardTheme.PORCELAIN -> KeyboardPalette(
-            sheetTop = Color(0xFFFFFAF7), sheetBottom = Color(0xFFFFF3EC),
-            key = Color(0xFFFFFFFF), keyText = Color(0xFF2A1F27),
-            special = Color(0xFFF3E4DB), specialText = Color(0xFF4B3C44),
-            hint = Color(0xFF7A6874), border = Color(0xFFE8D8CE),
-            accent = accent, onAccent = onAccent,
-        )
-        OrbKeyboardTheme.MIDNIGHT -> KeyboardPalette(
-            sheetTop = Color(0xFF12203D), sheetBottom = Color(0xFF0B1529),
-            key = Color(0xFF1D3158), keyText = Color(0xFFF2F7FF),
-            special = Color(0xFF152545), specialText = Color(0xFFDCE8FF),
-            hint = Color(0xFFA9BFE5), border = Color(0xFF2B4474),
-            accent = accent, onAccent = onAccent,
-        )
-        OrbKeyboardTheme.SAND -> KeyboardPalette(
-            sheetTop = Color(0xFFF8EFE2), sheetBottom = Color(0xFFF0E0CC),
-            key = Color(0xFFFFFCF6), keyText = Color(0xFF3D2D1F),
-            special = Color(0xFFE7D3BB), specialText = Color(0xFF523E2C),
-            hint = Color(0xFF806955), border = Color(0xFFDCC4A8),
-            accent = accent, onAccent = onAccent,
-        )
-        OrbKeyboardTheme.HIGH_CONTRAST -> KeyboardPalette(
-            sheetTop = Color(0xFF000000), sheetBottom = Color(0xFF000000),
-            key = Color(0xFF141414), keyText = Color(0xFFFFFFFF),
-            special = Color(0xFF2A2A2A), specialText = Color(0xFFFFFFFF),
-            hint = Color(0xFFFFFFFF), border = Color(0xFF8A8A8A),
-            accent = Color(0xFFFFD400), onAccent = Color(0xFF000000),
-        )
-    }
-    return base.copy(accent = accent, onAccent = onAccent)
-}
+private fun buildPalette(settings: AppSettings, dark: Boolean): KeyboardPalette =
+    KeyboardThemeSpecs.palette(settings.keyboardTheme, KeyboardColors.accent(settings.keyboardAccent), dark)
 
 private fun keyFont(font: OrbKeyboardFont): FontFamily = when (font) {
     OrbKeyboardFont.ROUNDED -> OrbFontFamily
@@ -256,6 +199,9 @@ fun OrbKeyboardScreen(
 ) {
     val dark = LocalOrbDark.current
     val palette = remember(settings.keyboardTheme, settings.keyboardAccent, dark) { buildPalette(settings, dark) }
+    val themeTime = rememberThemeTime()
+    val sceneTranslucent = settings.keyboardTheme != OrbKeyboardTheme.HIGH_CONTRAST
+    val translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME || sceneTranslucent
     val context = LocalContext.current
     val rowHeightDp = rowHeightFor(settings.keyboardHeight)
     val font = keyFont(settings.keyboardFont)
@@ -333,6 +279,14 @@ fun OrbKeyboardScreen(
             )
             Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = if (dark) 0.35f else 0.18f)))
         }
+        KeyboardThemeBackdrop(
+            theme = settings.keyboardTheme,
+            palette = palette,
+            time = { themeTime.value },
+            modifier = Modifier.matchParentSize().graphicsLayer(
+                alpha = if (settings.keyboardBackgroundMode == KeyboardBackgroundMode.THEME) 1f else 0.72f,
+            ),
+        )
         Column(Modifier.fillMaxWidth()) {
             AnimatedVisibility(
                 visible = state.arcExpanded,
@@ -358,6 +312,8 @@ fun OrbKeyboardScreen(
                 quotesEnabled = settings.quotesEnabled,
                 quoteLanguage = keyboardState.languageCode,
                 barHeightDp = voiceBarHeightDp,
+                theme = settings.keyboardTheme,
+                time = { themeTime.value },
             )
             if (state.card !is ImeCard.None) {
                 CompactCardBanner(card = state.card, controller = controller, palette = palette)
@@ -393,7 +349,7 @@ fun OrbKeyboardScreen(
                         palette = palette,
                         font = font,
                         rowHeightDp = rowHeightDp,
-                        translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME,
+                        translucentKeys = translucentKeys,
                         swipeEnabled = settings.swipeEnabled && keyboardState.panel == KeyboardPanel.KEYS && keyboardState.layout.composition == io.github.codingparsa.orb.keyboard.CompositionMode.NONE,
                         callbacks = touchCallbacks,
                     )
@@ -532,6 +488,8 @@ private fun VoiceBar(
     quotesEnabled: Boolean,
     quoteLanguage: String,
     barHeightDp: Float,
+    theme: OrbKeyboardTheme,
+    time: () -> Float,
 ) {
     val strings = LocalOrbStrings.current
     val phase = state.phase
@@ -697,16 +655,16 @@ private fun VoiceBar(
         }
     }
     val barShape = RoundedCornerShape(18.dp)
-    val barBackground = when {
-        recording -> palette.accent.copy(alpha = (0.12f + 0.18f * state.level.coerceIn(0f, 1f)))
-        loading || finishing -> palette.accent.copy(alpha = 0.10f)
-        pressed -> palette.accent.copy(alpha = 0.18f)
-        else -> palette.special.copy(alpha = 0.62f)
+    val stateTint = when {
+        recording -> palette.accent.copy(alpha = (0.10f + 0.16f * state.level.coerceIn(0f, 1f)))
+        loading || finishing -> palette.accent.copy(alpha = 0.09f)
+        pressed -> palette.accent.copy(alpha = 0.15f)
+        else -> Color.Transparent
     }
     val barBorder = if (recording || loading || finishing || pressed) {
-        palette.accent.copy(alpha = 0.75f)
+        palette.accent.copy(alpha = 0.8f)
     } else {
-        palette.border.copy(alpha = 0.55f)
+        palette.border.copy(alpha = 0.6f)
     }
     Box(
         modifier = Modifier
@@ -714,7 +672,6 @@ private fun VoiceBar(
             .height(barHeightDp.dp)
             .padding(horizontal = 4.dp, vertical = 2.dp)
             .clip(barShape)
-            .background(barBackground)
             .border(1.dp, barBorder, barShape)
             .pointerInput(enabled) {
                 awaitEachGesture {
@@ -749,6 +706,15 @@ private fun VoiceBar(
                 contentDescription = if (recording) strings["Stop dictation"] else strings["Start dictation"]
             },
     ) {
+        MicBoxThemeScene(
+            theme = theme,
+            palette = palette,
+            time = time,
+            modifier = Modifier.matchParentSize(),
+        )
+        if (stateTint.alpha > 0f) {
+            Box(Modifier.matchParentSize().background(stateTint))
+        }
         QuoteBarEffectOverlay(
             state = overlayState,
             palette = palette,
@@ -1485,7 +1451,7 @@ private fun EmojiPanel(
                 palette = palette,
                 font = font,
                 rowHeightDp = rowHeightDp,
-                translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME,
+                translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME || settings.keyboardTheme != OrbKeyboardTheme.HIGH_CONTRAST,
                 onSearch = { searchMode = true },
             )
         } else {
@@ -1557,7 +1523,7 @@ private fun EmojiPanel(
                 palette = palette,
                 font = font,
                 rowHeightDp = rowHeightDp,
-                translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME,
+                translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME || settings.keyboardTheme != OrbKeyboardTheme.HIGH_CONTRAST,
                 swipeEnabled = false,
                 callbacks = KeyCallbacks(
                     onKey = { key ->

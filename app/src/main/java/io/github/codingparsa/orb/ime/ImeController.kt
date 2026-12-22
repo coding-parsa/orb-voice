@@ -14,6 +14,7 @@ import io.github.codingparsa.orb.AppGraph
 import io.github.codingparsa.orb.MainActivity
 import io.github.codingparsa.orb.data.InstallState
 import io.github.codingparsa.orb.data.KeyboardVoiceMode
+import io.github.codingparsa.orb.data.OrbKeyboardTheme
 import io.github.codingparsa.orb.data.SettingsRules
 import io.github.codingparsa.orb.engine.EngineCallbacks
 import io.github.codingparsa.orb.engine.TranscriptAssembler
@@ -141,8 +142,8 @@ class ImeController(context: Context, private val graph: AppGraph) {
     /** Wired by the service to the keyboard view so Orb can buzz on taps. */
     var hapticFeedback: (() -> Unit)? = null
 
-    /** Wired by the service to the keyboard view for the optional key click sound. */
-    var keySoundFeedback: (() -> Unit)? = null
+    /** Wired by the service to play the active theme's optional key sound. */
+    var keySoundFeedback: ((OrbKeyboardTheme) -> Unit)? = null
 
     private data class LocalError(val message: String, val kind: ErrorKind)
 
@@ -271,7 +272,7 @@ class ImeController(context: Context, private val graph: AppGraph) {
     fun onTypingFeedback() {
         val snapshot = settings.settings.value
         if (snapshot.hapticsEnabled) hapticFeedback?.invoke()
-        if (snapshot.keyClickSound) keySoundFeedback?.invoke()
+        if (snapshot.keyClickSound) keySoundFeedback?.invoke(snapshot.keyboardTheme)
     }
 
     fun onKey(key: KeySpec) = enqueueKeyboardAction { keyboard.onKey(key) }

@@ -81,6 +81,8 @@ import io.github.codingparsa.orb.ui.OrbCardHeader
 import io.github.codingparsa.orb.ui.OrbIcons
 import io.github.codingparsa.orb.ui.OrbPill
 import io.github.codingparsa.orb.ui.OrbSegmentedChoice
+import io.github.codingparsa.orb.ui.ime.KeyboardThemePreview
+import io.github.codingparsa.orb.ui.ime.KeyboardThemeSpecs
 
 @Composable
 fun SettingsScreen(
@@ -615,6 +617,12 @@ private fun KeyboardAppearanceCard(
 
         Text(strings["Theme"], style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
         Spacer(Modifier.height(6.dp))
+        KeyboardThemePreview(
+            theme = settings.keyboardTheme,
+            accent = settings.keyboardAccent,
+            modifier = Modifier.fillMaxWidth().height(88.dp),
+        )
+        Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -629,13 +637,24 @@ private fun KeyboardAppearanceCard(
                     color = if (selected) colors.primary else colors.surfaceContainerHigh,
                     border = BorderStroke(1.dp, if (selected) colors.primary else colors.outlineVariant),
                 ) {
-                    Text(
-                        text = strings[theme.label],
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (selected) colors.onPrimary else colors.onSurface,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                        maxLines = 1,
-                    )
+                    Row(
+                        modifier = Modifier.padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(14.dp)
+                                .clip(CircleShape)
+                                .background(Brush.linearGradient(KeyboardThemeSpecs.previewColors(theme))),
+                        )
+                        Text(
+                            text = strings[theme.label],
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (selected) colors.onPrimary else colors.onSurface,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
         }
@@ -781,7 +800,7 @@ private fun KeyboardAppearanceCard(
         ToggleRow(
             icon = OrbIcons.Vibration,
             title = strings["Key click sound"],
-            subtitle = strings["Play the system key click while typing (silent mode is respected)."],
+            subtitle = strings["Play the active theme's key sound while typing (silent mode is respected)."],
             checked = settings.keyClickSound,
             onCheckedChange = { graph.settings.setKeyClickSound(it) },
         )

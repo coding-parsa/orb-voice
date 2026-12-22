@@ -1,10 +1,12 @@
 package io.github.codingparsa.orb.ime
 
 import android.graphics.Color
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.SoundPool
 import android.graphics.drawable.ColorDrawable
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
-import android.view.SoundEffectConstants
 import android.view.View
 import android.inputmethodservice.InputMethodService
 import android.view.inputmethod.EditorInfo
@@ -28,8 +30,10 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import io.github.codingparsa.orb.OrbApp
+import io.github.codingparsa.orb.data.OrbKeyboardTheme
 import io.github.codingparsa.orb.i18n.LocalOrbStrings
 import io.github.codingparsa.orb.i18n.OrbStrings
+import io.github.codingparsa.orb.ui.ime.KeyboardThemeSpecs
 import io.github.codingparsa.orb.ui.ime.OrbKeyboardScreen
 import io.github.codingparsa.orb.ui.theme.OrbTheme
 
@@ -41,6 +45,8 @@ class OrbImeService : InputMethodService() {
     private val viewOwner = OrbImeViewOwner()
     private lateinit var controller: ImeController
     private var keyboardView: View? = null
+    private var themeSoundPool: SoundPool? = null
+    private val themeSoundIds = HashMap<OrbKeyboardTheme, Int>()
 
     override fun onCreate() {
         super.onCreate()
@@ -49,8 +55,25 @@ class OrbImeService : InputMethodService() {
         controller.hapticFeedback = {
             keyboardView?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         }
-        controller.keySoundFeedback = {
-            keyboardView?.playSoundEffect(SoundEffectConstants.CLICK)
+        val soundPool = SoundPool.Builder()
+            .setMaxStreams(4)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            .build()
+        for (theme in OrbKeyboardTheme.entries) {
+            themeSoundIds[theme] = soundPool.load(this, KeyboardThemeSpecs.soundRes(theme), 1)
+        }
+        themeSoundPool = soundPool
+        controller.keySoundFeedback = { theme ->
+            val audioManager = getSystemService(AudioManager::class.java)
+            if (audioManager == null || audioManager.ringerMode == AudioManager.RINGER_MODE_NORMAL) {
+                val id = themeSoundIds[theme] ?: themeSoundIds[OrbKeyboardTheme.ORB]
+                if (id != null && id != 0) themeSoundPool?.play(id, 0.62f, 0.62f, 1, 0, 1f)
+            }
         }
         viewOwner.create()
         window?.window?.let { w ->
@@ -150,6 +173,9 @@ class OrbImeService : InputMethodService() {
     override fun onDestroy() {
         controller.onDestroy()
         keyboardView = null
+        themeSoundPool?.release()
+        themeSoundPool = null
+        themeSoundIds.clear()
         viewOwner.destroy()
         super.onDestroy()
     }

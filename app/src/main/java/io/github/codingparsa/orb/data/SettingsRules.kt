@@ -18,7 +18,31 @@ enum class OrbKeyboardTheme(val key: String, val label: String) {
     PORCELAIN("porcelain", "Porcelain"),
     MIDNIGHT("midnight", "Midnight Blue"),
     SAND("sand", "Warm Sand"),
-    HIGH_CONTRAST("contrast", "High Contrast");
+    HIGH_CONTRAST("contrast", "High Contrast"),
+    MEADOW("meadow", "Nature Meadow"),
+    CAMPFIRE("campfire", "Campfire"),
+    AQUARIUM("aquarium", "Aquarium"),
+    CITY("city", "City Traffic"),
+    CAT("cat", "Cozy Cat"),
+    RAIN("rain", "Rainy Window"),
+    AUTUMN("autumn", "Autumn Leaves"),
+    SAKURA("sakura", "Cherry Blossom"),
+    OCEAN("ocean", "Deep Ocean"),
+    GALAXY("galaxy", "Galaxy"),
+    AURORA("aurora", "Northern Lights"),
+    FIREFLIES("fireflies", "Firefly Forest"),
+    SNOW("snow", "Winter Snow"),
+    ZEN("zen", "Zen Koi Pond"),
+    BEACH("beach", "Beach Waves"),
+    COFFEE("coffee", "Coffee Break"),
+    NEON("neon", "Neon Cyberpunk"),
+    CANDY("candy", "Candy Clouds"),
+    JUNGLE("jungle", "Tropical Jungle"),
+    LAVA("lava", "Volcano Lava"),
+    CIRCUIT("circuit", "Circuit Pulse"),
+    LANTERNS("lanterns", "Floating Lanterns"),
+    MANDALA("mandala", "Meditation Mandala"),
+    BIRDS("birds", "Dawn Birds");
 
     companion object {
         fun fromKey(key: String?): OrbKeyboardTheme = entries.firstOrNull { it.key == key } ?: ORB

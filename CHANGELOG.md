@@ -3,6 +3,70 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.3] - 2026-12-22
+
+30 animated keyboard themes, mic-box scenes, full-keyboard backdrops and
+theme-matched key sounds. Pre-release, ARM Android 8.0+, non-debuggable
+R8-minified build signed with the committed pre-release key. Installs as
+`io.github.codingparsa.orb`, version `0.3.3`, versionCode 16.
+
+Release artifact: `orb-voice-v0.3.3.apk`, **13,200,081 bytes**, SHA-256
+`1ec9ca001695774db7270d0541b78d76696edbc8175b234dd59da2257aa4a226`.
+
+### Changed
+
+- **30 animated themes** (legacy keys preserved): default **Orb Signature**
+  (cosmic aurora, glowing orb, rotating orbit rings, stardust), Ink, Porcelain,
+  Midnight Blue, Warm Sand (desert/camel), High Contrast, plus Nature Meadow
+  (sun/clouds/hills/grass/grazing walking cows/butterflies), Campfire (pines,
+  flickering flames, logs, embers, smoke; side flames in mic box), Aquarium
+  (light rays, sand, seaweed, swimming fish, bubbles; water/fish visible through
+  translucent keys), City Traffic (skyline windows, street lights, scrolling
+  road, driving cars), Cozy Cat (jumping cat chasing butterfly, yarn, paw
+  prints), Rainy Window (clouds, rain, sliding droplets, ripples, lightning),
+  Autumn Leaves, Cherry Blossom, Deep Ocean (jellyfish, rays, fish), Galaxy
+  (nebula, ringed planet, shooting star), Northern Lights, Firefly Forest,
+  Winter Snow (snowy pines, cozy cabin/smoke, snowflakes), Zen Koi Pond
+  (ripples, circling koi, bamboo, lily pad, drifting leaf), Beach Waves,
+  Coffee Break (cup/steam/beans/bokeh), Neon Cyberpunk (perspective grid, neon
+  sun), Candy Clouds, Tropical Jungle (waterfall, leaves, vines, bird,
+  fireflies), Volcano Lava, Circuit Pulse, Floating Lanterns, Meditation
+  Mandala, Dawn Birds.
+- **Rendering:** `KeyboardThemeSpecs` provides per-theme palettes/previews/sound
+  mappings; `KeyboardThemeScene.kt` draws procedural Compose Canvas scenes from
+  a shared 24 s `InfiniteTransition` clock (state read inside draw). Same scene
+  renders inside the rounded **microphone box** (`MicBoxThemeScene`, with
+  readability scrim + glass sheen below quote transitions/text) and across the
+  **full keyboard** (`KeyboardThemeBackdrop`, behind translucent keys) so fish
+  swim between keys, cars drive behind City keys, leaves/snow/petals/light
+  rays/lanterns span the board, etc. Keys are translucent for scene themes
+  (except High Contrast); gradient/photo background overrides still work with
+  reduced scene alpha.
+- **Theme-matched key sounds:** generated 30 short mono 22.05 kHz WAVs
+  (`res/raw/theme_<key>.wav`, ~153 KB total) locally with no external audio
+  assets; `OrbImeService` loads them in a `SoundPool` and
+  `ImeController.onTypingFeedback` passes the active theme; playback respects
+  ringing mode; key click sound remains OFF by default. Subtitle updated to
+  "Play the active theme's key sound while typing (silent mode is respected)."
+- **Settings:** Theme picker now shows a live animated preview of the selected
+  theme plus horizontal theme chips with gradient swatch dots (30 localized
+  labels added for all 7 app locales).
+- Added `docs/specs/orb-v0.3.3-animated-themes.md`.
+
+### Verification
+
+- Local: **234 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **234 tests, 0 failures, 0 errors, 0 skipped** with host engine; lint
+  **0 errors, 35 warnings**; script tests pass; `verify-apk.sh` passes for
+  debug (25,230,025 bytes, SHA-256
+  `3e35ba28ffbc574d3d2db2490bb0728135738622449137b7e1b8f1ab0e92fd62`) and
+  release APKs (30 theme WAVs bundled).
+- New coverage: 30+ unique theme keys/labels round-trip, ORB default/fallback,
+  and all 30 `theme_<key>.wav` files exist.
+- **Physical phone:** release v0.3.3 (versionCode 16) installed via adb on
+  Redmi Note 10 Pro (Android 13); visual smoke test was blocked by the phone
+  PIN lock screen.
+
 ## [0.3.2] - 2026-12-22
 
 Massive multilingual quote content pass across all 72 canonical keyboard

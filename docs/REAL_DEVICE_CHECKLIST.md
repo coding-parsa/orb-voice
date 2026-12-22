@@ -1,4 +1,4 @@
-# Orb v0.3.2 — real-device test checklist
+# Orb v0.3.3 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
@@ -317,6 +317,14 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
+## v0.3.3 animated theme checks (automated pass; physical visual smoke blocked by PIN lock)
+
+- [x] 30 unique animated themes including default Orb Signature; legacy keys preserved.
+- [x] Each theme has palette + mic-box scene + full keyboard backdrop + locally synthesized `theme_<key>.wav` sound (30 WAVs bundled).
+- [x] Settings live preview + swatch chips; new theme labels localized in 7 app locales; key sound subtitle updated.
+- [x] 234 JVM + host tests, lint, script tests, verify-apk pass.
+- [ ] Physical visual smoke of animated scenes on v0.3.3 (installed via adb; phone on PIN lock screen).
+
 ## v0.3.2 quote content pass checks (automated pass; physical visual smoke blocked by PIN lock)
 
 - [x] All 72 canonical keyboard languages resolve to a non-empty quote deck (140,683 quotes total).
@@ -428,7 +436,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.3.2: e5b9c45f…) |
+| APK SHA-256 verified | yes / no (v0.3.3: 1ec9ca00…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 
