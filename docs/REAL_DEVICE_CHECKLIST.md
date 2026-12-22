@@ -1,4 +1,4 @@
-# Orb v0.3.1 — real-device test checklist
+# Orb v0.3.2 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
@@ -317,6 +317,15 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
+## v0.3.2 quote content pass checks (automated pass; physical visual smoke blocked by PIN lock)
+
+- [x] All 72 canonical keyboard languages resolve to a non-empty quote deck (140,683 quotes total).
+- [x] Persian deck 5,403 quotes; no Latin fragments, literal escapes, Hafez/Saadi/Rumi/Khayyam/Ferdowsi/Attar/Nizami/Saib rows or self-help clichés.
+- [x] English 10,051 / Spanish 12,391 / German 7,102 / Portuguese 5,611 / French 5,236 / Italian 5,061 and 13 major decks ~4.6–5k; 52 additional languages 374–500 each.
+- [x] Sources and attribution updated in NOTICE / assets/licenses/NOTICE.txt / res/raw/notices.txt.
+- [x] 232 JVM + host tests, lint, script tests, verify-apk (72 quote decks) pass.
+- [ ] Physical visual smoke test on v0.3.2 (installed via adb; phone was on PIN lock screen).
+
 ## v0.3.1 whole-bar mic/status/BiDi checks (agent pass completed 2026-12-22, Redmi Note 10 Pro, Android 13)
 
 - [x] Mic bubble removed; full rounded voice/quote bar is the mic button; text centered inside with more room.
@@ -419,7 +428,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.3.1: 5f1cc8ce…) |
+| APK SHA-256 verified | yes / no (v0.3.2: e5b9c45f…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 

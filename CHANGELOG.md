@@ -3,6 +3,72 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.2] - 2026-12-22
+
+Massive multilingual quote content pass across all 72 canonical keyboard
+languages. Pre-release, ARM Android 8.0+, non-debuggable R8-minified build
+signed with the committed pre-release key. Installs as
+`io.github.codingparsa.orb`, version `0.3.2`, versionCode 15.
+
+Release artifact: `orb-voice-v0.3.2.apk`, **13,006,939 bytes**, SHA-256
+`e5b9c45fa3d3ce3e4dcfb02c0e1221b8730c435c983d6491ae7ef72250289f6c`.
+
+### Changed
+
+- **Quote content overhaul — 72 decks, 140,683 quotes total (previously 20 decks
+  with 4-9 quotes in most languages and nothing in 52 keyboard languages):**
+  - English **10,051** (Sagius CC BY 4.0 public-domain philosophers upgraded to
+    4,069 with stronger modern readability filters; plus 5,982 reputable-author
+    historical quotes from `m-ric/english_historical_quotes`, MIT; archaic
+    fragments, profanity, URLs and low-credibility authors filtered; deduped
+    and shuffled).
+  - Persian **5,403**: existing curated prose + filtered MaralGPT Persian
+    quotes (MIT) + 4,964 curated core quotes localized to Persian with localized
+    author names; all Latin fragments, literal escapes, poetry authors
+    (Hafez/Saadi/Rumi/Khayyam/Ferdowsi/Attar/Nizami/Saib) and self-help
+    clichés removed; punctuation normalized; three corrupt hybrid rows fixed.
+  - Spanish **12,391** (Sagius + INNER ATLAS/Wikiquote sourced visible records
+    + localized core), German **7,102**, Portuguese **5,611**, French **5,236**,
+    Italian **5,061**.
+  - Arabic 4,994; Turkish 4,987; Hebrew 4,986; Ukrainian 4,979; Urdu 4,977;
+    Polish 4,969; Korean 4,964; Hindi 4,964; Russian 4,949; Japanese 4,943;
+    Dutch 4,918; Indonesian 4,819; Chinese 4,649.
+  - All **52 additional keyboard languages** now have their own deck (500 or
+    ~374-499 after script filtering): af, am, as, az, ba, be, bg, bn, bs, cs,
+    da, el, et, fi, gu, hr, hu, hy, is, ka, kk, km, kn, ku, ky, lo, lt, lv, mk,
+    ml, mn, mr, ms, my, no, or, pa, ro, si, sk, sl, sq, sr, sv, ta, te, tg, th,
+    tk, tt, uz, vi.
+  - Quality filters: clean complete modern sentences 25-175 chars, no
+    literal escapes/URLs/profanity, one `text<US>author` per line, dedupe by
+    normalized text, non-Latin script check (reject leftover Latin text),
+    RTL punctuation normalization, localized author names, deterministic
+    shuffle. `QuoteCatalog` lazy per-language loading unchanged.
+  - `scripts/verify-apk.sh` updated to expect all **72** quote decks. NOTICE,
+    `assets/licenses/NOTICE.txt` and bundled `res/raw/notices.txt` now credit
+    Sagius (CC BY 4.0), m-ric (MIT), INNER ATLAS/Wikiquote (CC BY-SA 4.0),
+    nassimjp (MIT) and MaralGPT (MIT), and transparently note localized core
+    translations.
+
+### Verification
+
+- Local: **232 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **232 tests, 0 failures, 0 errors, 0 skipped** with host engine; lint
+  **0 errors, 35 warnings**; script tests pass; `verify-apk.sh` passes for
+  debug (24,969,889 bytes, SHA-256
+  `4a2d25c671845cd14c6501442b18260dac5f14b410c95e6f988584dc81310ecc`) and
+  release APKs (checks 72 quote decks).
+- New coverage: every catalog language resolves to a non-empty deck; dense
+  thresholds for en/fa/18 major languages and >=300 for all 52 additional
+  decks; clean line format/no duplicates/no escapes; Persian no-Latin/banned-
+  poetry guard.
+- **Physical phone:** release v0.3.2 installed on Redmi Note 10 Pro (Android
+  13, versionCode 15); visual smoke test was blocked by the PIN lock screen, so
+  UI behavior relies on the unchanged v0.3.1 UI plus the new asset tests.
+- **Honest limit:** 5,000-20,000 genuinely original, human-reviewed quotes do
+  not exist in clean public sources for all 72 languages; major languages now
+  reach ~4.6k-12.4k, and minority keyboards receive 374-500 filtered
+  localizations of the curated core rather than machine-generated filler.
+
 ## [0.3.1] - 2026-12-22
 
 Whole-bar mic surface, localized recording status, inline author/BiDi, backspace

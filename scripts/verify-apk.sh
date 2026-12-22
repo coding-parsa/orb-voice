@@ -29,16 +29,16 @@ trap 'rm -rf "$TMP"' EXIT
 "$AAPT2" dump permissions "$APK" > "$TMP/permissions.txt"
 "$AAPT2" dump xmltree "$APK" --file AndroidManifest.xml > "$TMP/manifest.txt"
 
-if grep -q "^package: name='io.github.codingparsa.orb.debug' versionCode='14' versionName='0.3.1-debug'" "$TMP/badging.txt"; then
+if grep -q "^package: name='io.github.codingparsa.orb.debug' versionCode='15' versionName='0.3.2-debug'" "$TMP/badging.txt"; then
     PKG="io.github.codingparsa.orb.debug"
-elif grep -q "^package: name='io.github.codingparsa.orb' versionCode='14' versionName='0.3.1'" "$TMP/badging.txt"; then
+elif grep -q "^package: name='io.github.codingparsa.orb' versionCode='15' versionName='0.3.2'" "$TMP/badging.txt"; then
     PKG="io.github.codingparsa.orb"
 else
     echo "FAIL: unexpected package/version" >&2
     cat "$TMP/badging.txt" | head -1 >&2
     exit 1
 fi
-echo "ok: package $PKG, version 0.3.1 (build $(grep -o "versionName='[^']*'" "$TMP/badging.txt" | head -1)), versionCode 14"
+echo "ok: package $PKG, version 0.3.2 (build $(grep -o "versionName='[^']*'" "$TMP/badging.txt" | head -1)), versionCode 15"
 
 grep -q "^minSdkVersion:'26'$" "$TMP/badging.txt" || { echo "FAIL: minSdkVersion is not 26" >&2; exit 1; }
 grep -q "^targetSdkVersion:'36'$" "$TMP/badging.txt" || { echo "FAIL: targetSdkVersion is not 36" >&2; exit 1; }
@@ -129,8 +129,8 @@ dicts = [n for n in assets if n.startswith("assets/keyboard/dicts/") and n.endsw
 if len(dicts) != 71:
     sys.exit(f"FAIL: expected 71 offline keyboard dictionaries, found {len(dicts)}")
 quotes = [n for n in assets if n.startswith("assets/keyboard/quotes/") and n.endswith(".txt")]
-if len(quotes) != 20 or "assets/keyboard/quotes/en.txt" not in quotes or "assets/keyboard/quotes/fa.txt" not in quotes:
-    sys.exit(f"FAIL: expected 20 per-language quote decks, found {len(quotes)}: {quotes}")
+if len(quotes) != 72 or "assets/keyboard/quotes/en.txt" not in quotes or "assets/keyboard/quotes/fa.txt" not in quotes:
+    sys.exit(f"FAIL: expected 72 per-language quote decks, found {len(quotes)}: {quotes}")
 # AGP includes the (empty/default) baseline profile in release builds.
 profile_assets = {"assets/dexopt/baseline.prof", "assets/dexopt/baseline.profm"}
 unexpected_assets = sorted(set(assets) - required_assets - set(dicts) - set(quotes) - profile_assets)

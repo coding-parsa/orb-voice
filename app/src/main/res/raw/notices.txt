@@ -47,17 +47,31 @@ Keyboard data (offline keyboard layouts, emoji and dictionaries)
   - LibreOffice dictionaries (https://github.com/LibreOffice/dictionaries):
     bundled word lists retain their upstream open licenses.
 
-Quote decks (assets/keyboard/quotes/*.txt)
-  - English quote deck: selected and filtered (length <= 170 chars, deduplicated,
-    shuffled) from "Sagius Philosopher Quotes"
+Quote decks (assets/keyboard/quotes/<lang>.txt; 72 keyboard languages)
+  - Core curated quotes: "Sagius Philosopher Quotes"
     (https://github.com/gmalmeida/philosopher-quotes, https://sagius.app),
     licensed CC BY 4.0; quote texts are from public-domain authors who died in
-    or before 1955. Curation/compilation attribution: Sagius.
-  - Persian quote deck: selected and filtered from
-    "nassimjp/pashto-quotes-dataset" (https://huggingface.co/datasets/nassimjp/pashto-quotes-dataset,
-    MIT License); short Persian aphorisms/translations, with poetry/unknown
-    attribution entries removed.
-  - Other language decks are short original-language proverbs/aphorisms.
+    or before 1955. Curation/compilation attribution: Sagius. Additional
+    historical quotes from "m-ric/english_historical_quotes"
+    (https://huggingface.co/datasets/m-ric/english_historical_quotes, MIT
+    License), filtered by reputable-author whitelist and length.
+  - German, Spanish and Italian decks also include selected, filtered,
+    deduplicated and shuffled records from INNER ATLAS — Wikiquote quotation
+    corpus (https://huggingface.co/datasets/Zaneoiji/inneratlas-wikiquote,
+    CC BY-SA 4.0), sourced from Wikiquote contributors (text extracted from
+    wikitext, markup stripped, filtered and reordered; changes were made).
+    Attribution: Wikiquote contributors / INNER ATLAS; ShareAlike applies to
+    that compiled selection.
+  - Persian deck: selected and filtered from "nassimjp/pashto-quotes-dataset"
+    (https://huggingface.co/datasets/nassimjp/pashto-quotes-dataset, MIT) and
+    "MaralGPT/persian_quotes"
+    (https://huggingface.co/datasets/MaralGPT/persian_quotes, MIT); poetry,
+    unknown-attribution and self-help clichés removed, corrupt rows repaired.
+  - Other decks / additions: selected core quotes from Sagius and m-ric
+    translated into the target keyboard language via Google Translate, then
+    filtered, length-checked, deduplicated and shuffled; author names are
+    localized. Original attribution remains with the quoted authors; machine
+    translations are provided as-is and were spot-checked.
   The quote text is bundled offline; no runtime network access is used.
 
 Silero VAD MIT license
