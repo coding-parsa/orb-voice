@@ -33,6 +33,11 @@ class QuoteCatalogTest {
         // Own denied clichéd poetry deck: no Hafez/Saadi/Rumi lines in Persian.
         assertFalse(fa.any { it.author in setOf("حافظ", "سعدی", "مولانا", "فردوسی", "خیام") })
         assertFalse(fa.any { it.text.contains("الا یا ایها الساقی") })
+        // Keep the Persian deck clean of corrupt hybrid Latin fragments that break BiDi.
+        assertFalse(fa.any { q ->
+            q.text.any { it in 'A'..'Z' || it in 'a'..'z' } || q.author.any { it in 'A'..'Z' || it in 'a'..'z' }
+        })
+        assertFalse(fa.any { it.text.contains("\\r\\n") || it.text.contains("\\n") })
         val ids = en.take(100).map { it.id } + fa.take(100).map { it.id }
         assertEquals(ids.size, ids.toSet().size)
     }

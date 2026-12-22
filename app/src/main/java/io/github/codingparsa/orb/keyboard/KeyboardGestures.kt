@@ -6,11 +6,17 @@ object BackspaceRepeat {
     const val FASTEST_INTERVAL_MS = 19L
     const val STEP_DP = 28f
 
+    const val FULL_SPEED_DRAG_DP = STEP_DP * 4f
+
     /** Interval between deletions for a given drag distance to the left (0 dp = normal speed). */
     fun intervalMs(dragLeftDp: Float): Long {
         val level = (dragLeftDp.coerceAtLeast(0f) / STEP_DP).toInt().coerceIn(0, 4)
         return (75L - level * 14L).coerceAtLeast(FASTEST_INTERVAL_MS)
     }
+
+    /** 0..1 fill for the backspace acceleration bar; full at four steps of drag-left. */
+    fun boostProgress(dragLeftDp: Float): Float =
+        (dragLeftDp.coerceAtLeast(0f) / FULL_SPEED_DRAG_DP).coerceIn(0f, 1f)
 }
 
 

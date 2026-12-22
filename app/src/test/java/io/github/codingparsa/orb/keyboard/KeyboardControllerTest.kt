@@ -74,12 +74,13 @@ class KeyboardControllerTest {
     }
 
     @Test
-    fun autocorrectCanBeDisabledAndLeavesTypedWord() {
+    fun autocorrectDefaultsOffAndLeavesTypedWordWithoutHint() {
         val h = Harness(settings = AppSettings(autocorrectEnabled = false))
         val c = controller(h)
         type(c, "teh")
         c.onSpace()
         assertEquals("teh ", h.editor.text.toString())
+        assertEquals(null, c.state.value.spellHint)
     }
 
     @Test
@@ -470,8 +471,18 @@ class KeyboardControllerTest {
     }
 
     @Test
-    fun defaultSettingsNeverRewriteWordsAndOfferNonDestructiveHint() {
+    fun defaultSettingsNeverRewriteWordsAndHaveNoHint() {
         val h = Harness()
+        val c = controller(h)
+        type(c, "teh")
+        c.onSpace()
+        assertEquals("teh ", h.editor.text.toString())
+        assertEquals(null, c.state.value.spellHint)
+    }
+
+    @Test
+    fun optionalAutocorrectOffersOnlyTappableNonDestructiveHint() {
+        val h = Harness(settings = AppSettings(autocorrectEnabled = true))
         val c = controller(h)
         type(c, "teh")
         c.onSpace()
@@ -497,7 +508,7 @@ class KeyboardControllerTest {
 
     @Test
     fun spellFixRefusesToTouchTextWhenCursorMoved() {
-        val h = Harness()
+        val h = Harness(settings = AppSettings(autocorrectEnabled = true))
         val c = controller(h)
         type(c, "teh")
         c.onSpace()
@@ -541,7 +552,7 @@ class KeyboardControllerTest {
 
     @Test
     fun personalBigramContextRanksSuggestionsAndSuppressesKnownCollocationHint() {
-        val h = Harness()
+        val h = Harness(settings = AppSettings(autocorrectEnabled = true))
         h.personalModels["en"] = PersonalLanguageSnapshot(
             bigrams = listOf(PersonalBigram("it", "teh", 1)),
         )
@@ -603,7 +614,7 @@ class KeyboardControllerTest {
 
     @Test
     fun pendingSpellHintDoesNotLearnTypoUntilIgnoredTwiceOrAccepted() {
-        val h = Harness()
+        val h = Harness(settings = AppSettings(autocorrectEnabled = true))
         val c = controller(h)
         type(c, "teh")
         c.onSpace()
@@ -632,7 +643,7 @@ class KeyboardControllerTest {
         assertEquals(null, c.state.value.spellHint)
 
         // Accepting a hint on a fresh word clears any rejection and updates context to the fix.
-        val h2 = Harness()
+        val h2 = Harness(settings = AppSettings(autocorrectEnabled = true))
         val c2 = controller(h2)
         type(c2, "teh")
         c2.onSpace()

@@ -402,7 +402,7 @@ class KeyboardController(
                     val dictId = layoutLanguage().dictionaryId
                     val committed = finishCurrentWord(ed, append = " ")
                     lastSpaceAt = timeMs()
-                    val hint = if (ed.isPasswordField().not()) {
+                    val hint = if (readSettings().autocorrectEnabled && ed.isPasswordField().not()) {
                         computeSpellHint(word, dictId)
                     } else null
                     val priorContext = previousWord

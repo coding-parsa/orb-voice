@@ -23,6 +23,18 @@ class KeyboardGesturesTest {
     }
 
     @Test
+    fun backspaceBoostBarFillsWithDragLeft() {
+        assertEquals(0f, BackspaceRepeat.boostProgress(0f), 0.0001f)
+        assertEquals(0f, BackspaceRepeat.boostProgress(-50f), 0.0001f)
+        assertEquals(0.25f, BackspaceRepeat.boostProgress(28f), 0.0001f)
+        assertEquals(0.5f, BackspaceRepeat.boostProgress(56f), 0.0001f)
+        assertEquals(0.75f, BackspaceRepeat.boostProgress(84f), 0.0001f)
+        assertEquals(1f, BackspaceRepeat.boostProgress(112f), 0.0001f)
+        assertEquals(1f, BackspaceRepeat.boostProgress(500f), 0.0001f)
+        assertTrue(BackspaceRepeat.boostProgress(84f) > BackspaceRepeat.boostProgress(28f))
+    }
+
+    @Test
     fun touchesInGapsAndEdgesMapToNearestKey() {
         val boxes = listOf(
             HitBox(0f, 0f, 50f, 50f),

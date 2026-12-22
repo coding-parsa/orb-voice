@@ -759,7 +759,7 @@ private fun KeyboardAppearanceCard(
         )
 
         Spacer(Modifier.height(12.dp))
-        Text(strings["Voice bubble side"], style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        Text(strings["Fan side"], style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
         Spacer(Modifier.height(6.dp))
         OrbSegmentedChoice(
             options = listOf(
@@ -772,7 +772,7 @@ private fun KeyboardAppearanceCard(
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            strings["Right keeps the voice bubble under your right thumb (default)."],
+            strings["Right opens the language fan on your right thumb side (default)."],
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )
@@ -822,6 +822,13 @@ private fun KeyboardTypingCard(
             subtitle = strings["Show up to three suggestions above the keys."],
             checked = settings.suggestionsEnabled,
             onCheckedChange = { graph.settings.setSuggestions(it) },
+        )
+        ToggleRow(
+            icon = OrbIcons.Check,
+            title = strings["Autocorrect"],
+            subtitle = strings["Show a tappable “Maybe:” suggestion for a misspelled word. It never changes your text automatically."],
+            checked = settings.autocorrectEnabled,
+            onCheckedChange = { graph.settings.setAutocorrect(it) },
         )
         ToggleRow(
             icon = OrbIcons.ArrowForward,

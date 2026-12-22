@@ -3,6 +3,76 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-22
+
+Whole-bar mic surface, localized recording status, inline author/BiDi, backspace
+boost bar and optional default-off autocorrect. Pre-release, ARM Android 8.0+,
+non-debuggable R8-minified build signed with the committed pre-release key.
+Installs as `io.github.codingparsa.orb`, version `0.3.1`, versionCode 14.
+
+Release artifact: `orb-voice-v0.3.1.apk`, **7,424,645 bytes**, SHA-256
+`5f1cc8ced48ead97652088a4d07e4bcc85fb50fd5a8b323e761e51b6558f9e92`.
+
+### Changed
+
+- **Whole voice/quote bar is the mic button.** Removed the 58 dp mic bubble and
+  `VoiceBubble`; the full-width/height rounded bar now handles tap anywhere
+  (hands-free), hold anywhere (push-to-talk; release stops), tap/hold while
+  recording (stop) and fan-collapse while fan is open. Clickable children
+  (support slide, separate voice-language bubbles) keep their own clicks via
+  unconsumed-down gesture handling. Surface tint/border reflects
+  pressed/recording/loading/finishing (recording follows mic level). Quotes and
+  helper text are centered with almost the full bar width; “Fan side” replaces
+  the old “Voice bubble side” label for the fan/quick-bubble side.
+- **Recording/status copy localized to keyboard language.** `voice_hints.txt`
+  extended to 15 US-separated fields for 20 languages adding
+  listening/speakNow/finishing/composing/loadingEngine/loadingModel/problem/
+  retry/touchReady/addModel; `VoiceHint`/`VoiceHintCatalog` parse them and
+  `VoiceBar` uses them for recording, loading, finishing, error/retry,
+  touch-ready and add-model states, with app-UI fallback for uncurated
+  languages. “Tap the bubble…” wording changed to “Tap here…”.
+- **Inline author + auto-fit quotes.** Author is appended after the quote with a
+  non-breaking space in accent color (no dash, no separate author line).
+  `TextMeasurer` auto-fits quote+author from preferred 12.5–14.5 sp down to
+  10.5 sp within 4 lines (3 compact) and the slide height, so long quotes stay
+  readable with author visible.
+- **BiDi fixes for Persian.** `TextStyle(textDirection = Rtl)` is used for RTL
+  quote/helper/support text so trailing Persian punctuation sits on the left of
+  centered sentences. `BidiText.isolateLatinRuns` wraps Latin/digit phrases
+  (grouping spaces between Latin words) in LRI…PDI inside RTL copy, keeping
+  “Orb” intact in Persian support/helper text and keeping mixed authors in
+  order; transcript direction is detected from content. Cleaned three corrupt
+  Persian deck rows (hybrid Latin fragments/literal `\r\n`) and added a test
+  blocking Latin fragments in the Persian deck.
+- **Backspace boost bar.** Holding Backspace shows a thin bar at the bottom of
+  the key; dragging left fills it 0–100% over 4 steps
+  (`BackspaceRepeat.boostProgress`) matching the existing deletion acceleration.
+- **Optional non-destructive Autocorrect toggle.** Settings → Keyboard typing
+  now has an **Autocorrect** toggle, default **OFF**; it never rewrites text.
+  When ON, a misspelled word after space shows the existing tappable
+  `Maybe: …` chip (tap to apply; ignoring twice learns the typed word). When
+  OFF, no hint/chip appears and words are learned normally. Translated in all
+  7 app locales.
+
+### Verification
+
+- Local: **231 JVM tests, 0 failures, 0 errors, 9 skipped** without native lib;
+  **231 tests, 0 failures, 0 errors, 0 skipped** with host engine; lint
+  **0 errors, 35 warnings**; script tests pass; `verify-apk.sh` passes for
+  debug (17,769,608 bytes, SHA-256
+  `2ce546fa30da4b84fcb6a9d1bfed270b521eeddb638564352f61c96e424694a8`) and
+  release APKs.
+- New coverage: 20-language status/helper translations, BiDi Latin-run
+  isolation/idempotence/RTL detection, backspace boost progress boundaries,
+  Persian deck no-Latin/escape guard, autocorrect default-off/no-hint and
+  optional on/hint behavior.
+- **Physical Redmi Note 10 Pro (Android 13):** whole-bar rounded mic surface
+  (no bubble) rendered; Persian recording overlay showed localized status
+  (`دارم گوش می‌دم…` / `حالا حرف بزن · برای پایان بزن یا رها کن`); inline author
+  in accent color with Persian period on left of centered quote; backspace
+  hold/drag showed filling boost bar at bottom of key; Settings showed
+  Autocorrect OFF by default and Fan side labels.
+
 ## [0.3.0] - 2026-12-22
 
 Centered keyboard-language copy, language chip removal, full-bar quote

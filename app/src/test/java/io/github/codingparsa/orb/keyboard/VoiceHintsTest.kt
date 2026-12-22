@@ -37,7 +37,16 @@ class VoiceHintsTest {
             assertTrue("missing support copy for $lang", h.support.isNotBlank())
             assertTrue("missing support CTA for $lang", h.supportCta.isNotBlank())
             assertTrue("support copy must reflect keyboard language for $lang", h.support != hints.hintFor("en")!!.support || lang == "en")
+            val statuses = listOf(h.listening, h.speakNow, h.finishing, h.composing, h.loadingEngine, h.loadingModel, h.problem, h.retry, h.touchReady, h.addModel)
+            assertTrue("missing status copy for $lang", statuses.all { it.isNotBlank() })
+            val enStatuses = hints.hintFor("en")!!.let { listOf(it.listening, it.speakNow, it.finishing, it.composing, it.loadingEngine, it.loadingModel, it.problem, it.retry, it.touchReady, it.addModel) }
+            assertTrue("status copy must reflect keyboard language for $lang", statuses != enStatuses || lang == "en")
         }
+        val fa = hints.hintFor("fa")!!
+        assertTrue(fa.listening.contains("گوش"))
+        assertTrue(fa.speakNow.contains("حرف بزن") && fa.speakNow.contains("رها"))
+        assertTrue(fa.problem.contains("دیکته"))
+        assertTrue(fa.retry.contains("همین‌جا"))
         assertNull(hints.hintFor("uz-Latn"))
         assertNull(hints.hintFor(null))
     }

@@ -10,6 +10,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,13 +28,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.codingparsa.orb.ime.ImeController
+import io.github.codingparsa.orb.keyboard.BidiText
 import io.github.codingparsa.orb.keyboard.Quote
 import io.github.codingparsa.orb.keyboard.QuoteCatalog
 import io.github.codingparsa.orb.keyboard.QuoteEffect
@@ -113,6 +123,7 @@ internal fun IdleQuoteSlideshow(
     modifier: Modifier = Modifier,
 ) {
     val deck = remember(languageCode, catalog) { catalog.quotesFor(languageCode) }
+    val rtl = remember(languageCode, catalog) { catalog.isRtl(languageCode) }
     DisposableEffect(overlayState) {
         onDispose { overlayState.clear() }
     }
@@ -155,6 +166,7 @@ internal fun IdleQuoteSlideshow(
         QuoteSlideContent(
             slide = item,
             palette = palette,
+            rtl = rtl,
             supportText = supportText,
             supportCta = supportCta,
             onSupportTap = onSupportTap,
@@ -163,105 +175,146 @@ internal fun IdleQuoteSlideshow(
     }
 }
 
+private fun buildQuoteAnnotated(
+    quoteText: String,
+    author: String,
+    authorColor: androidx.compose.ui.graphics.Color,
+    authorSize: androidx.compose.ui.unit.TextUnit,
+) = buildAnnotatedString {
+    append(quoteText)
+    if (author.isNotEmpty()) {
+        // Non-breaking space keeps the author on the same line as the quote's last words.
+        append('\u00A0')
+        withStyle(SpanStyle(color = authorColor, fontSize = authorSize, fontWeight = FontWeight.Normal)) {
+            append(author)
+        }
+    }
+}
+
 @Composable
 private fun QuoteSlideContent(
     slide: QuoteSlide,
     palette: KeyboardPalette,
+    rtl: Boolean,
     supportText: String,
     supportCta: String,
     onSupportTap: () -> Unit,
     expanded: Boolean,
 ) {
-    val quoteLength = (slide as? QuoteSlide.QuoteItem)?.quote?.text?.length ?: 0
-    val quoteFontSize = if (expanded) {
-        when {
-            quoteLength > 140 -> 12.5.sp
-            quoteLength > 90 -> 13.5.sp
-            else -> 14.5.sp
-        }
-    } else {
-        when {
-            quoteLength > 140 -> 10.sp
-            quoteLength > 90 -> 11.sp
-            quoteLength > 60 -> 12.sp
-            else -> 13.sp
-        }
-    }
-    val quoteLineHeight = if (expanded) {
-        (quoteFontSize.value * 1.22f).sp
-    } else {
-        when {
-            quoteLength > 140 -> 11.sp
-            quoteLength > 90 -> 12.2.sp
-            quoteLength > 60 -> 14.sp
-            else -> 15.sp
-        }
-    }
-    val quoteMaxLines = if (expanded) {
-        if (quoteLength > 90) 4 else 3
-    } else {
-        if (quoteLength > 90) 3 else 2
-    }
-    val authorFontSize = if (expanded) 11.sp else 10.sp
-    val authorLineHeight = if (expanded) 12.5.sp else 11.sp
-    val contentModifier = if (slide is QuoteSlide.Support) {
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(role = Role.Button, onClick = onSupportTap)
-            .padding(horizontal = 2.dp)
-    } else {
-        Modifier.fillMaxWidth()
-    }
-    Box(
-        modifier = Modifier.fillMaxWidth().height(if (expanded) 84.dp else 50.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            modifier = contentModifier,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            when (slide) {
-                is QuoteSlide.QuoteItem -> {
-                    Text(
-                        text = slide.quote.text,
-                        color = palette.keyText,
-                        fontSize = quoteFontSize,
-                        lineHeight = quoteLineHeight,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = quoteMaxLines,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Text(
-                        text = slide.quote.author,
-                        color = palette.accent,
-                        fontSize = authorFontSize,
-                        lineHeight = authorLineHeight,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+    val direction = if (rtl) TextDirection.Rtl else TextDirection.Ltr
+    val slideHeight = if (expanded) 84.dp else 50.dp
+    val maxLines = if (expanded) 4 else 3
+    when (slide) {
+        is QuoteSlide.QuoteItem -> {
+            val quote = slide.quote
+            val displayQuote = remember(quote.text, rtl) { BidiText.forRtl(quote.text, rtl) }
+            val displayAuthor = remember(quote.author, rtl) { BidiText.forRtl(quote.author, rtl) }
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxWidth().height(slideHeight),
+                contentAlignment = Alignment.Center,
+            ) {
+                val density = LocalDensity.current
+                val measurer = rememberTextMeasurer()
+                val maxWidthPx = if (constraints.hasBoundedWidth) {
+                    constraints.maxWidth
+                } else {
+                    with(density) { 280.dp.roundToPx() }
                 }
-                is QuoteSlide.Support -> {
+                val preferred = when {
+                    quote.text.length > 140 -> if (expanded) 12.5f else 11f
+                    quote.text.length > 90 -> if (expanded) 13.5f else 12f
+                    else -> if (expanded) 14.5f else 13f
+                }
+                val maxHeightPx = with(density) { slideHeight.roundToPx() }
+                val chosen = remember(displayQuote, displayAuthor, expanded, maxWidthPx, maxHeightPx, density, direction, palette.keyText, palette.accent) {
+                    var size = preferred
+                    val minSize = 10.5f
+                    while (size > minSize) {
+                        val lineHeight = size * 1.18f
+                        val annotated = buildQuoteAnnotated(
+                            displayQuote,
+                            displayAuthor,
+                            palette.accent,
+                            (size * 0.86f).sp,
+                        )
+                        val style = TextStyle(
+                            color = palette.keyText,
+                            fontSize = size.sp,
+                            lineHeight = lineHeight.sp,
+                            fontWeight = FontWeight.Medium,
+                            textDirection = direction,
+                        )
+                        val measured = measurer.measure(
+                            text = annotated,
+                            style = style,
+                            maxLines = maxLines,
+                            overflow = TextOverflow.Ellipsis,
+                            softWrap = true,
+                            constraints = Constraints(maxWidth = maxWidthPx, maxHeight = maxHeightPx),
+                        )
+                        if (!measured.hasVisualOverflow && measured.lineCount <= maxLines && measured.size.height <= maxHeightPx) break
+                        size -= 0.5f
+                    }
+                    size
+                }
+                val authorSize = (chosen * 0.86f).sp
+                val annotated = remember(displayQuote, displayAuthor, palette.accent, chosen, direction) {
+                    buildQuoteAnnotated(displayQuote, displayAuthor, palette.accent, authorSize)
+                }
+                val quoteStyle = TextStyle(
+                    color = palette.keyText,
+                    fontSize = chosen.sp,
+                    lineHeight = (chosen * 1.18f).sp,
+                    fontWeight = FontWeight.Medium,
+                    textDirection = direction,
+                )
+                Text(
+                    text = annotated,
+                    style = quoteStyle,
+                    maxLines = maxLines,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+        is QuoteSlide.Support -> {
+            val displaySupport = remember(supportText, rtl) { BidiText.forRtl(supportText, rtl) }
+            val displayCta = remember(supportCta, rtl) { BidiText.forRtl(supportCta, rtl) }
+            Box(
+                modifier = Modifier.fillMaxWidth().height(slideHeight),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(role = Role.Button, onClick = onSupportTap)
+                        .padding(horizontal = 2.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     Text(
-                        text = supportText,
-                        color = palette.accent,
-                        fontSize = 12.sp,
-                        lineHeight = 14.5.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        text = displaySupport,
+                        style = TextStyle(
+                            color = palette.accent,
+                            fontSize = 12.sp,
+                            lineHeight = 14.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            textDirection = direction,
+                        ),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
-                        text = supportCta,
-                        color = palette.hint,
-                        fontSize = 10.sp,
-                        lineHeight = 12.sp,
+                        text = displayCta,
+                        style = TextStyle(
+                            color = palette.hint,
+                            fontSize = 10.sp,
+                            lineHeight = 12.sp,
+                            textDirection = direction,
+                        ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center,

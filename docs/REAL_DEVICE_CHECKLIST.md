@@ -1,4 +1,4 @@
-# Orb v0.3.0 — real-device test checklist
+# Orb v0.3.1 — real-device test checklist
 
 > **Status: partial physical-phone checks passed on a Redmi Note 10 Pro (Android 13)
 > over USB; remaining owner checks are open.**
@@ -317,6 +317,15 @@ window insets).
 | Release scroll performance (`dumpsys gfxinfo`) | Home 2.67% janky/90th 22 ms; Models 2.05%/13 ms; Settings 3.52%/17 ms |
 | Photo Picker background image end-to-end | Not yet exercised on device (implemented, pending) |
 
+## v0.3.1 whole-bar mic/status/BiDi checks (agent pass completed 2026-12-22, Redmi Note 10 Pro, Android 13)
+
+- [x] Mic bubble removed; full rounded voice/quote bar is the mic button; text centered inside with more room.
+- [x] Persian recording state shows localized `دارم گوش می‌دم…` / `حالا حرف بزن · برای پایان بزن یا رها کن` with accent recording border.
+- [x] Quote author renders inline after the quote in accent color (no dash/extra line); Persian punctuation sits on the left of the centered RTL sentence; Persian deck hybrid Latin corruption fixed.
+- [x] Backspace hold/drag shows the boost bar filling at the bottom of the Backspace key.
+- [x] Settings → Keyboard typing shows **Autocorrect** toggle OFF by default and **Fan side** label.
+- [ ] Optional owner checks: enable Autocorrect and verify `Maybe:` hint; tap support slide after 50 quotes; verify English recording status.
+
 ## v0.3.0 centered/symbols checks (agent pass completed 2026-12-22, Redmi Note 10 Pro, Android 13)
 
 - [x] Helper and quote copy centered in keyboard language; author accent color only, no `—` dash.
@@ -410,7 +419,7 @@ window insets).
 | Date | |
 | Device / model | |
 | Android version / build | |
-| APK SHA-256 verified | yes / no (v0.3.0: f6c1ad20…) |
+| APK SHA-256 verified | yes / no (v0.3.1: 5f1cc8ce…) |
 | Sections 1–10 passed | |
 | Failures / notes | |
 

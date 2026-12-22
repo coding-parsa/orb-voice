@@ -195,7 +195,7 @@ private val faStrings: Map<String, String> = mapOf(
     "Retry" to "دوباره",
     "Retry download" to "دانلود دوباره",
     "Right" to "راست",
-    "Right keeps the voice bubble under your right thumb (default)." to "راست، حباب ویس رو زیر شست راستت می‌ذاره (پیش‌فرض).",
+    "Right opens the language fan on your right thumb side (default)." to "راست، فن زبان‌ها رو سمت شست راستت باز می‌کنه (پیش‌فرض).",
     "SIL Open Font License 1.1 — Outfit" to "پروانهٔ فونت آزاد SIL 1.1 — Outfit",
     "Search emoji" to "جستجوی ایموجی",
     "Search packs, languages or codes" to "جستجوی پک‌ها، زبان‌ها یا کدها",
@@ -239,7 +239,7 @@ private val faStrings: Map<String, String> = mapOf(
     "Tap for hands-free · release to stop" to "یه بار بزن شروع می‌شه، باز بزن تموم می‌شه",
     "Tap here, switch to Orb Voice, then hold the bubble to speak — or type and add emoji…" to "اینجا بزن، Orb Voice رو انتخاب کن، بعد حباب رو نگه دار و حرف بزن — یا تایپ کن و ایموجی بذار…",
     "Tap space twice to insert a period and a space." to "دو بار روی فاصله بزن تا نقطه و فاصله درج بشه.",
-    "Tap the bubble to try again" to "برای تلاش دوباره روی حباب بزن",
+    "Tap here to try again" to "برای تلاش دوباره همین‌جا بزن",
     "Teal" to "فیروزه‌ای",
     "The Orb palette: warm coral, magenta and violet." to "پالت ارب: مرجانی گرم، سرخابی و بنفش.",
     "The globe key cycles installed/pinned languages; this choice overrides the voice language." to "کلید کره زمین بین زبان‌های نصب‌شده/پین‌شده می‌چرخه؛ این انتخاب روی زبان ویس اولویت داره.",
@@ -261,7 +261,7 @@ private val faStrings: Map<String, String> = mapOf(
     "Verifying checksum and unpacking…" to "دارم چک‌سام رو تأیید و فایل رو باز می‌کنم…",
     "Version %s" to "نسخهٔ %s",
     "Violet" to "بنفش",
-    "Voice bubble side" to "سمت حباب ویس",
+    "Fan side" to "سمت فن زبان‌ها",
     "Voice keyboard" to "کیبورد صوتی",
     "Warm Sand" to "شنی گرم",
     "Word suggestions" to "پیشنهاد کلمه",
@@ -302,6 +302,7 @@ private val faStrings: Map<String, String> = mapOf(
     "Tap to support Orb" to "برای حمایت از Orb بزن",
     "Persian digits" to "اعداد فارسی",
     "Show ۰۱۲۳۴۵۶۷۸۹ on Persian keyboards. Turn off for English digits." to "اعداد فارسی (۰۱۲۳۴۵۶۷۸۹) روی کیبورد فارسی نشون داده بشه. اگه اعداد انگلیسی می‌خوای خاموشش کن.",
+    "Show a tappable “Maybe:” suggestion for a misspelled word. It never changes your text automatically." to "اگه کلمه‌ای اشتباه تایپ بشه، یه پیشنهاد قابل‌لمس («شاید: …») نشون بده؛ هیچ‌وقت خودش متن رو عوض نمی‌کنه.",
 )
 
 private val arStrings: Map<String, String> = mapOf(
@@ -488,7 +489,7 @@ private val arStrings: Map<String, String> = mapOf(
     "Retry" to "إعادة المحاولة",
     "Retry download" to "إعادة التنزيل",
     "Right" to "يمين",
-    "Right keeps the voice bubble under your right thumb (default)." to "يمين يضع فقاعة الصوت تحت إبهامك الأيمن (الافتراضي).",
+    "Right opens the language fan on your right thumb side (default)." to "يمين يفتح قائمة اللغات عند إبهامك الأيمن (الافتراضي).",
     "SIL Open Font License 1.1 — Outfit" to "رخصة الخط المفتوح SIL 1.1 — Outfit",
     "Search emoji" to "بحث الإيموجي",
     "Search packs, languages or codes" to "ابحث في الحزم أو اللغات أو الرموز",
@@ -532,7 +533,7 @@ private val arStrings: Map<String, String> = mapOf(
     "Tap for hands-free · release to stop" to "اضغط للأوامر الصوتية الحرة · أفلت للتوقف",
     "Tap here, switch to Orb Voice, then hold the bubble to speak — or type and add emoji…" to "اضغط هنا، بدّل إلى Orb Voice، ثم اضغط مطولًا على الفقاعة للتحدث — أو اكتب وأضف إيموجي…",
     "Tap space twice to insert a period and a space." to "اضغط مرتين على المسافة لإدراج نقطة ومسافة.",
-    "Tap the bubble to try again" to "اضغط على الفقاعة للمحاولة مجددًا",
+    "Tap here to try again" to "اضغط هنا للمحاولة مجددًا",
     "Teal" to "أزرق مخضر",
     "The Orb palette: warm coral, magenta and violet." to "لوحة Orb: مرجاني دافئ وأرجواني وبنفسجي.",
     "The globe key cycles installed/pinned languages; this choice overrides the voice language." to "مفتاح الكرة الأرضية يتنقل بين اللغات المثبتة/المثبّتة؛ هذا الاختيار يتجاوز لغة الصوت.",
@@ -554,7 +555,7 @@ private val arStrings: Map<String, String> = mapOf(
     "Verifying checksum and unpacking…" to "جارٍ التحقق من البصمة وفك الضغط…",
     "Version %s" to "الإصدار %s",
     "Violet" to "بنفسجي",
-    "Voice bubble side" to "جانب فقاعة الصوت",
+    "Fan side" to "جانب قائمة اللغات",
     "Voice keyboard" to "لوحة مفاتيح صوتية",
     "Warm Sand" to "رمل دافئ",
     "Word suggestions" to "اقتراحات الكلمات",
@@ -595,6 +596,7 @@ private val arStrings: Map<String, String> = mapOf(
     "Tap to support Orb" to "اضغط لدعم Orb",
     "Persian digits" to "الأرقام الفارسية",
     "Show ۰۱۲۳۴۵۶۷۸۹ on Persian keyboards. Turn off for English digits." to "إظهار ۰۱۲۳۴۵۶۷۸۹ في لوحات المفاتيح الفارسية. أوقفها لاستخدام الأرقام الإنجليزية.",
+    "Show a tappable “Maybe:” suggestion for a misspelled word. It never changes your text automatically." to "إظهار اقتراح قابل للنقر («ربما: …») للكلمة المكتوبة خطأً. لا يغيّر النص تلقائيًا أبدًا.",
 )
 
 private val trStrings: Map<String, String> = mapOf(
@@ -781,7 +783,7 @@ private val trStrings: Map<String, String> = mapOf(
     "Retry" to "Tekrar dene",
     "Retry download" to "İndirmeyi tekrar dene",
     "Right" to "Sağ",
-    "Right keeps the voice bubble under your right thumb (default)." to "Sağ, ses balonunu sağ başparmağının altında tutar (varsayılan).",
+    "Right opens the language fan on your right thumb side (default)." to "Sağ, dil fanını sağ başparmak tarafında açar (varsayılan).",
     "SIL Open Font License 1.1 — Outfit" to "SIL Açık Font Lisansı 1.1 — Outfit",
     "Search emoji" to "Emoji ara",
     "Search packs, languages or codes" to "Paket, dil veya kod ara",
@@ -825,7 +827,7 @@ private val trStrings: Map<String, String> = mapOf(
     "Tap for hands-free · release to stop" to "Eller serbest için dokun · durdurmak için bırak",
     "Tap here, switch to Orb Voice, then hold the bubble to speak — or type and add emoji…" to "Buraya dokun, Orb Voice'a geç, sonra konuşmak için balonu basılı tut — ya da yaz ve emoji ekle…",
     "Tap space twice to insert a period and a space." to "Nokta ve boşluk eklemek için boşluğa iki kez dokun.",
-    "Tap the bubble to try again" to "Tekrar denemek için balona dokun",
+    "Tap here to try again" to "Tekrar denemek için buraya dokun",
     "Teal" to "Deniz Yeşili",
     "The Orb palette: warm coral, magenta and violet." to "Orb paleti: sıcak mercan, macenta ve mor.",
     "The globe key cycles installed/pinned languages; this choice overrides the voice language." to "Dünya tuşu kurulu/sabitli diller arasında geçiş yapar; bu seçim ses dilini geçersiz kılar.",
@@ -847,7 +849,7 @@ private val trStrings: Map<String, String> = mapOf(
     "Verifying checksum and unpacking…" to "Özet doğrulanıyor ve açılıyor…",
     "Version %s" to "Sürüm %s",
     "Violet" to "Mor",
-    "Voice bubble side" to "Ses balonu tarafı",
+    "Fan side" to "Dil fanı tarafı",
     "Voice keyboard" to "Sesli klavye",
     "Warm Sand" to "Sıcak Kum",
     "Word suggestions" to "Kelime önerileri",
@@ -888,6 +890,7 @@ private val trStrings: Map<String, String> = mapOf(
     "Tap to support Orb" to "Orb'u desteklemek için dokun",
     "Persian digits" to "Farsça rakamlar",
     "Show ۰۱۲۳۴۵۶۷۸۹ on Persian keyboards. Turn off for English digits." to "Farsça klavyelerde ۰۱۲۳۴۵۶۷۸۹ gösterilsin. İngilizce rakamlar için kapatın.",
+    "Show a tappable “Maybe:” suggestion for a misspelled word. It never changes your text automatically." to "Yanlış yazılan kelime için dokunulabilir bir “Belki: …” önerisi gösterir. Metnini asla kendiliğinden değiştirmez.",
 )
 
 private val esStrings: Map<String, String> = mapOf(
@@ -1074,7 +1077,7 @@ private val esStrings: Map<String, String> = mapOf(
     "Retry" to "Reintentar",
     "Retry download" to "Reintentar descarga",
     "Right" to "Derecha",
-    "Right keeps the voice bubble under your right thumb (default)." to "Derecha deja la burbuja de voz bajo el pulgar derecho (predeterminado).",
+    "Right opens the language fan on your right thumb side (default)." to "Derecha abre el abanico de idiomas en el pulgar derecho (predeterminado).",
     "SIL Open Font License 1.1 — Outfit" to "Licencia SIL Open Font 1.1 — Outfit",
     "Search emoji" to "Buscar emoji",
     "Search packs, languages or codes" to "Buscar paquetes, idiomas o códigos",
@@ -1118,7 +1121,7 @@ private val esStrings: Map<String, String> = mapOf(
     "Tap for hands-free · release to stop" to "Toca para manos libres · suelta para parar",
     "Tap here, switch to Orb Voice, then hold the bubble to speak — or type and add emoji…" to "Toca aquí, cambia a Orb Voice y mantén pulsada la burbuja para hablar — o escribe y añade emoji…",
     "Tap space twice to insert a period and a space." to "Toca espacio dos veces para insertar un punto y un espacio.",
-    "Tap the bubble to try again" to "Toca la burbuja para intentarlo de nuevo",
+    "Tap here to try again" to "Toca aquí para intentarlo de nuevo",
     "Teal" to "Verde azulado",
     "The Orb palette: warm coral, magenta and violet." to "La paleta Orb: coral cálido, magenta y violeta.",
     "The globe key cycles installed/pinned languages; this choice overrides the voice language." to "La tecla del globo recorre los idiomas instalados/fijados; esta elección tiene prioridad sobre el idioma de voz.",
@@ -1140,7 +1143,7 @@ private val esStrings: Map<String, String> = mapOf(
     "Verifying checksum and unpacking…" to "Verificando suma y descomprimiendo…",
     "Version %s" to "Versión %s",
     "Violet" to "Violeta",
-    "Voice bubble side" to "Lado de la burbuja de voz",
+    "Fan side" to "Lado del abanico de idiomas",
     "Voice keyboard" to "Teclado de voz",
     "Warm Sand" to "Arena cálida",
     "Word suggestions" to "Sugerencias de palabras",
@@ -1181,6 +1184,7 @@ private val esStrings: Map<String, String> = mapOf(
     "Tap to support Orb" to "Toca para apoyar a Orb",
     "Persian digits" to "Dígitos persas",
     "Show ۰۱۲۳۴۵۶۷۸۹ on Persian keyboards. Turn off for English digits." to "Mostrar ۰۱۲۳۴۵۶۷۸۹ en los teclados persas. Desactívalo para usar dígitos ingleses.",
+    "Show a tappable “Maybe:” suggestion for a misspelled word. It never changes your text automatically." to "Muestra una sugerencia tocable («Quizá: …») cuando una palabra parece mal escrita. Nunca cambia el texto automáticamente.",
 )
 
 private val frStrings: Map<String, String> = mapOf(
@@ -1367,7 +1371,7 @@ private val frStrings: Map<String, String> = mapOf(
     "Retry" to "Réessayer",
     "Retry download" to "Relancer le téléchargement",
     "Right" to "Droite",
-    "Right keeps the voice bubble under your right thumb (default)." to "Droite place la bulle vocale sous votre pouce droit (par défaut).",
+    "Right opens the language fan on your right thumb side (default)." to "Droite ouvre l'éventail des langues sous votre pouce droit (par défaut).",
     "SIL Open Font License 1.1 — Outfit" to "Licence SIL Open Font 1.1 — Outfit",
     "Search emoji" to "Rechercher un emoji",
     "Search packs, languages or codes" to "Cherchez paquets, langues ou codes",
@@ -1411,7 +1415,7 @@ private val frStrings: Map<String, String> = mapOf(
     "Tap for hands-free · release to stop" to "Touchez pour mains libres · relâchez pour arrêter",
     "Tap here, switch to Orb Voice, then hold the bubble to speak — or type and add emoji…" to "Touchez ici, passez à Orb Voice, puis maintenez la bulle pour parler — ou tapez et ajoutez des emojis…",
     "Tap space twice to insert a period and a space." to "Touchez espace deux fois pour insérer un point et un espace.",
-    "Tap the bubble to try again" to "Touchez la bulle pour réessayer",
+    "Tap here to try again" to "Touchez ici pour réessayer",
     "Teal" to "Bleu-vert",
     "The Orb palette: warm coral, magenta and violet." to "La palette Orb : corail chaud, magenta et violet.",
     "The globe key cycles installed/pinned languages; this choice overrides the voice language." to "La touche globe fait défiler les langues installées/épinglées ; ce choix prime sur la langue vocale.",
@@ -1433,7 +1437,7 @@ private val frStrings: Map<String, String> = mapOf(
     "Verifying checksum and unpacking…" to "Vérification de la somme et décompression…",
     "Version %s" to "Version %s",
     "Violet" to "Violet",
-    "Voice bubble side" to "Côté de la bulle vocale",
+    "Fan side" to "Côté de l'éventail des langues",
     "Voice keyboard" to "Clavier vocal",
     "Warm Sand" to "Sable chaud",
     "Word suggestions" to "Suggestions de mots",
@@ -1474,6 +1478,7 @@ private val frStrings: Map<String, String> = mapOf(
     "Tap to support Orb" to "Touchez pour soutenir Orb",
     "Persian digits" to "Chiffres persans",
     "Show ۰۱۲۳۴۵۶۷۸۹ on Persian keyboards. Turn off for English digits." to "Afficher ۰۱۲۳۴۵۶۷۸۹ sur les claviers persans. Désactivez pour des chiffres anglais.",
+    "Show a tappable “Maybe:” suggestion for a misspelled word. It never changes your text automatically." to "Affiche une suggestion tactile (« Peut-être : … ») pour un mot mal orthographié. Ne modifie jamais votre texte automatiquement.",
 )
 
 private val deStrings: Map<String, String> = mapOf(
@@ -1660,7 +1665,7 @@ private val deStrings: Map<String, String> = mapOf(
     "Retry" to "Erneut",
     "Retry download" to "Download erneut",
     "Right" to "Rechts",
-    "Right keeps the voice bubble under your right thumb (default)." to "Rechts legt die Sprachblase unter deinen rechten Daumen (Standard).",
+    "Right opens the language fan on your right thumb side (default)." to "Rechts öffnet den Sprachfächer auf der rechten Daumenseite (Standard).",
     "SIL Open Font License 1.1 — Outfit" to "SIL Open Font License 1.1 — Outfit",
     "Search emoji" to "Emoji suchen",
     "Search packs, languages or codes" to "Pakete, Sprachen oder Codes suchen",
@@ -1704,7 +1709,7 @@ private val deStrings: Map<String, String> = mapOf(
     "Tap for hands-free · release to stop" to "Tippen für Freisprechen · loslassen zum Stoppen",
     "Tap here, switch to Orb Voice, then hold the bubble to speak — or type and add emoji…" to "Hier tippen, zu Orb Voice wechseln, dann die Blase zum Sprechen halten – oder tippen und Emoji hinzufügen…",
     "Tap space twice to insert a period and a space." to "Zweimal Leertaste tippen für Punkt und Leerzeichen.",
-    "Tap the bubble to try again" to "Tippe auf die Blase, um es erneut zu versuchen",
+    "Tap here to try again" to "Tippe hier, um es erneut zu versuchen",
     "Teal" to "Petrol",
     "The Orb palette: warm coral, magenta and violet." to "Die Orb-Palette: warmes Korall, Magenta und Violett.",
     "The globe key cycles installed/pinned languages; this choice overrides the voice language." to "Die Globus-Taste wechselt durch installierte/angepinnte Sprachen; diese Wahl überschreibt die Sprachsprache.",
@@ -1726,7 +1731,7 @@ private val deStrings: Map<String, String> = mapOf(
     "Verifying checksum and unpacking…" to "Prüfsumme wird geprüft und entpackt…",
     "Version %s" to "Version %s",
     "Violet" to "Violett",
-    "Voice bubble side" to "Seite der Sprachblase",
+    "Fan side" to "Seite des Sprachfächers",
     "Voice keyboard" to "Sprachtastatur",
     "Warm Sand" to "Warmer Sand",
     "Word suggestions" to "Wortvorschläge",
@@ -1767,5 +1772,6 @@ private val deStrings: Map<String, String> = mapOf(
     "Tap to support Orb" to "Tippen, um Orb zu unterstützen",
     "Persian digits" to "Persische Ziffern",
     "Show ۰۱۲۳۴۵۶۷۸۹ on Persian keyboards. Turn off for English digits." to "۰۱۲۳۴۵۶۷۸۹ auf persischen Tastaturen anzeigen. Zum Ausschalten für englische Ziffern.",
+    "Show a tappable “Maybe:” suggestion for a misspelled word. It never changes your text automatically." to "Zeigt einen antippbaren „Vielleicht: …“-Vorschlag bei einem Tippfehler. Ändert deinen Text niemals automatisch.",
 )
 

@@ -6,6 +6,16 @@ data class VoiceHint(
     val tap: String,
     val support: String = "",
     val supportCta: String = "",
+    val listening: String = "",
+    val speakNow: String = "",
+    val finishing: String = "",
+    val composing: String = "",
+    val loadingEngine: String = "",
+    val loadingModel: String = "",
+    val problem: String = "",
+    val retry: String = "",
+    val touchReady: String = "",
+    val addModel: String = "",
 )
 
 /** Pure rule: the idle helper hint is shown only during the first 2 days after first use. */
@@ -37,10 +47,24 @@ class VoiceHintCatalog(private val loadAsset: (String) -> String?) {
             val lang = parts[0].trim().lowercase()
             val hold = parts[1].trim()
             val tap = parts[2].trim()
-            val support = parts.getOrNull(3)?.trim().orEmpty()
-            val supportCta = parts.getOrNull(4)?.trim().orEmpty()
             if (lang.isEmpty() || hold.isEmpty() || tap.isEmpty()) continue
-            hints[lang] = VoiceHint(hold, tap, support, supportCta)
+            fun field(i: Int) = parts.getOrNull(i)?.trim().orEmpty()
+            hints[lang] = VoiceHint(
+                hold = hold,
+                tap = tap,
+                support = field(3),
+                supportCta = field(4),
+                listening = field(5),
+                speakNow = field(6),
+                finishing = field(7),
+                composing = field(8),
+                loadingEngine = field(9),
+                loadingModel = field(10),
+                problem = field(11),
+                retry = field(12),
+                touchReady = field(13),
+                addModel = field(14),
+            )
         }
     }
 }

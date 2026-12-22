@@ -83,6 +83,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -103,6 +104,7 @@ import io.github.codingparsa.orb.ime.ImeCard
 import io.github.codingparsa.orb.ime.ImeController
 import io.github.codingparsa.orb.ime.ImeUiState
 import io.github.codingparsa.orb.keyboard.BackspaceRepeat
+import io.github.codingparsa.orb.keyboard.BidiText
 import io.github.codingparsa.orb.keyboard.HitBox
 import io.github.codingparsa.orb.keyboard.Emoji
 import io.github.codingparsa.orb.keyboard.EmojiCategory
@@ -538,18 +540,11 @@ private fun VoiceBar(
     val finishing = phase is DictationPhase.Finishing
     val active = state.active
     val keyboardHint = voiceHintCatalog.hintFor(quoteLanguage)
+    val keyboardRtl = quoteCatalog.isRtl(quoteLanguage)
+    val keyboardDirection = if (keyboardRtl) TextDirection.Rtl else TextDirection.Ltr
     val overlayState = remember { QuoteOverlayState() }
-    val bubble: @Composable () -> Unit = {
-        Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
-            VoiceBubble(
-                controller = controller,
-                phase = phase,
-                level = state.level,
-                enabled = recording || loading || finishing || state.active != null,
-                palette = palette,
-            )
-        }
-    }
+    val enabled = recording || loading || finishing || state.active != null
+    var pressed by remember { mutableStateOf(false) }
     val textBlock: @Composable RowScope.() -> Unit = {
         val idleHint = phase is DictationPhase.Idle && active != null
         val helperAllowed = remember { controller.helperHintAllowed() }
@@ -565,16 +560,21 @@ private fun VoiceBar(
                 }
             }
         }
-        val holdText = keyboardHint?.hold?.replace("%s", active?.nativeName.orEmpty())
-            ?: strings.f(
-                "Hold to speak · %s",
-                if (strings.locale == io.github.codingparsa.orb.i18n.AppLocale.ENGLISH) active?.name.orEmpty() else active?.nativeName.orEmpty(),
-            )
-        val tapText = keyboardHint?.tap ?: strings["Tap for hands-free · release to stop"]
-        val supportText = keyboardHint?.support?.takeIf { it.isNotBlank() }
-            ?: strings["Orb is free and private. If it helps you, buy me a coffee ☕"]
-        val supportCta = keyboardHint?.supportCta?.takeIf { it.isNotBlank() }
-            ?: strings["Tap to support Orb"]
+        fun hintOr(value: String?, fallback: String): String = value?.takeIf { it.isNotBlank() } ?: fallback
+        val holdText = BidiText.forRtl(
+            keyboardHint?.hold?.replace("%s", active?.nativeName.orEmpty())
+                ?: strings.f(
+                    "Hold to speak · %s",
+                    if (strings.locale == io.github.codingparsa.orb.i18n.AppLocale.ENGLISH) active?.name.orEmpty() else active?.nativeName.orEmpty(),
+                ),
+            keyboardRtl,
+        )
+        val tapText = BidiText.forRtl(
+            hintOr(keyboardHint?.tap, strings["Tap for hands-free · release to stop"]),
+            keyboardRtl,
+        )
+        val supportText = hintOr(keyboardHint?.support, strings["Orb is free and private. If it helps you, buy me a coffee ☕"])
+        val supportCta = hintOr(keyboardHint?.supportCta, strings["Tap to support Orb"])
         Column(Modifier.weight(1f)) {
             if (idleHint) {
                 Box(
@@ -585,7 +585,7 @@ private fun VoiceBar(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = holdText,
-                                style = MaterialTheme.typography.labelMedium,
+                                style = MaterialTheme.typography.labelMedium.copy(textDirection = keyboardDirection),
                                 color = palette.keyText,
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
@@ -594,7 +594,7 @@ private fun VoiceBar(
                             )
                             Text(
                                 text = tapText,
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodySmall.copy(textDirection = keyboardDirection),
                                 color = palette.hint,
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
@@ -619,17 +619,30 @@ private fun VoiceBar(
                     }
                 }
             } else {
+                val listening = hintOr(keyboardHint?.listening, strings["Listening…"])
+                val speakNow = hintOr(keyboardHint?.speakNow, strings["Speak now · tap or release to finish"])
+                val finishingText = hintOr(keyboardHint?.finishing, strings["Finishing…"])
+                val composingText = hintOr(keyboardHint?.composing, strings["Composing your words"])
+                val loadingEngine = hintOr(keyboardHint?.loadingEngine, strings["Getting the engine ready…"])
+                val loadingModel = hintOr(keyboardHint?.loadingModel, strings["On-device model loading"])
+                val problemText = hintOr(keyboardHint?.problem, strings["Dictation problem"])
+                val retryText = hintOr(keyboardHint?.retry, strings["Tap here to try again"])
+                val touchReady = hintOr(keyboardHint?.touchReady, strings["Touch typing ready"])
+                val addModel = hintOr(keyboardHint?.addModel, strings["Add a voice model to dictate"])
                 val (headline, sub) = when {
-                    recording -> strings["Listening…"] to (if (state.transcript.isBlank()) strings["Speak now · tap or release to finish"] else state.transcript)
-                    finishing -> strings["Finishing…"] to strings["Composing your words"]
-                    loading -> strings["Getting the engine ready…"] to strings["On-device model loading"]
-                    phase is DictationPhase.Error -> strings["Dictation problem"] to strings["Tap the bubble to try again"]
-                    state.active == null -> strings["Touch typing ready"] to strings["Add a voice model to dictate"]
+                    recording -> listening to (if (state.transcript.isBlank()) speakNow else state.transcript)
+                    finishing -> finishingText to composingText
+                    loading -> loadingEngine to loadingModel
+                    phase is DictationPhase.Error -> problemText to retryText
+                    state.active == null -> touchReady to addModel
                     else -> holdText to tapText
                 }
+                val transcriptShown = recording && state.transcript.isNotBlank()
+                val subRtl = if (transcriptShown) BidiText.containsRtl(sub) else keyboardRtl
+                val subDirection = if (subRtl) TextDirection.Rtl else TextDirection.Ltr
                 Text(
-                    text = headline,
-                    style = MaterialTheme.typography.labelMedium,
+                    text = BidiText.forRtl(headline, keyboardRtl),
+                    style = MaterialTheme.typography.labelMedium.copy(textDirection = keyboardDirection),
                     color = palette.keyText,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
@@ -637,8 +650,8 @@ private fun VoiceBar(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    text = sub,
-                    style = MaterialTheme.typography.bodySmall,
+                    text = BidiText.forRtl(sub, subRtl),
+                    style = MaterialTheme.typography.bodySmall.copy(textDirection = subDirection),
                     color = if (recording) palette.accent else palette.hint,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
@@ -683,53 +696,31 @@ private fun VoiceBar(
             }
         }
     }
-    Box(
-        modifier = Modifier.fillMaxWidth().height(barHeightDp.dp).clipToBounds(),
-    ) {
-        QuoteBarEffectOverlay(
-            state = overlayState,
-            palette = palette,
-            modifier = Modifier.matchParentSize(),
-        )
-        Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (voiceOnRight) {
-                textBlock()
-                quickVoiceBubbles()
-                Spacer(Modifier.width(2.dp))
-                bubble()
-            } else {
-                bubble()
-                Spacer(Modifier.width(2.dp))
-                quickVoiceBubbles()
-                textBlock()
-            }
-        }
+    val barShape = RoundedCornerShape(18.dp)
+    val barBackground = when {
+        recording -> palette.accent.copy(alpha = (0.12f + 0.18f * state.level.coerceIn(0f, 1f)))
+        loading || finishing -> palette.accent.copy(alpha = 0.10f)
+        pressed -> palette.accent.copy(alpha = 0.18f)
+        else -> palette.special.copy(alpha = 0.62f)
     }
-}
-
-@Composable
-private fun VoiceBubble(
-    controller: ImeController,
-    phase: DictationPhase,
-    level: Float,
-    enabled: Boolean,
-    palette: KeyboardPalette,
-) {
-    val strings = LocalOrbStrings.current
-    val recording = phase is DictationPhase.Recording
-    val loading = phase is DictationPhase.Loading || phase is DictationPhase.Finishing
-    var pressed by remember { mutableStateOf(false) }
-    val scale = if (pressed) 0.92f else 1f
+    val barBorder = if (recording || loading || finishing || pressed) {
+        palette.accent.copy(alpha = 0.75f)
+    } else {
+        palette.border.copy(alpha = 0.55f)
+    }
     Box(
         modifier = Modifier
-            .size(50.dp)
-            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .fillMaxWidth()
+            .height(barHeightDp.dp)
+            .padding(horizontal = 4.dp, vertical = 2.dp)
+            .clip(barShape)
+            .background(barBackground)
+            .border(1.dp, barBorder, barShape)
             .pointerInput(enabled) {
                 awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
+                    // Unconsumed only: tappable children (support slide, quick language bubbles)
+                    // keep their own clicks while the rest of the bar is a big mic button.
+                    val down = awaitFirstDown()
                     val before = controller.state.value
                     val wasRecording = before.phase is DictationPhase.Recording
                     pressed = true
@@ -754,74 +745,26 @@ private fun VoiceBubble(
                     if (released && !collapsedFan) controller.onBubbleRelease(wasRecording, SystemClock.elapsedRealtime() - start)
                 }
             }
-            .semantics { contentDescription = if (recording) strings["Stop dictation"] else strings["Start dictation"] },
-        contentAlignment = Alignment.Center,
+            .semantics {
+                contentDescription = if (recording) strings["Stop dictation"] else strings["Start dictation"]
+            },
     ) {
-        Canvas(Modifier.size(50.dp)) {
-            val c = center
-            val baseR = size.minDimension * 0.36f
-            val pulse = if (recording) 1f + 0.05f * level.coerceIn(0f, 1f) else 1f
-            val radius = baseR * pulse
-            if (enabled && (recording || loading)) {
-                val haloR = baseR * (if (recording) 1.55f + 0.35f * level.coerceIn(0f, 1f) else 1.35f)
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(palette.accent.copy(alpha = 0.38f), Color.Transparent),
-                        center = c,
-                        radius = haloR,
-                    ),
-                    radius = haloR,
-                    center = c,
-                )
-            }
-            drawCircle(
-                color = Color.Black.copy(alpha = 0.25f),
-                radius = radius,
-                center = Offset(c.x, c.y + radius * 0.12f),
-            )
-            if (enabled) {
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(OrbPeach, OrbCoral, OrbMagenta, OrbViolet),
-                        center = Offset(c.x - radius * 0.35f, c.y - radius * 0.4f),
-                        radius = radius * 1.9f,
-                    ),
-                    radius = radius,
-                    center = c,
-                )
+        QuoteBarEffectOverlay(
+            state = overlayState,
+            palette = palette,
+            modifier = Modifier.matchParentSize(),
+        )
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (voiceOnRight) {
+                textBlock()
+                quickVoiceBubbles()
             } else {
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color(0xFF6B6474), Color(0xFF3E3848)),
-                        center = c,
-                        radius = radius * 1.7f,
-                    ),
-                    radius = radius,
-                    center = c,
-                )
+                quickVoiceBubbles()
+                textBlock()
             }
-            if (loading) {
-                val ringR = radius + 4.dp.toPx()
-                drawArc(
-                    color = Color.White.copy(alpha = 0.9f),
-                    startAngle = 0f,
-                    sweepAngle = 110f,
-                    useCenter = false,
-                    topLeft = Offset(c.x - ringR, c.y - ringR),
-                    size = androidx.compose.ui.geometry.Size(ringR * 2f, ringR * 2f),
-                    style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round),
-                )
-            }
-        }
-        if (recording) {
-            Box(Modifier.size(13.dp).clip(RoundedCornerShape(4.dp)).background(Color.White))
-        } else {
-            Icon(
-                imageVector = OrbIcons.Mic,
-                contentDescription = null,
-                tint = Color.White.copy(alpha = if (enabled) 0.96f else 0.7f),
-                modifier = Modifier.size(22.dp),
-            )
         }
     }
 }
@@ -1071,6 +1014,7 @@ private fun TouchKeys(
     val scope = rememberCoroutineScope()
     val pressedRects = remember { mutableStateOf<Set<Int>>(emptySet()) }
     val swipeTrail = remember { mutableStateOf<List<Offset>>(emptyList()) }
+    var backspaceBoost by remember { mutableStateOf<Float?>(null) }
     var popup by remember { mutableStateOf<KeyPopupState?>(null) }
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -1136,6 +1080,7 @@ private fun TouchKeys(
                                     if (key.action == KeyAction.Backspace) {
                                         // Immediate first deletion, then hold-to-repeat with drag acceleration.
                                         pointer.handledOnDown = true
+                                        backspaceBoost = 0f
                                         flowOnKey(key)
                                         pointer.job = scope.launch {
                                             delay(BackspaceRepeat.LONG_PRESS_DELAY_MS)
@@ -1178,8 +1123,9 @@ private fun TouchKeys(
                                     val dx = change.position.x - state.downPos.x
                                     val dy = change.position.y - state.downPos.y
                                     if (key.action == KeyAction.Backspace) {
-                                        // Slide left while holding backspace to delete faster.
+                                        // Slide left while holding backspace to delete faster; the bar fills with the boost.
                                         state.dragLeftDp = (-dx / densityValue).coerceAtLeast(0f)
+                                        backspaceBoost = BackspaceRepeat.boostProgress(state.dragLeftDp)
                                     } else if (!state.swiping && swipeEnabled && key.isCharacter &&
                                         layout.composition == io.github.codingparsa.orb.keyboard.CompositionMode.NONE &&
                                         TouchGestureRules.shouldStartSwipe(
@@ -1211,6 +1157,9 @@ private fun TouchKeys(
                                     active.remove(id)
                                     pressedRects.value = active.values.map { it.rect.index }.toSet()
                                     val key = state.rect.key
+                                    if (key.action == KeyAction.Backspace && active.values.none { it.rect.key.action == KeyAction.Backspace }) {
+                                        backspaceBoost = null
+                                    }
                                     if (state.swiping) {
                                         if (TouchGestureRules.isCompleteSwipe(state.travelDp, state.path.size)) {
                                             val path = state.path
@@ -1293,6 +1242,32 @@ private fun TouchKeys(
                                 topLeft = Offset(rect.x.dp.toPx(), rect.y.dp.toPx()),
                                 size = Size(rect.w.dp.toPx(), rect.h.dp.toPx()),
                                 cornerRadius = corner,
+                            )
+                        }
+                    }
+                }
+                val boost = backspaceBoost
+                if (boost != null) {
+                    val backRect = rects.firstOrNull { it.key.action == KeyAction.Backspace }
+                    if (backRect != null) {
+                        val barHeight = 4.dp.toPx()
+                        val inset = 7.dp.toPx()
+                        val left = backRect.x.dp.toPx() + inset
+                        val top = (backRect.y + backRect.h).dp.toPx() - barHeight - 5.dp.toPx()
+                        val width = (backRect.w.dp.toPx() - inset * 2f).coerceAtLeast(barHeight)
+                        val barCorner = CornerRadius(barHeight / 2f, barHeight / 2f)
+                        drawRoundRect(
+                            color = palette.keyText.copy(alpha = 0.22f),
+                            topLeft = Offset(left, top),
+                            size = Size(width, barHeight),
+                            cornerRadius = barCorner,
+                        )
+                        if (boost > 0f) {
+                            drawRoundRect(
+                                color = palette.accent,
+                                topLeft = Offset(left, top),
+                                size = Size(width * boost, barHeight),
+                                cornerRadius = barCorner,
                             )
                         }
                     }
