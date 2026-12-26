@@ -12,16 +12,35 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   verify:
     name: Unit tests, real-engine host test, Android build & APK checks
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      version_name: ${{ steps.meta.outputs.version_name }}
+      version_code: ${{ steps.meta.outputs.version_code }}
+      tag: ${{ steps.meta.outputs.tag }}
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+
+      - name: Read app version and validate tag
+        id: meta
+        run: |
+          set -euo pipefail
+          line="$(scripts/release-version.sh)"
+          read -r version_name version_code <<<"$line"
+          echo "version_name=$version_name" >> "$GITHUB_OUTPUT"
+          echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version_name" >> "$GITHUB_OUTPUT"
+          echo "Orb v$version_name (versionCode $version_code)"
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$version_name" ]; then
+            echo "FAIL: tag $GITHUB_REF_NAME does not match app version v$version_name" >&2
+            exit 1
+          fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -70,14 +89,51 @@ jobs:
           python3 scripts/test_gen_catalog.py
           python3 scripts/test_keyboard_data.py
           python3 scripts/test_check_apk_16k.py
+          python3 scripts/test_store_docs.py
 
-      - name: Run Android lint, assemble debug + release APKs and instrumentation APK
-        run: ./gradlew :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease --console=plain --stacktrace
+      - name: Configure production release signing (tags only)
+        if: github.ref_type == 'tag'
+        env:
+          KEYSTORE_B64: ${{ secrets.ORB_RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ORB_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ORB_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ORB_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [ -n "$KEYSTORE_B64" ] || missing+=("ORB_RELEASE_KEYSTORE_BASE64")
+          [ -n "$STORE_PASSWORD" ] || missing+=("ORB_RELEASE_STORE_PASSWORD")
+          [ -n "$KEY_ALIAS" ] || missing+=("ORB_RELEASE_KEY_ALIAS")
+          [ -n "$KEY_PASSWORD" ] || missing+=("ORB_RELEASE_KEY_PASSWORD")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "FAIL: missing repository secrets: ${missing[*]}" >&2
+            exit 1
+          fi
+          umask 077
+          KEYSTORE_FILE="$RUNNER_TEMP/orb-release.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_FILE"
+          {
+            echo "ORB_RELEASE_STORE_FILE=$KEYSTORE_FILE"
+            echo "ORB_RELEASE_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "ORB_RELEASE_KEY_ALIAS=$KEY_ALIAS"
+            echo "ORB_RELEASE_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "ORB_REQUIRE_RELEASE_SIGNING=true"
+          } >> "$GITHUB_ENV"
+
+      - name: Run Android lint, assemble debug + release APKs, Play AAB and instrumentation APK
+        run: ./gradlew :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease :app:bundleRelease --console=plain --stacktrace
 
       - name: Static APK verification (debug + release, including 16 KB ELF/ZIP alignment)
         run: |
           scripts/verify-apk.sh app/build/outputs/apk/debug/app-debug.apk
           scripts/verify-apk.sh app/build/outputs/apk/release/app-release.apk
+
+      - name: Verify production-signed store artifacts (tags only)
+        if: github.ref_type == 'tag'
+        run: scripts/verify-release-artifacts.sh app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab
+
+      - name: Release script tests (fail-fast signing validation and cert checks)
+        run: scripts/test_release_scripts.sh
 
       - name: Stage debug, release and instrumentation APK artifacts
         run: |
@@ -91,8 +147,29 @@ jobs:
       - name: Upload debug + release + instrumentation APK artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: orb-voice-v1.3.0-apks
+          name: orb-voice-${{ steps.meta.outputs.tag }}-apks
           path: /tmp/orb-artifact/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Stage store release APK/AAB and checksums
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/orb-release
+          mkdir -p /tmp/orb-release
+          VER="${{ steps.meta.outputs.version_name }}"
+          cp app/build/outputs/apk/release/app-release.apk "/tmp/orb-release/orb-voice-v${VER}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "/tmp/orb-release/orb-voice-v${VER}.aab"
+          cd /tmp/orb-release
+          sha256sum "orb-voice-v${VER}.apk" "orb-voice-v${VER}.aab" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          ls -l
+
+      - name: Upload store release APK/AAB artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: orb-voice-${{ steps.meta.outputs.tag }}-release
+          path: /tmp/orb-release/
           if-no-files-found: error
           retention-days: 14
 
@@ -132,7 +209,7 @@ jobs:
       - name: Download APKs built by verify job
         uses: actions/download-artifact@v8
         with:
-          name: orb-voice-v1.3.0-apks
+          name: orb-voice-${{ needs.verify.outputs.tag }}-apks
           path: /tmp/orb/apks
 
       - name: Enable KVM
@@ -321,3 +398,56 @@ jobs:
           path: /tmp/orb/logs
           if-no-files-found: warn
           retention-days: 14
+
+  release:
+    name: Publish GitHub Release artifacts
+    if: github.ref_type == 'tag'
+    needs: [verify, device]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download store release artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: orb-voice-${{ needs.verify.outputs.tag }}-release
+          path: /tmp/orb-release
+
+      - name: Verify checksums and tag
+        env:
+          EXPECTED_TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          set -euo pipefail
+          [ "$GITHUB_REF_NAME" = "$EXPECTED_TAG" ] || { echo "FAIL: tag $GITHUB_REF_NAME != expected $EXPECTED_TAG" >&2; exit 1; }
+          cd /tmp/orb-release
+          sha256sum -c SHA256SUMS
+          ls -l
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION_NAME: ${{ needs.verify.outputs.version_name }}
+          VERSION_CODE: ${{ needs.verify.outputs.version_code }}
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          set -euo pipefail
+          APK="/tmp/orb-release/orb-voice-v${VERSION_NAME}.apk"
+          AAB="/tmp/orb-release/orb-voice-v${VERSION_NAME}.aab"
+          SUMS="/tmp/orb-release/SHA256SUMS"
+          NOTES="Orb Voice ${TAG} (versionCode ${VERSION_CODE}) — production-signed store artifacts.
+
+          - orb-voice-v${VERSION_NAME}.apk — upload to Bazaar and Myket
+          - orb-voice-v${VERSION_NAME}.aab — upload to Google Play
+          - SHA256SUMS — checksums for both files
+
+          Signing: these artifacts are signed with the private production key (see docs/store/README.md).
+          Pre-release builds signed with the old public prerelease key cannot update over these installs; uninstall once before installing.
+          Google Play App Signing re-signs Play installs with Google's app signing key, so Play installs and Bazaar/Myket APK installs do not update over each other."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" "$AAB" "$SUMS" --clobber
+            gh release edit "$TAG" --title "Orb Voice ${TAG}" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$APK" "$AAB" "$SUMS" --title "Orb Voice ${TAG}" --notes "$NOTES" --verify-tag
+          fi

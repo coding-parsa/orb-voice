@@ -11,6 +11,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APK="${1:-$ROOT/app/build/outputs/apk/debug/app-debug.apk}"
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 AAPT2="${ORB_AAPT2:-$SDK/build-tools/36.0.0/aapt2}"
+VERSION_LINE="$("$ROOT/scripts/release-version.sh")"
+read -r EXPECTED_VERSION_NAME EXPECTED_VERSION_CODE <<<"$VERSION_LINE"
 PKG="io.github.codingparsa.orb.debug"
 
 if [ ! -f "$APK" ]; then
@@ -29,16 +31,18 @@ trap 'rm -rf "$TMP"' EXIT
 "$AAPT2" dump permissions "$APK" > "$TMP/permissions.txt"
 "$AAPT2" dump xmltree "$APK" --file AndroidManifest.xml > "$TMP/manifest.txt"
 
-if grep -q "^package: name='io.github.codingparsa.orb.debug' versionCode='21' versionName='1.3.0-debug'" "$TMP/badging.txt"; then
+if grep -q "^package: name='io.github.codingparsa.orb.debug' versionCode='${EXPECTED_VERSION_CODE}' versionName='${EXPECTED_VERSION_NAME}-debug'" "$TMP/badging.txt"; then
     PKG="io.github.codingparsa.orb.debug"
-elif grep -q "^package: name='io.github.codingparsa.orb' versionCode='21' versionName='1.3.0'" "$TMP/badging.txt"; then
+    EXPECTED_BADGE_VERSION="${EXPECTED_VERSION_NAME}-debug"
+elif grep -q "^package: name='io.github.codingparsa.orb' versionCode='${EXPECTED_VERSION_CODE}' versionName='${EXPECTED_VERSION_NAME}'" "$TMP/badging.txt"; then
     PKG="io.github.codingparsa.orb"
+    EXPECTED_BADGE_VERSION="$EXPECTED_VERSION_NAME"
 else
-    echo "FAIL: unexpected package/version" >&2
-    cat "$TMP/badging.txt" | head -1 >&2
+    echo "FAIL: unexpected package/version (expected ${EXPECTED_VERSION_NAME} code ${EXPECTED_VERSION_CODE} or debug variant)" >&2
+    head -1 "$TMP/badging.txt" >&2
     exit 1
 fi
-echo "ok: package $PKG, version 1.3.0 (build $(grep -o "versionName='[^']*'" "$TMP/badging.txt" | head -1)), versionCode 21"
+echo "ok: package $PKG, version $EXPECTED_BADGE_VERSION (build $(grep -o "versionName='[^']*'" "$TMP/badging.txt" | head -1)), versionCode $EXPECTED_VERSION_CODE"
 
 grep -q "^minSdkVersion:'26'$" "$TMP/badging.txt" || { echo "FAIL: minSdkVersion is not 26" >&2; exit 1; }
 grep -q "^targetSdkVersion:'36'$" "$TMP/badging.txt" || { echo "FAIL: targetSdkVersion is not 36" >&2; exit 1; }

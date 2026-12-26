@@ -6,6 +6,41 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val releaseSigningEnvNames = listOf(
+    "ORB_RELEASE_STORE_FILE",
+    "ORB_RELEASE_STORE_PASSWORD",
+    "ORB_RELEASE_KEY_ALIAS",
+    "ORB_RELEASE_KEY_PASSWORD",
+)
+val releaseSigningValues = releaseSigningEnvNames.map { name ->
+    name to providers.environmentVariable(name).orNull?.takeIf { it.isNotBlank() }
+}
+val missingReleaseSigning = releaseSigningValues.filter { it.second == null }.map { it.first }
+val hasReleaseSigning = missingReleaseSigning.isEmpty()
+val hasPartialReleaseSigning = !hasReleaseSigning && missingReleaseSigning.size < releaseSigningEnvNames.size
+val requireReleaseSigning =
+    providers.environmentVariable("ORB_REQUIRE_RELEASE_SIGNING").orNull.equals("true", ignoreCase = true)
+
+if (hasPartialReleaseSigning) {
+    throw GradleException(
+        "Incomplete production release signing env; missing: ${missingReleaseSigning.joinToString(", ")}. " +
+            "Set all of ${releaseSigningEnvNames.joinToString(", ")} or none (prerelease fallback).",
+    )
+}
+if (requireReleaseSigning && !hasReleaseSigning) {
+    throw GradleException(
+        "ORB_REQUIRE_RELEASE_SIGNING=true but production release signing env is missing: " +
+            missingReleaseSigning.joinToString(", "),
+    )
+}
+if (hasReleaseSigning) {
+    val storePath = releaseSigningValues.first { it.first == "ORB_RELEASE_STORE_FILE" }.second!!
+    val releaseStoreFile = rootProject.file(storePath)
+    if (!releaseStoreFile.isFile) {
+        throw GradleException("ORB_RELEASE_STORE_FILE does not exist: $releaseStoreFile")
+    }
+}
+
 android {
     namespace = "io.github.codingparsa.orb"
     compileSdk = 36
@@ -80,8 +115,9 @@ android {
             enableV3Signing = true
         }
         create("prerelease") {
-            // Public pre-release signing key committed to the repo so CI builds update each other.
-            // This is NOT a production key; configure a private keystore before any store release.
+            // Public pre-release signing key committed to the repo so CI/dev builds update each other.
+            // Used only as a fallback when the private production signing env is absent; never use
+            // prerelease-signed artifacts for store uploads.
             storeFile = rootProject.file("keystore/orb-prerelease.jks")
             storePassword = "orbprerelease"
             keyAlias = "orb"
@@ -89,6 +125,18 @@ android {
             enableV1Signing = true
             enableV2Signing = true
             enableV3Signing = true
+        }
+        if (hasReleaseSigning) {
+            create("release") {
+                // Private production key supplied via env/GitHub Secrets; never committed.
+                storeFile = rootProject.file(releaseSigningValues.first { it.first == "ORB_RELEASE_STORE_FILE" }.second!!)
+                storePassword = releaseSigningValues.first { it.first == "ORB_RELEASE_STORE_PASSWORD" }.second
+                keyAlias = releaseSigningValues.first { it.first == "ORB_RELEASE_KEY_ALIAS" }.second
+                keyPassword = releaseSigningValues.first { it.first == "ORB_RELEASE_KEY_PASSWORD" }.second
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
         }
     }
 
@@ -98,9 +146,17 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
-            // Distributed v0.2+ artifacts are non-debuggable, minified builds signed with the
-            // committed pre-release key (faster Compose/ART execution than the debuggable CI build).
-            signingConfig = signingConfigs.getByName("prerelease")
+            // Store/local production builds use the private production key from env. Without it,
+            // dev/PR builds fall back to the committed prerelease key (never for store uploads).
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                logger.warn(
+                    "WARNING: production release signing env not set; release artifacts use the " +
+                        "public prerelease key and must not be uploaded to stores.",
+                )
+                signingConfigs.getByName("prerelease")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

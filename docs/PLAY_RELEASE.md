@@ -1,3 +1,9 @@
+> **Historical v1.3.0 checklist (prerelease-key-signed).** Production releases
+> for Google Play, Myket and Bazaar now follow
+> [`docs/store/README.md`](store/README.md): private production key, one APK
+> for Bazaar/Myket, AAB for Play, tag-driven CI artifacts. The notes below
+> record the original v1.3.0 build signed with the public prerelease key.
+
 # Google Play release checklist (Orb Voice 1.3.0)
 
 Package: `io.github.codingparsa.orb` · Version: `1.3.0` (versionCode 21) ·
