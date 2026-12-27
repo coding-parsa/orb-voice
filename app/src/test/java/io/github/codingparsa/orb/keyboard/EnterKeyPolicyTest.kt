@@ -7,8 +7,18 @@ class EnterKeyPolicyTest {
     @Test
     fun multilineEditorsAlwaysInsertNewlineEvenWhenAnImeActionIsSet() {
         for (action in 0..7) {
+            if (action == 2 || action == 3) continue
             assertEquals(EnterAction.NEWLINE, EnterKeyPolicy.resolve(multiline = true, maskedImeAction = action))
         }
+    }
+
+    @Test
+    fun multilineSearchAndGoFieldsKeepTheirExplicitNavigationAction() {
+        // The Google app search bar reports TYPE_TEXT_FLAG_MULTI_LINE together with
+        // imeOptions=IME_ACTION_SEARCH (0x10000003), and must still search on Enter.
+        assertEquals(EnterAction.SEARCH, EnterKeyPolicy.resolve(multiline = true, maskedImeAction = 3))
+        assertEquals(EnterAction.SEARCH, EnterKeyPolicy.resolve(multiline = true, maskedImeAction = 0x10000003 and 0xff))
+        assertEquals(EnterAction.GO, EnterKeyPolicy.resolve(multiline = true, maskedImeAction = 2))
     }
 
     @Test

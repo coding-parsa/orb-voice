@@ -164,6 +164,14 @@ object OrbIcons {
         icon("Enter", "M19,7v4H7.83l2.59,-2.59L9,7l-5,5 5,5 1.41,-1.41L7.83,13H21V7z")
     }
 
+    val Send: ImageVector by lazy {
+        icon("Send", "M2.01,21L23,12 2.01,3 2,10l15,2 -15,2z")
+    }
+
+    val Next: ImageVector by lazy {
+        icon("Next", "M6,18l8.5,-6L6,6v12zM16,6v12h2V6h-2z")
+    }
+
     val Backspace: ImageVector by lazy {
         icon(
             "Backspace",

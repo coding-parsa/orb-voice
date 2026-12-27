@@ -160,6 +160,15 @@ class KeyboardControllerTest {
     }
 
     @Test
+    fun detachingEditorResetsStaleEnterAction() {
+        val h = Harness(editor = FakeKeyboardEditor(enterAction = EnterAction.SEARCH))
+        val c = controller(h)
+        assertEquals(EnterAction.SEARCH, c.state.value.enterAction)
+        c.onEditorDetached()
+        assertEquals(EnterAction.NEWLINE, c.state.value.enterAction)
+    }
+
+    @Test
     fun enterPerformsEditorActionAndCommitsWord() {
         val h = Harness(editor = FakeKeyboardEditor(enterAction = EnterAction.SEARCH))
         val c = controller(h)
@@ -186,13 +195,17 @@ class KeyboardControllerTest {
         assertEquals(KeyboardPanel.SYMBOLS, c.state.value.panel)
         c.onKey(KeyboardLayouts.symbolsRows(0).flatten().first { (it.action as? KeyAction.Char)?.text == "!" })
         assertEquals("hi!", h.editor.text.toString())
-        // Toggle to the second symbol page and back.
+        // Row-3 toggle switches symbols <-> extra symbols; bottom 1234/!?# switches to numeric page.
         assertEquals(0, c.state.value.symbolsPage)
-        c.onKey(KeyboardLayouts.symbolsBottomRow(0).first { it.action == KeyAction.SymbolsPage })
+        c.onKey(KeyboardLayouts.symbolsRows(0).flatten().first { it.action == KeyAction.SymbolsPage })
         assertEquals(1, c.state.value.symbolsPage)
         c.onKey(KeyboardLayouts.symbolsRows(1).flatten().first { (it.action as? KeyAction.Char)?.text == "€" })
         assertEquals("hi!€", h.editor.text.toString())
-        c.onKey(KeyboardLayouts.symbolsBottomRow(1).first { it.action == KeyAction.SymbolsPage })
+        c.onKey(KeyboardLayouts.symbolsRows(1).flatten().first { it.action == KeyAction.SymbolsPage })
+        assertEquals(0, c.state.value.symbolsPage)
+        c.onKey(KeyboardLayouts.symbolsBottomRow(0).first { it.action == KeyAction.NumberPad })
+        assertEquals(2, c.state.value.symbolsPage)
+        c.onKey(KeyboardLayouts.symbolsBottomRow(2).first { it.action == KeyAction.NumberPad })
         assertEquals(0, c.state.value.symbolsPage)
         c.onKey(KeyboardLayouts.symbolsBottomRow(0).first { it.action == KeyAction.Letters })
         assertEquals(KeyboardPanel.KEYS, c.state.value.panel)
@@ -225,7 +238,7 @@ class KeyboardControllerTest {
         val h = Harness(editor = FakeKeyboardEditor(enterAction = EnterAction.SEARCH))
         val c = controller(h)
         c.onKey(KeyboardLayouts.latin.bottomRow.first { it.action == KeyAction.Symbols })
-        c.onKey(KeyboardLayouts.symbolsBottomRow(0).first { it.action == KeyAction.SymbolsPage })
+        c.onKey(KeyboardLayouts.symbolsRows(0).flatten().first { it.action == KeyAction.SymbolsPage })
         assertEquals(1, c.state.value.symbolsPage)
         c.onKey(KeyboardLayouts.symbolsBottomRow(1).first { it.action == KeyAction.Enter })
         assertEquals(listOf(EnterAction.SEARCH), h.editor.performedEnters)

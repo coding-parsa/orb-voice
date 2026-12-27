@@ -1,22 +1,42 @@
-# Orb — real-device test checklist (v1.3.0 quote cleanup)
+# Orb — real-device test checklist (v1.4.0 Gboard key grid + Enter Search)
 
-> **Status: v1.3.0 quote-content cleanup passed automated checks; on-device
-> visual quote smoke was blocked by the phone PIN lock screen this round
-> (v1.2.0 loops/language-pins and v1.1.x visual/suggestions checks had passed
-> on the physical Redmi Note 10 Pro, Android 13, API 33, arm64-v8a).**
-> Local verification on 2026-12-22: release v1.3.0 (versionCode 21) installed
-> via adb; quote decks reduced 140,683 → 125,711 after removing religious
-> figures/content across all 72 decks and line-by-line culling 1,207 bad
-> Persian machine translations (Persian 5,403 → 3,560). Automated checks: 250
-> JVM tests, 250/250 host tests, lint 0 errors / 30 warnings, script tests,
-> debug/release APK + AAB verification. Remaining owner checks (visual quote
-> rotation on device, other apps, photo background, rotation/split-screen,
-> API 26–30 blur fallback, all 25 layouts, haptics feel) remain open.
+> **Status: v1.4.0 Gboard-matched key grid, symbol pages, numeric keypad and
+> Enter-as-Search passed automated checks and were verified on the physical
+> Redmi Note 10 Pro (Android 13, API 33, arm64-v8a, 1080×2400 @440 dpi).**
+> Local verification on 2026-12-27: 259 JVM tests pass, 259/259 host tests
+> pass, lint 0 errors / 37 warnings, production-signed APK/AAB verified with
+> production certificate `16de3a4a…d9f7ca`; key-grid rows align within ≤1 px
+> vertically and ≤2 px horizontally versus Gboard reference screenshots;
+> Google search bar Enter shows Search magnifier and performs
+> `IME_ACTION_SEARCH`; Persian layout rows are 11/11/10; symbol pages 0/1 and
+> numeric page render/navigate/input correctly. Remaining owner checks
+> (cross-app typing beyond checked fields, photo background, rotation/
+> split-screen, API 26–30 blur fallback, all 25 layouts on device, haptics
+> feel) remain open.
 
 Use this checklist on at least one ARM Android 8.0+ phone before treating the
 pre-release as production-ready. Copy the results table into the release notes
 or open an issue with failures.
 
+
+## v1.4.0 — Gboard key grid, symbols & Enter Search checks (agent pass 2026-12-27)
+
+- [x] English QWERTY main layout matches Gboard grid: 10/9/7+Shift/Backspace
+      rows, row 2 centered with equal key width, Shift/Backspace 1.5 columns,
+      bottom row `?123 1.5 / Emoji 1 / Globe 1 / Space 4 / . 1 / Enter 1.5`.
+- [x] Persian primary layout matches Gboard: 11/11/10 rows including ژ and چ,
+      1-column Backspace, bottom row aligns with Gboard period/Enter.
+- [x] Key-grid borders/centers measured against Gboard screenshots within
+      ≤1 px vertically and ≤2 px horizontally; bottom row pitched at same
+      bottom-anchored screen coordinates.
+- [x] Google search bar (`TYPE_TEXT_FLAG_MULTI_LINE` + `IME_ACTION_SEARCH`)
+      shows the magnifier Enter key and sends `performEditorAction(SEARCH)`.
+- [x] Symbol page 0 (`?123`), extra symbols page 1 (`=\<`/`?123`), and numeric
+      keypad (`12/34`/`!?#`) render and navigate like Gboard; numeric `1+2`
+      typed then cleared on device.
+- [x] Orb voice/quote bar, themes, fonts and icons preserved.
+- [x] Gboard temporary Persian language added for reference was removed; Orb
+      restored as default IME with Persian active.
 
 ## v1.3.0 — quote content cleanup checks (new)
 

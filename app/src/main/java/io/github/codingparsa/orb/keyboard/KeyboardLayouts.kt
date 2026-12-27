@@ -7,37 +7,58 @@ import kotlin.math.ceil
  * language code in `catalog.json` resolves to a layout here (enforced by unit tests).
  */
 object KeyboardLayouts {
-    private val shiftKey = KeySpec("⇧", KeyAction.Shift, weight = 1.4f, modifier = true)
-    private val backspaceKey = KeySpec("⌫", KeyAction.Backspace, weight = 1.4f, modifier = true)
+    private val shiftKey = KeySpec("⇧", KeyAction.Shift, weight = 1.5f, modifier = true)
+    private val backspaceKey = KeySpec("⌫", KeyAction.Backspace, weight = 1.5f, modifier = true)
+    private val narrowBackspaceKey = KeySpec("⌫", KeyAction.Backspace, weight = 1f, modifier = true)
 
     private val bottomRow: List<KeySpec> = listOf(
-        KeySpec("?123", KeyAction.Symbols, weight = 1.35f, modifier = true),
+        KeySpec("?123", KeyAction.Symbols, weight = 1.5f, modifier = true),
         KeySpec("☺", KeyAction.Emoji, weight = 1f, modifier = true),
         KeySpec("🌐", KeyAction.LanguageSwitch, weight = 1f, modifier = true),
-        KeySpec("space", KeyAction.Space, weight = 4.2f, modifier = true),
-        KeySpec(".", KeyAction.Char("."), weight = 0.9f),
-        KeySpec("⏎", KeyAction.Enter, weight = 1.45f, modifier = true),
+        KeySpec("space", KeyAction.Space, weight = 4f, modifier = true),
+        KeySpec(".", KeyAction.Char("."), weight = 1f),
+        KeySpec("⏎", KeyAction.Enter, weight = 1.5f, modifier = true),
+    )
+
+    private val arrowBackspace = KeySpec("⌫", KeyAction.Backspace, weight = 1.5f, modifier = true)
+
+    /** Gboard-style numeric keypad page: tall operator column, 1-9 grid, right column, bottom row. */
+    data class NumericPageSpec(
+        val operators: List<String>,
+        val rows: List<List<KeySpec>>,
+        val bottomRow: List<KeySpec>,
     )
 
     val symbolsBottomRow: List<KeySpec> get() = symbolsBottomRow(0, "en")
 
-    fun symbolsBottomRow(page: Int, languageCode: String? = "en"): List<KeySpec> {
+    fun symbolsBottomRow(page: Int, languageCode: String? = "en", localDigits: Boolean = true): List<KeySpec> {
+        if (page == 2) return numericPage(languageCode, localDigits).bottomRow
         val profile = symbolProfile(languageCode)
+        val lettersLabel = if (profile.arabicScript) "ابپ" else "ABC"
         val commaKey = if (profile.arabicScript) {
-            KeySpec("،", KeyAction.Char("،"), weight = 0.85f, popups = listOf(","))
+            KeySpec("،", KeyAction.Char("،"), weight = 1f, popups = listOf(","))
         } else {
-            KeySpec(",", KeyAction.Char(","), weight = 0.85f)
+            KeySpec(",", KeyAction.Char(","), weight = 1f)
         }
-        return listOf(
-            KeySpec("ABC", KeyAction.Letters, weight = 1.25f, modifier = true),
-            KeySpec(if (page == 1) "123" else "#+=", KeyAction.SymbolsPage, weight = 1.1f, modifier = true),
-            commaKey,
-            KeySpec("☺", KeyAction.Emoji, weight = 0.85f, modifier = true),
-            KeySpec("🌐", KeyAction.LanguageSwitch, weight = 0.85f, modifier = true),
-            KeySpec("space", KeyAction.Space, weight = 3.4f, modifier = true),
-            KeySpec(".", KeyAction.Char("."), weight = 0.8f),
-            KeySpec("⏎", KeyAction.Enter, weight = 1.25f, modifier = true),
-        )
+        val periodKey = KeySpec(".", KeyAction.Char("."), weight = 1f)
+        val lettersKey = KeySpec(lettersLabel, KeyAction.Letters, weight = 1.5f, modifier = true)
+        val numberPadKey = KeySpec("12\n34", KeyAction.NumberPad, weight = 1f, modifier = true)
+        val spaceKey = KeySpec("space", KeyAction.Space, weight = 4f, modifier = true)
+        val enterKey = KeySpec("⏎", KeyAction.Enter, weight = 1.5f, modifier = true)
+        return if (page == 1) {
+            val left = if (profile.arabicScript) "«" else "<"
+            val right = if (profile.arabicScript) "»" else ">"
+            listOf(
+                lettersKey,
+                KeySpec(left, KeyAction.Char(left), weight = 1f),
+                numberPadKey,
+                spaceKey,
+                KeySpec(right, KeyAction.Char(right), weight = 1f),
+                enterKey,
+            )
+        } else {
+            listOf(lettersKey, commaKey, numberPadKey, spaceKey, periodKey, enterKey)
+        }
     }
 
     val symbolsRows: List<List<KeySpec>> get() = symbolsRows(0, "en", true)
@@ -71,15 +92,16 @@ object KeyboardLayouts {
         }
     }
 
-    private fun digitKeys(profile: SymbolProfile, useLocalDigits: Boolean): List<KeySpec> {
+    private fun digitKey(profile: SymbolProfile, useLocalDigits: Boolean, index: Int, weight: Float = 1f): KeySpec {
         val primary = if (useLocalDigits) profile.localDigits else profile.latinDigits
         val alternate = if (useLocalDigits) profile.latinDigits else profile.localDigits
-        val hasAlternate = primary != alternate
-        return primary.mapIndexed { index, ch ->
-            val alt = if (hasAlternate) listOf(alternate[index].toString()) else emptyList()
-            KeySpec(label = ch.toString(), action = KeyAction.Char(ch.toString()), popups = alt)
-        }
+        val ch = primary[index].toString()
+        val popups = if (primary != alternate) listOf(alternate[index].toString()) else emptyList()
+        return KeySpec(label = ch, action = KeyAction.Char(ch), weight = weight, popups = popups)
     }
+
+    private fun digitKeys(profile: SymbolProfile, useLocalDigits: Boolean): List<KeySpec> =
+        (0..9).map { digitKey(profile, useLocalDigits, it) }
 
     fun symbolsRows(
         page: Int,
@@ -87,33 +109,93 @@ object KeyboardLayouts {
         localDigits: Boolean = true,
     ): List<List<KeySpec>> {
         val profile = symbolProfile(languageCode)
+        if (page == 2) return numericPage(languageCode, localDigits).rows
         if (page == 1) {
-            val row1 = if (profile.arabicScript) "~`|•√π÷×±٪%" else "~`|•√π÷×±‰%"
-            val row3 = if (profile.arabicScript) "©®™✓[]<>؛" else "©®™✓[]<>§"
+            val row1 = "~`|•√π÷×§Δ"
+            val row2 = if (profile.arabicScript) "£¥$¢^°={}\\" else "£¢€¥^°={}\\"
+            val row3 = listOf(
+                KeySpec("?123", KeyAction.SymbolsPage, weight = 1.5f, modifier = true),
+            ) + charKeys(
+                "%©®™✓[]",
+                if (profile.arabicScript) mapOf("%" to listOf("٪")) else emptyMap(),
+            ) + listOf(arrowBackspace)
             return listOf(
-                charKeys(if (profile.cyrillicExtra) row1 + "№" else row1, emptyMap()),
-                charKeys("£¢€¥^°={}\\", emptyMap()),
-                charKeys(row3, emptyMap()) + backspaceKey,
+                charKeys(row1, emptyMap()),
+                charKeys(row2, emptyMap()),
+                row3,
             )
         }
-        val lastRow = when {
-            profile.arabicScript -> charKeys(
-                "*\"'«»!؟،؛:",
-                mapOf(
-                    "؟" to listOf("?"),
-                    "،" to listOf(","),
-                    "؛" to listOf(";"),
-                    "«" to listOf("\""),
-                    "»" to listOf("\""),
-                ),
-            )
-            profile.spanish -> charKeys("*\"':;!?¿¡", mapOf("¿" to listOf("?"), "¡" to listOf("!")))
-            else -> charKeys("*\"':;!?", emptyMap())
+        val row2 = when {
+            profile.arabicScript -> "@#؟_&-+()،"
+            else -> "@#\$_&-+()/"
+        }
+        val row3Chars = when {
+            profile.arabicScript -> "/«»:؛!؟"
+            profile.spanish -> "*\"':;¿¡"
+            else -> "*\"':;!?"
+        }
+        val row3Popups = when {
+            profile.arabicScript -> mapOf("؟" to listOf("?"), "،" to listOf(","), "؛" to listOf(";"))
+            profile.spanish -> mapOf("¿" to listOf("?"), "¡" to listOf("!"))
+            else -> emptyMap()
         }
         return listOf(
             digitKeys(profile, localDigits),
-            charKeys("@#\$_&-+()/", emptyMap()),
-            lastRow + backspaceKey,
+            charKeys(row2, if (profile.arabicScript) mapOf("،" to listOf(",")) else emptyMap()),
+            listOf(
+                KeySpec("=\\<", KeyAction.SymbolsPage, weight = 1.5f, modifier = true),
+            ) + charKeys(row3Chars, row3Popups) + listOf(arrowBackspace),
+        )
+    }
+
+    fun numericPage(languageCode: String? = "en", localDigits: Boolean = true): NumericPageSpec {
+        val profile = symbolProfile(languageCode)
+        val numberWeight = 7f / 3f
+        val percentKey = KeySpec(
+            "%",
+            KeyAction.Char("%"),
+            weight = 1.5f,
+            popups = if (profile.arabicScript) listOf("٪") else emptyList(),
+        )
+        val rows = listOf(
+            listOf(
+                digitKey(profile, localDigits, 0, numberWeight),
+                digitKey(profile, localDigits, 1, numberWeight),
+                digitKey(profile, localDigits, 2, numberWeight),
+                percentKey,
+            ),
+            listOf(
+                digitKey(profile, localDigits, 3, numberWeight),
+                digitKey(profile, localDigits, 4, numberWeight),
+                digitKey(profile, localDigits, 5, numberWeight),
+                KeySpec("space", KeyAction.Space, weight = 1.5f, modifier = true),
+            ),
+            listOf(
+                digitKey(profile, localDigits, 6, numberWeight),
+                digitKey(profile, localDigits, 7, numberWeight),
+                digitKey(profile, localDigits, 8, numberWeight),
+                arrowBackspace,
+            ),
+        )
+        val lettersLabel = if (profile.arabicScript) "ابپ" else "ABC"
+        val commaKey = if (profile.arabicScript) {
+            KeySpec("،", KeyAction.Char("،"), weight = 1f, popups = listOf(","))
+        } else {
+            KeySpec(",", KeyAction.Char(","), weight = 1f)
+        }
+        val bottomRow = listOf(
+            KeySpec(lettersLabel, KeyAction.Letters, weight = 1.5f, modifier = true),
+            commaKey,
+            KeySpec("!?#", KeyAction.NumberPad, weight = 4f / 3f, modifier = true),
+            digitKey(profile, localDigits, 9, numberWeight),
+            KeySpec("=", KeyAction.Char("="), weight = 4f / 3f),
+            KeySpec(".", KeyAction.Char("."), weight = 1f),
+            KeySpec("⏎", KeyAction.Enter, weight = 1.5f, modifier = true),
+        )
+        return NumericPageSpec(
+            operators = listOf("+", "-", "*", "/"),
+            rows = rows,
+            bottomRow = bottomRow,
         )
     }
 
@@ -244,8 +326,12 @@ object KeyboardLayouts {
         if (rows.isEmpty()) return rows
         val out = rows.toMutableList()
         val last = out.last().toMutableList()
-        if (hasShift) last.add(0, shiftKey)
-        last.add(backspaceKey)
+        if (hasShift) {
+            last.add(0, shiftKey)
+            last.add(backspaceKey)
+        } else {
+            last.add(narrowBackspaceKey)
+        }
         out[out.lastIndex] = last
         return out
     }
@@ -298,8 +384,8 @@ object KeyboardLayouts {
         id = "arabic",
         name = "Arabic / Persian",
         script = Script.ARABIC,
-        primary = "ضصثقفغعهخحجچشسیبلاتنمکگظطزرذدپو",
-        rowWidths = listOf(12, 11, 8),
+        primary = "ضصثقفغعهخحجشسیبلاتنمکگظطزژرذدپوچ",
+        rowWidths = listOf(11, 11, 10),
         popups = arabicPopups,
         isRtl = true,
     )

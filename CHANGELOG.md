@@ -3,6 +3,70 @@
 All notable changes to Orb Voice are documented in this file. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-27
+
+Gboard-matched keyboard grid and symbol pages, plus the Google search-bar Enter
+fix. Version `1.4.0`, versionCode 22. First production-signed store release
+(APK/AAB signed with the private production key, certificate `16de3a4a…d9f7ca`).
+
+Release artifacts (production-signed, local build staged in `dist/`):
+- `orb-voice-v1.4.0.apk`, **12,602,811 bytes**, SHA-256
+  `aa062576072956a7a311a9bbde381a7ec5c143d4f0baf1a8e3399629f08181c6`
+- `orb-voice-v1.4.0.aab`, **14,901,518 bytes**, SHA-256
+  `22f6b649e215897166a5d9bf40b4a41a777974858ae5b666e9363ced6474855a`
+- `SHA256SUMS` for both files; also attached by CI to the `v1.4.0` GitHub Release.
+
+### Fixed
+- **Enter key in the Google search bar:** Google reports
+  `TYPE_TEXT_FLAG_MULTI_LINE` together with `imeOptions=0x10000003`
+  (`IME_ACTION_SEARCH`). `EnterKeyPolicy` now honors explicit `Search`/`Go`
+  actions on multiline fields while keeping `Send`/`Done`/`Next`/unspecified
+  multiline fields as newline; the Enter key face/accessibility label is now
+  action-aware (`Search`, `Send`, `Go`, `Done`, `Next`, `Return`) with
+  localized labels and resets to `Return` when the editor detaches.
+- **Google search bar Enter now shows the Search magnifier** and performs
+  `IME_ACTION_SEARCH`; verified on the physical Redmi Note 10 Pro.
+
+### Changed
+- **Gboard-matched key grid (all 25 layouts):** new pure `KeyGridGeometry`
+  implements Gboard's column model: 4.36 dp side margins and horizontal gaps,
+  fixed column unit widths, centered shorter rows (e.g. English row 2),
+  multi-column Shift/Backspace (1.5 columns with Shift; 1 column for caseless
+  layouts), and the Gboard bottom row weights `?123 1.5 / Emoji 1 / Globe 1 /
+  Space 4 / . 1 / Enter 1.5`. Standard vertical metrics match Gboard measured
+  on 1080×2400 @440 dpi: 40.6 dp letter keys, 41.8 dp bottom row, 9.8 dp
+  vertical gap (50.4 dp row pitch); Compact/Tall scale around Standard. Key
+  rows sit at the same bottom-anchored screen positions as Gboard (10.2 dp
+  bottom padding).
+- **Persian main layout matches Gboard:** 11/11/10 rows
+  (`ضصثقفغعهخحج` / `شسیبلاتنمکگ` / `ظطزژرذدپوچ`) with 1-column Backspace;
+  popups still cover Arabic/Urdu variants.
+- **Gboard symbol pages and numeric keypad:** `?123` symbol page, extra
+  symbols page, and numeric page (tall `+ - * /` operator column, 1–9 grid,
+  right column `% / Space / Backspace`, bottom `ABC ، !?# 0 = . Enter`) with
+  Gboard page navigation (`=\<` ↔ `?123`, `12⏎34` ↔ `!?#`, `ABC` returns to
+  letters). Localized digits/Persian punctuation are preserved (Persian digits,
+  `،`, `؟`, `؛`, `«»`, `٪` popup on `%`).
+- **Kept Orb identity:** voice/quote bar, glass themes, fonts, icons, colors,
+  suggestions, emoji, dictation and swipe behaviors are unchanged.
+
+### Verification
+- Local: **259 JVM tests, 0 failures, 0 errors**; `scripts/test-host-engine.sh`
+  **259/259** tests pass (`NativeBridgeHostTest` 9/9); lint **0 errors / 37
+  warnings**; `scripts/test_release_scripts.sh`, `python3
+  scripts/test_store_docs.py`, `python3 scripts/test_gen_catalog.py`,
+  `python3 scripts/test_keyboard_data.py`, `python3
+  scripts/test_check_apk_16k.py` pass; `scripts/build-release.sh --offline
+  --console=plain` built production-signed APK+AAB and passed
+  `scripts/verify-apk.sh` + `scripts/verify-release-artifacts.sh` and
+  `sha256sum -c dist/SHA256SUMS`.
+- Physical Redmi Note 10 Pro (Android 13, 1080×2400 @440 dpi): Gboard reference
+  screenshots captured for English/Persian/symbols/numeric; Orb key-grid row
+  borders align within ≤1 px (`1711/1850/1988/2127` vs Gboard
+  `1712/1850/1989/2128`) and key centers within ≤2 px horizontally; Google
+  search bar shows the magnifier Enter key; symbol page toggles and numeric
+  input (`1+2`) verified, then cleared and keyboard restored to Persian.
+
 ## [1.3.0] - 2026-12-22
 
 Final quote content cleanup: removed religious figures/content and culled bad

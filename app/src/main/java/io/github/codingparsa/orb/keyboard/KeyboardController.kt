@@ -146,6 +146,7 @@ class KeyboardController(
         editor = null
         editorAttached = false
         previousWord = null
+        enterAction = EnterAction.NEWLINE
         resetTransientState(keepPanel = false)
         shift = ShiftMode.OFF
         publish()
@@ -187,6 +188,12 @@ class KeyboardController(
             KeyAction.SymbolsPage -> {
                 if (panel == KeyboardPanel.SYMBOLS) {
                     symbolsPage = if (symbolsPage == 0) 1 else 0
+                    publish()
+                }
+            }
+            KeyAction.NumberPad -> {
+                if (panel == KeyboardPanel.SYMBOLS) {
+                    symbolsPage = if (symbolsPage == 2) 0 else 2
                     publish()
                 }
             }

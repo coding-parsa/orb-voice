@@ -112,7 +112,15 @@ import io.github.codingparsa.orb.keyboard.BidiText
 import io.github.codingparsa.orb.keyboard.HitBox
 import io.github.codingparsa.orb.keyboard.Emoji
 import io.github.codingparsa.orb.keyboard.EmojiCategory
+import io.github.codingparsa.orb.keyboard.EnterAction
+import io.github.codingparsa.orb.keyboard.EnterKeyGlyph
+import io.github.codingparsa.orb.keyboard.EnterKeyVisual
+import io.github.codingparsa.orb.keyboard.EnterKeyVisuals
 import io.github.codingparsa.orb.keyboard.KeyAction
+import io.github.codingparsa.orb.keyboard.KeyGridGeometry
+import io.github.codingparsa.orb.keyboard.KeyGridMetrics
+import io.github.codingparsa.orb.keyboard.KeyGridRect
+import io.github.codingparsa.orb.keyboard.KeyGridRow
 import io.github.codingparsa.orb.keyboard.KeySpec
 import io.github.codingparsa.orb.keyboard.KeyboardController
 import io.github.codingparsa.orb.keyboard.KeyboardLayout
@@ -162,10 +170,10 @@ private fun keyFont(font: OrbKeyboardFont): FontFamily = when (font) {
     OrbKeyboardFont.MONO -> FontFamily.Monospace
 }
 
-private fun rowHeightFor(height: OrbKeyboardHeight): Float = when (height) {
-    OrbKeyboardHeight.COMPACT -> 40f
-    OrbKeyboardHeight.STANDARD -> 46f
-    OrbKeyboardHeight.TALL -> 54f
+private fun gridMetricsFor(height: OrbKeyboardHeight): KeyGridMetrics = when (height) {
+    OrbKeyboardHeight.COMPACT -> KeyGridMetrics.Compact
+    OrbKeyboardHeight.STANDARD -> KeyGridMetrics.Standard
+    OrbKeyboardHeight.TALL -> KeyGridMetrics.Tall
 }
 
 private suspend fun loadBackgroundImage(context: Context, uriString: String): ImageBitmap? = withContext(Dispatchers.IO) {
@@ -203,7 +211,7 @@ fun OrbKeyboardScreen(
     val sceneTranslucent = settings.keyboardTheme != OrbKeyboardTheme.HIGH_CONTRAST
     val translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME || sceneTranslucent
     val context = LocalContext.current
-    val rowHeightDp = rowHeightFor(settings.keyboardHeight)
+    val gridMetrics = gridMetricsFor(settings.keyboardHeight)
     val font = keyFont(settings.keyboardFont)
     val suggestionsActive = settings.suggestionsEnabled && !keyboardState.passwordField
     val hasSuggestionContent = keyboardState.spellHint != null ||
@@ -234,19 +242,31 @@ fun OrbKeyboardScreen(
         keyboardState.languageCode,
         settings.persianDigits,
     ) {
-        val rows = if (keyboardState.panel == KeyboardPanel.SYMBOLS) {
+        val rows: List<KeyGridRow> = if (keyboardState.panel == KeyboardPanel.SYMBOLS) {
             KeyboardLayouts.symbolsRows(
                 keyboardState.symbolsPage,
                 keyboardState.languageCode,
                 settings.persianDigits,
-            ) + listOf(KeyboardLayouts.symbolsBottomRow(keyboardState.symbolsPage, keyboardState.languageCode))
+            ).map { KeyGridRow(it, columns = 10) } +
+                listOf(
+                    KeyGridRow(
+                        KeyboardLayouts.symbolsBottomRow(
+                            keyboardState.symbolsPage,
+                            keyboardState.languageCode,
+                            settings.persianDigits,
+                        ),
+                        columns = 10,
+                    ),
+                )
         } else {
             val letterRows = if (keyboardState.secondaryPage && keyboardState.layout.secondaryRows != null) {
                 keyboardState.layout.secondaryRows!!
             } else {
                 keyboardState.layout.primaryRows
             }
-            letterRows + listOf(keyboardState.layout.bottomRow)
+            val columns = keyboardState.layout.gridColumns
+            letterRows.map { KeyGridRow(it, columns = columns) } +
+                listOf(KeyGridRow(keyboardState.layout.bottomRow, columns = 10))
         }
         KeyGridRows(rows)
     }
@@ -376,27 +396,42 @@ fun OrbKeyboardScreen(
                         settings = settings,
                         palette = palette,
                         font = font,
-                        rowHeightDp = rowHeightDp,
+                        gridMetrics = gridMetrics,
                     )
                 }
                 KeyboardPanel.SYMBOLS, KeyboardPanel.KEYS -> {
-                    TouchKeys(
-                        rows = touchRows,
-                        layout = keyboardState.layout,
-                        uppercase = keyboardState.uppercase,
-                        shift = keyboardState.shift,
-                        secondaryPage = keyboardState.secondaryPage,
-                        spaceLabel = if (keyboardState.panel == KeyboardPanel.SYMBOLS) LocalOrbStrings.current["space"] else keyboardState.languageLabel,
-                        palette = palette,
-                        font = font,
-                        rowHeightDp = rowHeightDp,
-                        translucentKeys = translucentKeys,
-                        swipeEnabled = settings.swipeEnabled && keyboardState.panel == KeyboardPanel.KEYS && keyboardState.layout.composition == io.github.codingparsa.orb.keyboard.CompositionMode.NONE,
-                        callbacks = touchCallbacks,
-                    )
+                    if (keyboardState.panel == KeyboardPanel.SYMBOLS && keyboardState.symbolsPage == 2) {
+                        NumericKeypad(
+                            languageCode = keyboardState.languageCode,
+                            localDigits = settings.persianDigits,
+                            layout = keyboardState.layout,
+                            enterAction = keyboardState.enterAction,
+                            palette = palette,
+                            font = font,
+                            metrics = gridMetrics,
+                            translucentKeys = translucentKeys,
+                            onKey = touchCallbacks.onKey,
+                        )
+                    } else {
+                        TouchKeys(
+                            rows = touchRows,
+                            layout = keyboardState.layout,
+                            uppercase = keyboardState.uppercase,
+                            shift = keyboardState.shift,
+                            enterAction = keyboardState.enterAction,
+                            secondaryPage = keyboardState.secondaryPage,
+                            spaceLabel = keyboardState.languageLabel,
+                            palette = palette,
+                            font = font,
+                            metrics = gridMetrics,
+                            translucentKeys = translucentKeys,
+                            swipeEnabled = settings.swipeEnabled && keyboardState.panel == KeyboardPanel.KEYS && keyboardState.layout.composition == io.github.codingparsa.orb.keyboard.CompositionMode.NONE,
+                            callbacks = touchCallbacks,
+                        )
+                    }
                 }
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(10.2.dp))
         }
         if (state.banner != null) {
             Surface(
@@ -957,19 +992,10 @@ private fun IconAction(
 
 // ---- Touch key grid with swipe, long-press popups, backspace repeat ----
 
-private data class KeyRect(
-    val index: Int,
-    val key: KeySpec,
-    val x: Float,
-    val y: Float,
-    val w: Float,
-    val h: Float,
-)
-
 private data class KeyPopupState(val chars: List<String>)
 
 @Immutable
-private data class KeyGridRows(val rows: List<List<KeySpec>>)
+private data class KeyGridRows(val rows: List<KeyGridRow>)
 
 @Immutable
 private class KeyCallbacks(
@@ -979,28 +1005,7 @@ private class KeyCallbacks(
     val onLongPress: (KeySpec) -> Unit = {},
 )
 
-private fun computeKeyRects(rows: List<List<KeySpec>>, widthDp: Float, rowHeightDp: Float): Pair<List<KeyRect>, Float> {
-    val gap = 4f
-    val hPad = 4f
-    val rects = ArrayList<KeyRect>()
-    var y = 0f
-    for (row in rows) {
-        if (row.isEmpty()) continue
-        val totalWeight = row.sumOf { it.weight.toDouble() }.toFloat().coerceAtLeast(0.01f)
-        val contentWidth = (widthDp - 2f * hPad - gap * (row.size - 1)).coerceAtLeast(1f)
-        var x = hPad
-        for (key in row) {
-            val w = contentWidth * key.weight / totalWeight
-            val h = rowHeightDp - gap
-            rects.add(KeyRect(rects.size, key, x, y, w, h))
-            x += w + gap
-        }
-        y += rowHeightDp
-    }
-    return rects to y
-}
-
-private class TouchPointer(val id: PointerId, val rect: KeyRect, val downPos: Offset) {
+private class TouchPointer(val id: PointerId, val rect: KeyGridRect, val downPos: Offset) {
     var job: Job? = null
     var swiping: Boolean = false
     var longPressFired: Boolean = false
@@ -1018,11 +1023,12 @@ private fun TouchKeys(
     layout: KeyboardLayout,
     uppercase: Boolean,
     shift: ShiftMode,
+    enterAction: EnterAction,
     secondaryPage: Boolean,
     spaceLabel: String,
     palette: KeyboardPalette,
     font: FontFamily,
-    rowHeightDp: Float,
+    metrics: KeyGridMetrics,
     translucentKeys: Boolean = false,
     swipeEnabled: Boolean,
     callbacks: KeyCallbacks,
@@ -1040,10 +1046,12 @@ private fun TouchKeys(
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val widthDp = maxWidth.value
-        val (rects, totalHeightDp) = remember(rows, widthDp, rowHeightDp) {
-            computeKeyRects(rows.rows, widthDp, rowHeightDp)
+        val gridLayout = remember(rows, widthDp, metrics) {
+            KeyGridGeometry.layout(rows.rows, widthDp, metrics)
         }
-        val maxKeysInRow = remember(rows) { rows.rows.maxOfOrNull { it.size } ?: 10 }
+        val rects = gridLayout.rects
+        val totalHeightDp = gridLayout.heightDp
+        val maxKeysInRow = remember(rows) { rows.rows.maxOfOrNull { it.keys.size } ?: 10 }
         val hitBoxes = remember(rects) { rects.map { HitBox(it.x, it.y, it.x + it.w, it.y + it.h) } }
         val swipeCenters = remember(rects, widthDp, totalHeightDp) {
             val centers = HashMap<Char, SwipePoint>()
@@ -1063,7 +1071,7 @@ private fun TouchKeys(
             maxKeysInRow >= 11 -> 16.sp
             else -> 20.sp
         }
-        val heightDp = totalHeightDp.coerceAtLeast(rowHeightDp)
+        val heightDp = totalHeightDp.coerceAtLeast(1f)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1072,7 +1080,7 @@ private fun TouchKeys(
                     val densityValue = density
                     val gridWidthPx = size.width.toFloat().coerceAtLeast(1f)
                     val gridHeightPx = size.height.toFloat().coerceAtLeast(1f)
-                    fun hit(position: Offset): KeyRect? {
+                    fun hit(position: Offset): KeyGridRect? {
                         val x = position.x / densityValue
                         val y = position.y / densityValue
                         val index = nearestHitBoxIndex(x, y, hitBoxes)
@@ -1208,6 +1216,7 @@ private fun TouchKeys(
                     }
                 },
         ) {
+            val enterKey = EnterKeyVisuals.forAction(enterAction)
             for (rect in rects) {
                 val key = rect.key
                 val isModifier = key.modifier || !key.isCharacter
@@ -1252,7 +1261,7 @@ private fun TouchKeys(
                             shape = keyShape,
                         )
                         .semantics {
-                            val desc = keyContentDescription(key, layout, strings)
+                            val desc = keyContentDescription(key, layout, strings, enterKey)
                             if (desc != null) contentDescription = desc
                         },
                     contentAlignment = Alignment.Center,
@@ -1266,6 +1275,7 @@ private fun TouchKeys(
                         color = contentColor,
                         font = font,
                         fontSize = charFontSize,
+                        enterKey = enterKey,
                     )
                 }
             }
@@ -1366,14 +1376,171 @@ private fun TouchKeys(
     }
 }
 
-private fun keyContentDescription(key: KeySpec, layout: KeyboardLayout, strings: io.github.codingparsa.orb.i18n.OrbStrings): String? = when (key.action) {
+@Composable
+private fun NumericKeypad(
+    languageCode: String,
+    localDigits: Boolean,
+    layout: KeyboardLayout,
+    enterAction: EnterAction,
+    palette: KeyboardPalette,
+    font: FontFamily,
+    metrics: KeyGridMetrics,
+    translucentKeys: Boolean,
+    onKey: (KeySpec) -> Unit,
+) {
+    val strings = LocalOrbStrings.current
+    val flowOnKey by rememberUpdatedState(onKey)
+    val page = remember(languageCode, localDigits) { KeyboardLayouts.numericPage(languageCode, localDigits) }
+    val enterKey = EnterKeyVisuals.forAction(enterAction)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val widthDp = maxWidth.value
+        val grid = remember(page, widthDp, metrics) {
+            val dummy = KeySpec("", KeyAction.Char(""), weight = 1.5f)
+            val rows = page.rows.map { row -> KeyGridRow(listOf(dummy) + row, columns = 10) } +
+                listOf(KeyGridRow(page.bottomRow, columns = 10))
+            KeyGridGeometry.layout(rows, widthDp, metrics)
+        }
+        val rects = grid.rects
+        val operatorRect = if (rects.size >= 15) {
+            KeyGridRect(
+                index = -1,
+                key = KeySpec("", KeyAction.Char(""), modifier = true),
+                x = rects[0].x,
+                y = rects[0].y,
+                w = rects[0].w,
+                h = rects[10].y + rects[10].h - rects[0].y,
+            )
+        } else null
+        val keyRects = rects.filterIndexed { index, _ -> !(index < 15 && index % 5 == 0) }
+        Box(Modifier.fillMaxWidth().height(grid.heightDp.dp)) {
+            val op = operatorRect
+            if (op != null) {
+                val shape = RoundedCornerShape(9.dp)
+                val bg = palette.special.copy(alpha = if (translucentKeys) 0.78f else 1f)
+                Box(
+                    modifier = Modifier
+                        .offset(x = op.x.dp, y = op.y.dp)
+                        .size(width = op.w.dp, height = op.h.dp)
+                        .clip(shape)
+                        .background(bg)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = if (translucentKeys) 0.16f else 0.07f),
+                                    Color.White.copy(alpha = 0.02f),
+                                    Color.Black.copy(alpha = if (translucentKeys) 0.10f else 0.04f),
+                                ),
+                            ),
+                        )
+                        .border(
+                            width = if (translucentKeys) 1.1.dp else 1.dp,
+                            color = if (translucentKeys) Color.White.copy(alpha = 0.28f) else palette.border.copy(alpha = 0.55f),
+                            shape = shape,
+                        )
+                        .pointerInput(page.operators) {
+                            awaitEachGesture {
+                                val down = awaitFirstDown()
+                                down.consume()
+                                val index = ((down.position.y / size.height) * page.operators.size)
+                                    .toInt().coerceIn(0, page.operators.lastIndex)
+                                val symbol = page.operators[index]
+                                flowOnKey(KeySpec(symbol, KeyAction.Char(symbol)))
+                            }
+                        }
+                        .semantics { contentDescription = page.operators.joinToString(" ") },
+                ) {
+                    Column(Modifier.fillMaxSize()) {
+                        page.operators.forEach { symbol ->
+                            Box(
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = symbol,
+                                    color = palette.specialText,
+                                    fontSize = 19.sp,
+                                    fontFamily = font,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            for (rect in keyRects) {
+                val key = rect.key
+                val isModifier = key.modifier || !key.isCharacter
+                val bg = when {
+                    isModifier -> palette.special.copy(alpha = if (translucentKeys) 0.78f else 1f)
+                    else -> palette.key.copy(alpha = if (translucentKeys) 0.72f else 0.96f)
+                }
+                val contentColor = if (isModifier) palette.specialText else palette.keyText
+                val shape = RoundedCornerShape(9.dp)
+                Box(
+                    modifier = Modifier
+                        .offset(x = rect.x.dp, y = rect.y.dp)
+                        .size(width = rect.w.dp, height = rect.h.dp)
+                        .clip(shape)
+                        .background(bg)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = if (translucentKeys) 0.16f else 0.07f),
+                                    Color.White.copy(alpha = 0.02f),
+                                    Color.Black.copy(alpha = if (translucentKeys) 0.10f else 0.04f),
+                                ),
+                            ),
+                        )
+                        .border(
+                            width = if (translucentKeys) 1.1.dp else 1.dp,
+                            color = if (translucentKeys) Color.White.copy(alpha = 0.28f) else palette.border.copy(alpha = 0.55f),
+                            shape = shape,
+                        )
+                        .pointerInput(key) {
+                            awaitEachGesture {
+                                val down = awaitFirstDown()
+                                down.consume()
+                                flowOnKey(key)
+                            }
+                        }
+                        .semantics {
+                            val desc = keyContentDescription(key, layout, strings, enterKey)
+                            if (desc != null) contentDescription = desc
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    KeyFace(
+                        key = key,
+                        layout = layout,
+                        uppercase = false,
+                        spaceLabel = "␣",
+                        palette = palette,
+                        color = contentColor,
+                        font = font,
+                        fontSize = 20.sp,
+                        enterKey = enterKey,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun keyContentDescription(
+    key: KeySpec,
+    layout: KeyboardLayout,
+    strings: io.github.codingparsa.orb.i18n.OrbStrings,
+    enterKey: EnterKeyVisual,
+): String? = when (key.action) {
     KeyAction.Shift -> if (layout.hasCase) strings["Shift"] else strings["More characters"]
     KeyAction.Backspace -> strings["Backspace"]
     KeyAction.Symbols -> strings["Numbers and symbols"]
     KeyAction.SymbolsPage -> strings["More symbols"]
+    KeyAction.NumberPad -> strings["Numbers"]
     KeyAction.Letters -> strings["Letters"]
     KeyAction.Space -> strings["Space"]
-    KeyAction.Enter -> strings["Enter"]
+    KeyAction.Enter -> strings[enterKey.labelKey]
     KeyAction.Emoji -> strings["Emoji"]
     KeyAction.LanguageSwitch -> strings["Switch language"]
     is KeyAction.Char -> null
@@ -1389,6 +1556,7 @@ private fun KeyFace(
     color: Color,
     font: FontFamily,
     fontSize: androidx.compose.ui.unit.TextUnit,
+    enterKey: EnterKeyVisual,
 ) {
     when (val action = key.action) {
         is KeyAction.Char -> {
@@ -1408,14 +1576,26 @@ private fun KeyFace(
         }
         KeyAction.Shift -> Icon(OrbIcons.Shift, contentDescription = null, tint = color, modifier = Modifier.size(19.dp))
         KeyAction.Backspace -> Icon(OrbIcons.Backspace, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
-        KeyAction.Enter -> Icon(OrbIcons.Enter, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
-        KeyAction.Symbols, KeyAction.SymbolsPage, KeyAction.Letters -> Text(
+        KeyAction.Enter -> {
+            val icon = when (enterKey.glyph) {
+                EnterKeyGlyph.RETURN -> OrbIcons.Enter
+                EnterKeyGlyph.SEARCH -> OrbIcons.Search
+                EnterKeyGlyph.SEND -> OrbIcons.Send
+                EnterKeyGlyph.GO -> OrbIcons.ArrowForward
+                EnterKeyGlyph.DONE -> OrbIcons.Check
+                EnterKeyGlyph.NEXT -> OrbIcons.Next
+            }
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+        }
+        KeyAction.Symbols, KeyAction.SymbolsPage, KeyAction.NumberPad, KeyAction.Letters -> Text(
             text = key.label,
             color = color,
             fontSize = 13.sp,
+            lineHeight = 12.sp,
             fontFamily = font,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
         )
         KeyAction.Space -> Text(
             text = spaceLabel,
@@ -1446,9 +1626,10 @@ private fun EmojiPanel(
     settings: AppSettings,
     palette: KeyboardPalette,
     font: FontFamily,
-    rowHeightDp: Float,
+    gridMetrics: KeyGridMetrics,
 ) {
     val strings = LocalOrbStrings.current
+    val rowHeightDp = gridMetrics.rowPitchDp
     val categories = remember(emojiCatalog) {
         listOf(EmojiCategory(KeyboardController.CATEGORY_RECENT, "Recent", "اخیر")) + emojiCatalog.categories
     }
@@ -1523,7 +1704,7 @@ private fun EmojiPanel(
                 keyboard = keyboard,
                 palette = palette,
                 font = font,
-                rowHeightDp = rowHeightDp,
+                gridMetrics = gridMetrics,
                 translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME || settings.keyboardTheme != OrbKeyboardTheme.HIGH_CONTRAST,
                 onSearch = { searchMode = true },
             )
@@ -1584,18 +1765,24 @@ private fun EmojiPanel(
                 Spacer(Modifier.height(70.dp))
             }
             val searchRows = remember(keyboard.layout) {
-                KeyGridRows(keyboard.layout.primaryRows + listOf(keyboard.layout.bottomRow))
+                val columns = keyboard.layout.gridColumns
+                KeyGridRows(
+                    keyboard.layout.primaryRows.map { KeyGridRow(it, columns = columns) } +
+                        listOf(KeyGridRow(keyboard.layout.bottomRow, columns = 10)),
+                )
             }
             TouchKeys(
                 rows = searchRows,
                 layout = keyboard.layout,
                 uppercase = false,
                 shift = ShiftMode.OFF,
+                // Enter closes emoji search here instead of performing the editor's IME action.
+                enterAction = EnterAction.NEWLINE,
                 secondaryPage = false,
                 spaceLabel = strings["space"],
                 palette = palette,
                 font = font,
-                rowHeightDp = rowHeightDp,
+                metrics = gridMetrics,
                 translucentKeys = settings.keyboardBackgroundMode != KeyboardBackgroundMode.THEME || settings.keyboardTheme != OrbKeyboardTheme.HIGH_CONTRAST,
                 swipeEnabled = false,
                 callbacks = KeyCallbacks(
@@ -1612,7 +1799,7 @@ private fun EmojiPanel(
                                 controller.keyboard.onKey(key)
                             }
                             KeyAction.Enter, KeyAction.Emoji -> searchMode = false
-                            KeyAction.Symbols, KeyAction.SymbolsPage, KeyAction.Shift -> Unit
+                            KeyAction.Symbols, KeyAction.SymbolsPage, KeyAction.NumberPad, KeyAction.Shift -> Unit
                         }
                     },
                     onPopupChar = { ch ->
@@ -1665,24 +1852,25 @@ private fun EmojiBottomBar(
     keyboard: KeyboardUiState,
     palette: KeyboardPalette,
     font: FontFamily,
-    rowHeightDp: Float,
+    gridMetrics: KeyGridMetrics,
     translucentKeys: Boolean,
     onSearch: () -> Unit,
 ) {
     val strings = LocalOrbStrings.current
-    val abc = KeySpec("ABC", KeyAction.Letters, weight = 2f, modifier = true)
-    val globe = KeySpec("🌐", KeyAction.LanguageSwitch, weight = 1f, modifier = true)
-    val back = KeySpec("⌫", KeyAction.Backspace, weight = 1.4f, modifier = true)
+    val abc = KeySpec("ABC", KeyAction.Letters, weight = 4.5f, modifier = true)
+    val globe = KeySpec("🌐", KeyAction.LanguageSwitch, weight = 2.3f, modifier = true)
+    val back = KeySpec("⌫", KeyAction.Backspace, weight = 3.2f, modifier = true)
     TouchKeys(
-        rows = KeyGridRows(listOf(listOf(abc, globe, back))),
+        rows = KeyGridRows(listOf(KeyGridRow(listOf(abc, globe, back), columns = 10))),
         layout = keyboard.layout,
         uppercase = false,
         shift = ShiftMode.OFF,
+        enterAction = keyboard.enterAction,
         secondaryPage = false,
         spaceLabel = strings["space"],
         palette = palette,
         font = font,
-        rowHeightDp = rowHeightDp,
+        metrics = gridMetrics,
         translucentKeys = translucentKeys,
         swipeEnabled = false,
         callbacks = KeyCallbacks(
