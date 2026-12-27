@@ -16,6 +16,7 @@ import androidx.test.uiautomator.UiObject2
 import io.github.codingparsa.orb.debug.HostInputActivity
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.regex.Pattern
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -174,12 +175,22 @@ class ImeFlowDeviceTest {
                     t,
                 )
             }
-            waitFor(device, By.desc("Language: English"), 5_000, "English language chip")
-            waitFor(device, By.desc("Language: English"), 5_000, "English language chip")
+            // Current Orb UI: the globe key opens the language fan on long press and the
+            // spacebar carries the active keyboard-language label (no language chip since v0.3.0).
+            fun longPressGlobe() {
+                val globe = waitFor(device, By.desc("Switch language"), 5_000, "switch-language key")
+                val b = globe.visibleBounds
+                shell(device, "input swipe ${b.centerX()} ${b.centerY()} ${b.centerX()} ${b.centerY()} 1000")
+                device.waitForIdle()
+            }
+            fun letterKey(letter: String): BySelector = By.text(Pattern.compile("(?i)^$letter$"))
+
+            waitFor(device, By.text("English"), 5_000, "English spacebar label")
             assertFalse("language fan should start collapsed", hasFresh(device, By.desc("Orb settings")))
 
-            // Open the fan, verify pinned languages + settings circle, then collapse by tapping the orb.
-            waitFor(device, By.desc("Language: English"), 5_000, "language chip").click()
+            // Open the fan with a long press on the globe, verify pinned languages + settings,
+            // then collapse by tapping the voice bar.
+            longPressGlobe()
             val enSat = waitFor(device, By.desc("English language, selected"), 5_000, "English satellite")
             val ruSat = waitFor(device, By.desc("Russian language"), 5_000, "Russian satellite")
             val settingsSat = waitFor(device, By.desc("Orb settings"), 5_000, "settings satellite")
@@ -194,24 +205,23 @@ class ImeFlowDeviceTest {
             val goneAfterMs = waitGone(device, By.desc("Orb settings"), 5_000)
             Log.i(tag, "settings satellite gone=${goneAfterMs >= 0} ms=$goneAfterMs")
             assertTrue("tapping the orb while the fan is open must only collapse the fan", goneAfterMs >= 0)
-            waitFor(device, By.desc("Language: English"), 5_000, "English chip after collapsing fan")
+            waitFor(device, By.text("English"), 5_000, "English spacebar label after collapsing fan")
             assertFalse("fan collapse must not start recording", hasFresh(device, By.text("Listening…")))
 
             // Switch language via the fan and back.
-            waitFor(device, By.desc("Language: English"), 5_000, "chip again").click()
+            longPressGlobe()
             tapSatellite(device, By.desc("Russian language"), "Russian satellite again")
-            waitFor(device, By.desc("Language: Russian"), 5_000, "Russian chip")
-            waitFor(device, By.desc("Language: Russian"), 5_000, "Russian language chip")
-
-            waitFor(device, By.desc("Language: Russian"), 5_000, "Russian chip").click()
+            waitFor(device, By.text("Русский"), 5_000, "Russian spacebar label")
+            waitFor(device, By.desc("Switch language"), 5_000, "globe key in Russian layout")
+            longPressGlobe()
+            waitFor(device, By.desc("Russian language, selected"), 5_000, "Russian satellite selected")
             tapSatellite(device, By.desc("English language"), "English satellite after switch")
-            waitFor(device, By.desc("Language: English"), 5_000, "English chip restored")
-            waitFor(device, By.desc("Language: English"), 5_000, "English chip restored")
+            waitFor(device, By.text("English"), 5_000, "English spacebar label restored")
 
             // Touch typing, emoji and symbols leave the host EditText usable even without a recording.
-            val hostField = waitFor(device, By.clazz("android.widget.EditText"), 5_000, "host EditText")
-            waitFor(device, By.text("h"), 5_000, "h key").click()
-            waitFor(device, By.text("i"), 5_000, "i key").click()
+            waitFor(device, By.clazz("android.widget.EditText"), 5_000, "host EditText")
+            waitFor(device, letterKey("h"), 5_000, "h key").click()
+            waitFor(device, letterKey("i"), 5_000, "i key").click()
             waitFor(device, By.desc("Space"), 5_000, "space key").click()
             waitFor(device, By.desc("Numbers and symbols"), 5_000, "symbols key").click()
             waitFor(device, By.text("1"), 5_000, "digit 1 key").click()
@@ -220,8 +230,8 @@ class ImeFlowDeviceTest {
             waitFor(device, By.desc("grinning face"), 5_000, "emoji 😀").click()
             waitFor(device, By.desc("Letters"), 5_000, "ABC key from emoji").click()
             waitFor(device, By.desc("Backspace"), 5_000, "backspace key").click()
-            val typed = hostField.text.orEmpty()
-            assertTrue("expected typed text to reach the host field, got '$typed'", typed.contains("hi 1"))
+            val typed = waitFor(device, By.clazz("android.widget.EditText"), 5_000, "host EditText after typing").text.orEmpty()
+            assertTrue("expected typed text to reach the host field, got '$typed'", typed.lowercase().contains("hi 1"))
             assertTrue("expected emoji to be deleted by backspace, got '$typed'", !typed.contains("😀"))
             shell(device, "input keyevent KEYCODE_MOVE_END")
 

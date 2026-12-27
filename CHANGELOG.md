@@ -49,6 +49,10 @@ Release artifacts (production-signed, local build staged in `dist/`):
   `،`, `؟`, `؛`, `«»`, `٪` popup on `%`).
 - **Kept Orb identity:** voice/quote bar, glass themes, fonts, icons, colors,
   suggestions, emoji, dictation and swipe behaviors are unchanged.
+- **Device test refreshed for the current keyboard:** `ImeFlowDeviceTest` now
+  long-presses the globe key for the language fan and waits for the spacebar
+  language label instead of the removed v0.2 language chip; typing assertions
+  are case-insensitive for auto-capitalized fields.
 
 ### Verification
 - Local: **259 JVM tests, 0 failures, 0 errors**; `scripts/test-host-engine.sh`
