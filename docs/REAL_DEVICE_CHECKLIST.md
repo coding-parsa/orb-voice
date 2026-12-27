@@ -9,7 +9,9 @@
 > vertically and ≤2 px horizontally versus Gboard reference screenshots;
 > Google search bar Enter shows Search magnifier and performs
 > `IME_ACTION_SEARCH`; Persian layout rows are 11/11/10; symbol pages 0/1 and
-> numeric page render/navigate/input correctly. Remaining owner checks
+> numeric page render/navigate/input correctly. Tag CI `v1.4.0` passed all three
+> emulator jobs (API 30 4 KB armeabi-v7a, API 35 4 KB arm64, API 36 16 KB arm64)
+> and published the production-signed GitHub Release assets. Remaining owner checks
 > (cross-app typing beyond checked fields, photo background, rotation/
 > split-screen, API 26–30 blur fallback, all 25 layouts on device, haptics
 > feel) remain open.

@@ -9,12 +9,15 @@ Gboard-matched keyboard grid and symbol pages, plus the Google search-bar Enter
 fix. Version `1.4.0`, versionCode 22. First production-signed store release
 (APK/AAB signed with the private production key, certificate `16de3a4a…d9f7ca`).
 
-Release artifacts (production-signed, local build staged in `dist/`):
-- `orb-voice-v1.4.0.apk`, **12,602,807 bytes**, SHA-256
-  `175789efc81db6ed1c0c417d4dd8a529db47a1d50e9c84673f08df391cba6ca4`
-- `orb-voice-v1.4.0.aab`, **14,901,417 bytes**, SHA-256
-  `52f595954e19ea22d91c8e336d5843edb3b92691276d4da9059acd18e6fb21fe`
-- `SHA256SUMS` for both files; also attached by CI to the `v1.4.0` GitHub Release.
+Release artifacts (production-signed by the `v1.4.0` tag CI, attached to the
+GitHub Release; local `scripts/build-release.sh` builds the same production-signed
+pipeline with environment-dependent byte hashes):
+- `orb-voice-v1.4.0.apk`, **12,651,674 bytes**, SHA-256
+  `c1b8a6793e3327a61cc07d5a26cba43b0c9e6e0ece7a5307750444921da7da13`
+- `orb-voice-v1.4.0.aab`, **14,940,455 bytes**, SHA-256
+  `3f47174f7f3dcbfb521b5d1d2e409b964f64719d79d9f9ac019ec3d9953f43a4`
+- `SHA256SUMS` for both files (`sha256sum -c SHA256SUMS` passes on the downloaded
+  GitHub Release assets).
 
 ### Fixed
 - **Enter key in the Google search bar:** Google reports

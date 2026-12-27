@@ -26,15 +26,15 @@ From this point releases target three stores with one version (`versionName` / `
 
 ## v1.4.0 build artifact
 
-Built from this tree with `scripts/build-release.sh --offline --console=plain` (production key `keystore/orb-release.jks`, verified against `scripts/release-cert.sha256`; CI rebuilds the same production-signed artifacts for the `v1.4.0` tag):
+Published on GitHub Release <https://github.com/coding-parsa/orb-voice/releases/tag/v1.4.0> (production-signed by the `v1.4.0` tag CI; production certificate `16de3a4a…d9f7ca`):
 
-- **Release APK (Bazaar + Myket):** `dist/orb-voice-v1.4.0.apk` — **12,602,807 bytes**
-- **SHA-256:** `175789efc81db6ed1c0c417d4dd8a529db47a1d50e9c84673f08df391cba6ca4`
-- **Play AAB:** `dist/orb-voice-v1.4.0.aab` — **14,901,417 bytes**, SHA-256 `52f595954e19ea22d91c8e336d5843edb3b92691276d4da9059acd18e6fb21fe`
-- **Checksums:** `dist/SHA256SUMS` (`sha256sum -c SHA256SUMS` passes)
+- **Release APK (Bazaar + Myket):** `orb-voice-v1.4.0.apk` — **12,651,674 bytes**
+- **SHA-256:** `c1b8a6793e3327a61cc07d5a26cba43b0c9e6e0ece7a5307750444921da7da13`
+- **Play AAB:** `orb-voice-v1.4.0.aab` — **14,940,455 bytes**, SHA-256 `3f47174f7f3dcbfb521b5d1d2e409b964f64719d79d9f9ac019ec3d9953f43a4`
+- **Checksums:** `SHA256SUMS` (`sha256sum -c SHA256SUMS` passes on the downloaded assets)
 - **Debug APK (for adb/CI tests):** `app/build/outputs/apk/debug/app-debug.apk` — package `io.github.codingparsa.orb.debug`, version `1.4.0-debug`, versionCode 22
 
-The `v1.4.0` release is published at <https://github.com/coding-parsa/orb-voice/releases/tag/v1.4.0> with `orb-voice-v1.4.0.apk`, `orb-voice-v1.4.0.aab` and `SHA256SUMS`. Google Play upload uses the AAB; Bazaar and Myket use the same APK.
+Local reproduction: `scripts/build-release.sh --offline --console=plain` validates the production key against `scripts/release-cert.sha256`, builds production-signed `dist/orb-voice-v1.4.0.apk` / `.aab` and `dist/SHA256SUMS` and runs the release verifiers (local byte hashes may differ from CI due to the build environment while remaining production-key signed). Google Play upload uses the AAB; Bazaar and Myket use the same APK.
 
 ## v1.3.0 build artifact (historical, prerelease-key-signed)
 
