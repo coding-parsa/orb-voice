@@ -91,3 +91,4 @@ Owner decisions (2026-12-27):
   - Persian main layout shows Gboard's 11/11/10 rows including ژ and چ, Backspace 1 column; English row 2 is centered with equal key widths; Shift/Backspace are 1.5 columns.
   - Symbol pages 0/1 and numeric keypad render and navigate (`?123` → symbols, `\<` ↔ `?123`, `12\n34` ↔ `!?#`, `ABC` returns to letters); tapping `1`, `+`, `2` in the numeric page inserted `1+2` into the focused field and cleared back to letters.
   - Google search bar Enter still shows the Search magnifier; Gboard's temporary Persian language added during reference capture was removed and Orb restored as default IME with Persian active.
+- Android 15/16 IME edge-to-edge: API 35+ pads the keyboard above the gesture/navigation bar (`navigationBarsPadding`) so bottom-row keys stay out of the system Back gesture zone; verified in the API 30/35/36 emulator matrix.

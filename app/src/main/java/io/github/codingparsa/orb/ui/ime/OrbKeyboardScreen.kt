@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -343,7 +344,11 @@ fun OrbKeyboardScreen(
                 ),
             ),
         )
-        Column(Modifier.fillMaxWidth()) {
+        // Android 15+ enforces edge-to-edge drawing for the IME window, so the keyboard
+        // content can overlap the gesture/navigation bar. Pad it above that inset on API 35+;
+        // older releases already fit the IME window to the navigation bar.
+        val navBarPadding = if (Build.VERSION.SDK_INT >= 35) Modifier.navigationBarsPadding() else Modifier
+        Column(Modifier.fillMaxWidth().then(navBarPadding)) {
             if (reserveSuggestionStrip) {
                 if (showSuggestionStrip) {
                     SuggestionStrip(

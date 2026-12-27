@@ -28,9 +28,9 @@ From this point releases target three stores with one version (`versionName` / `
 
 Built from this tree with `scripts/build-release.sh --offline --console=plain` (production key `keystore/orb-release.jks`, verified against `scripts/release-cert.sha256`; CI rebuilds the same production-signed artifacts for the `v1.4.0` tag):
 
-- **Release APK (Bazaar + Myket):** `dist/orb-voice-v1.4.0.apk` — **12,602,811 bytes**
-- **SHA-256:** `aa062576072956a7a311a9bbde381a7ec5c143d4f0baf1a8e3399629f08181c6`
-- **Play AAB:** `dist/orb-voice-v1.4.0.aab` — **14,901,518 bytes**, SHA-256 `22f6b649e215897166a5d9bf40b4a41a777974858ae5b666e9363ced6474855a`
+- **Release APK (Bazaar + Myket):** `dist/orb-voice-v1.4.0.apk` — **12,602,807 bytes**
+- **SHA-256:** `175789efc81db6ed1c0c417d4dd8a529db47a1d50e9c84673f08df391cba6ca4`
+- **Play AAB:** `dist/orb-voice-v1.4.0.aab` — **14,901,417 bytes**, SHA-256 `52f595954e19ea22d91c8e336d5843edb3b92691276d4da9059acd18e6fb21fe`
 - **Checksums:** `dist/SHA256SUMS` (`sha256sum -c SHA256SUMS` passes)
 - **Debug APK (for adb/CI tests):** `app/build/outputs/apk/debug/app-debug.apk` — package `io.github.codingparsa.orb.debug`, version `1.4.0-debug`, versionCode 22
 

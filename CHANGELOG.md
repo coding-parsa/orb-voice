@@ -10,10 +10,10 @@ fix. Version `1.4.0`, versionCode 22. First production-signed store release
 (APK/AAB signed with the private production key, certificate `16de3a4a…d9f7ca`).
 
 Release artifacts (production-signed, local build staged in `dist/`):
-- `orb-voice-v1.4.0.apk`, **12,602,811 bytes**, SHA-256
-  `aa062576072956a7a311a9bbde381a7ec5c143d4f0baf1a8e3399629f08181c6`
-- `orb-voice-v1.4.0.aab`, **14,901,518 bytes**, SHA-256
-  `22f6b649e215897166a5d9bf40b4a41a777974858ae5b666e9363ced6474855a`
+- `orb-voice-v1.4.0.apk`, **12,602,807 bytes**, SHA-256
+  `175789efc81db6ed1c0c417d4dd8a529db47a1d50e9c84673f08df391cba6ca4`
+- `orb-voice-v1.4.0.aab`, **14,901,417 bytes**, SHA-256
+  `52f595954e19ea22d91c8e336d5843edb3b92691276d4da9059acd18e6fb21fe`
 - `SHA256SUMS` for both files; also attached by CI to the `v1.4.0` GitHub Release.
 
 ### Fixed
@@ -47,6 +47,9 @@ Release artifacts (production-signed, local build staged in `dist/`):
   Gboard page navigation (`=\<` ↔ `?123`, `12⏎34` ↔ `!?#`, `ABC` returns to
   letters). Localized digits/Persian punctuation are preserved (Persian digits,
   `،`, `؟`, `؛`, `«»`, `٪` popup on `%`).
+- **Android 15/16 IME edge-to-edge inset:** on API 35+ the keyboard content is
+  padded above the gesture/navigation bar so bottom-row keys are not swallowed
+  by the system Back gesture (verified in the API 30/35/36 emulator matrix).
 - **Kept Orb identity:** voice/quote bar, glass themes, fonts, icons, colors,
   suggestions, emoji, dictation and swipe behaviors are unchanged.
 - **Device test refreshed for the current keyboard:** `ImeFlowDeviceTest` now
